@@ -6,7 +6,7 @@ Yinni makes a seal (印章) from the characters you type and gives you the file.
 
 ## What a seal follows
 
-- **Seal script.** 篆 squares each character from Byeonhwa's medians, as carvers square characters for a seal (繆篆): every stroke runs level or plumb and turns at a right angle, the strokes spread evenly across the cell, and the outermost reach its edges. A sparse character leaves wide fields of red and a dense one packs tight, at one stroke width across the seal.
+- **Seal script.** 篆 squares each character from Byeonhwa's medians, as carvers square characters for a seal (繆篆): every stroke runs level or plumb and turns at a right angle, the strokes spread evenly across the cell, and the outermost reach its edges. A sparse character leaves wide fields of red and a dense one packs tight, at one stroke width across the seal. Each character is squared only as hard as it can be and still be read: where full squaring turns 變 into a maze, its strokes keep more of their median's shape, with curves, diagonals and round ends, as 玉箸篆 draws them.
 - **Typefaces.** Katagami Sans, Serif, Round, Text and Mono, drawn by Byeonhwa, or any Latin font you drop on the page.
 - **Carving.** 白文 cuts the characters out of a red field. 朱文 leaves them standing in red inside a red rule. 朱白相間 alternates the two, cell by cell.
 - **Shapes.** Square, tall, round, oval, cut-corner, diamond and a natural-edge stone (閑章).
@@ -30,6 +30,12 @@ The files are SVG and a 2400 px PNG, red on a transparent background.
 5. **Seal.** `src/seal/compose.ts` lays the characters out, fits each to its cell, cuts the border, the dividers and the stone's wear, and returns one even-odd path. `src/seal/stone.ts` holds the stone: the edge noise, the chips, the break and the pits. It ports the helpers of Byeonhwa's seal studies. `src/paste.ts` is the paste filter.
 6. **Styles.** `src/styles.ts` lists the gallery's 24 styles. A pool of up to four workers draws them, the open seal first.
 7. **First paint.** `tools/still.ts` draws the opening gallery, the carving marks and the favicon with the same code and writes them into `index.html`, so the page is whole before any script runs.
+
+## Legibility
+
+Every style must read back. `tools/legible.ts` draws each style's seal of a set of test names (dense traditional forms, a simplified name, kana and Hangul), sets each seal's characters in a row exactly as the seal draws them, and reads the row with macOS Vision (`tools/ocr.swift`, from Byeonhwa) at five sizes, as Byeonhwa's `port/legible.py` reads a word. The most common read must be the typed text.
+
+`tools/squares.ts` decides how hard seal script may square each of the 16,653 glyphs. It draws the squared form at falling strengths, from fully squared toward the median's own shape, until Vision reads it back. Vision often sees no text in one character alone, so each test is the character three times in a row. `tools/medians.py pack` stores the strength in each glyph.
 
 ## Run it
 
