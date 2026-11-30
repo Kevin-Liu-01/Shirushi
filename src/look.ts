@@ -1,0 +1,17 @@
+// Names for a seal's choices, for accessible labels and the address, kept apart from the
+// drawing code so the page's own script stays small.
+
+import type { Look } from "./styles";
+
+/** How coarsely gallery seals walk the stone's edge: they show a few hundred pixels wide. */
+export const TILE_COARSE = 4;
+
+const FACE: Record<string, string> = { seal: "seal script", sans: "Katagami Sans", serif: "Katagami Serif", round: "Katagami Round", text: "Katagami Text", mono: "Katagami Mono" };
+const CARVE = { bai: "carved", zhu: "red-line", mix: "carved and red-line" };
+const SHAPE = { square: "square", tall: "tall", round: "round", oval: "oval", cut: "cut-corner", diamond: "diamond" };
+const BORDER = { single: "single border", double: "double border", thick: "thick border", worn: "worn border", none: "no border" };
+const DIVIDE = { none: "", cross: ", ruled in a cross", rules: ", ruled in columns" };
+
+export function describe(l: Look, custom = "your font"): string {
+  return `${FACE[l.face] ?? custom}, ${CARVE[l.carve]}, ${SHAPE[l.shape]}, ${BORDER[l.border]}${DIVIDE[l.divide]}`;
+}

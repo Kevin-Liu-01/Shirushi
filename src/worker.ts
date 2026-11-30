@@ -23,6 +23,7 @@ self.onmessage = async (e: MessageEvent) => {
   const msg = e.data;
   try {
     await ready;
+    if (msg.type === "warm") return;
     if (msg.type === "seal") {
       const req = msg.req as Request;
       postMessage({ type: "seal", id: msg.id, ...(await drawSeal(req, faces, "", get)) });

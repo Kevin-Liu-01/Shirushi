@@ -3,31 +3,39 @@
 //
 //   白文 (bai), carved: the characters are cut out of a red field.
 //   朱文 (zhu), red-line: the characters stand in red inside a red rule.
+//   朱白相間 (mix): carved and red-line cells alternate, as in a checkerboard.
 //
 // Columns read top to bottom and right to left. The seal is y up, from (0, 0) to (W, H), and
-// its long side is 1000 units.
+// its long side is 1000 units. Nothing here knows about fonts: a DrawChar gives each
+// character's path, so Byeonhwa or any other source can fill the cells.
 
 import type { Path } from "canvaskit-wasm";
-import { blob, chipsOn, fit, op, oval, pits, ring, rough, rrect, union, along, rng, setWalk, wear } from "./stone";
+import { CK } from "../byeonhwa/ck";
+import { along, blob, chipsOn, fit, moved, op, oval, pits, rng, rough, rrect, setWalk, track, union, wear } from "./stone";
 
-export type Carve = "bai" | "zhu";
-export type Shape = "square" | "tall" | "round" | "oval";
-export type Border = "single" | "double" | "worn";
+export type Carve = "bai" | "zhu" | "mix";
+export type Shape = "square" | "tall" | "round" | "oval" | "cut" | "diamond";
+export type Border = "single" | "double" | "thick" | "worn" | "none";
+export type Divide = "none" | "cross" | "rules";
 
 export interface Spec {
   carve: Carve;
   shape: Shape;
   border: Border;
+  divide?: Divide;
   seed: number;
   /** how coarsely the stone's edges are walked: 1 for a seal, 3 for a mark a few pixels wide */
   coarse?: number;
 }
 
-/** Draws one character for a cell of the given width over height, at any scale, and says how
- * far the seal may stretch it further to fill the cell. */
-export type DrawChar = (index: number, aspect: number) => { path: Path; stretch: number } | null;
-
 export type Cell = [number, number, number, number];
+
+/** One character for a cell of the given width over height. `box`, when given, is the frame
+ * the path was drawn in and is mapped onto the cell as it is; otherwise the ink is fitted,
+ * stretched at most `stretch` one way. */
+export type DrawChar = (index: number, aspect: number) => { path: Path; stretch: number; box?: Cell } | null;
+
+const curvedShape = (s: Shape) => s === "round" || s === "oval";
 
 /** How many characters each column holds, right to left. Shorter columns come first, so a
  * three-character name puts the surname alone down the right, as carvers set it. */
@@ -50,27 +58,29 @@ export function size(n: number, shape: Shape): [number, number] {
   return [1000, 1000];
 }
 
-/** The cells of a grid inside (x0, y0, x1, y1): column 0 on the right, row 0 at the top. */
-function grid(box: Cell, cols: number[], gut: number): Cell[] {
+/** The cells of a grid inside a box: column 0 on the right, row 0 at the top. */
+function grid(box: Cell, cols: number[], gut: number): { cells: Cell[]; at: [number, number][] } {
   const [x0, y0, x1, y1] = box;
   const cw = (x1 - x0 - gut * (cols.length - 1)) / cols.length;
-  const out: Cell[] = [];
+  const cells: Cell[] = [];
+  const at: [number, number][] = [];
   cols.forEach((rows, c) => {
     const right = x1 - c * (cw + gut);
     const ch = (y1 - y0 - gut * (rows - 1)) / rows;
     for (let r = 0; r < rows; r++) {
       const top = y1 - r * (ch + gut);
-      out.push([right - cw, top - ch, right, top]);
+      cells.push([right - cw, top - ch, right, top]);
+      at.push([c, r]);
     }
   });
-  return out;
+  return { cells, at };
 }
 
 /** The box the characters fill inside an ellipse of half-axes a and b about (cx, cy): the
  * inscribed rectangle of the grid's proportions, let out a little, since a character's
  * corners are mostly paper. */
 function inEllipse(cx: number, cy: number, a: number, b: number, cols: number[]): Cell {
-  const want = cols.length / Math.max(...cols); // width over height, square cells
+  const want = cols.length / Math.max(...cols);
   // the corner (w, h) on the ellipse, (w/a)^2 + (h/b)^2 = 1, with w = want * h
   const k = 1.08;
   const h = 1 / Math.sqrt((want * want) / (a * a) + 1 / (b * b));
@@ -78,76 +88,149 @@ function inEllipse(cx: number, cy: number, a: number, b: number, cols: number[])
   return [cx - w * k, cy - h * k, cx + w * k, cy + h * k];
 }
 
-function outline(shape: Shape, x0: number, y0: number, x1: number, y1: number, rad: number): Path {
-  return shape === "round" || shape === "oval" ? oval(x0, y0, x1, y1) : rrect(x0, y0, x1, y1, Math.max(rad, 0));
+function polygon(pts: [number, number][]): Path {
+  const p = track(new (CK().Path)());
+  p.moveTo(...pts[0]);
+  for (const q of pts.slice(1)) p.lineTo(...q);
+  p.close();
+  return p;
+}
+
+/** The stone's outline inset by d: a rounded square, an ellipse, a square with its corners
+ * cut, or a diamond. */
+function outlineAt(shape: Shape, W: number, H: number, d: number): Path {
+  if (curvedShape(shape)) return oval(d, d, W - d, H - d);
+  if (shape === "diamond") {
+    const e = d * Math.SQRT2;
+    return polygon([[W / 2, e], [W - e, H / 2], [W / 2, H - e], [e, H / 2]]);
+  }
+  if (shape === "cut") {
+    const c = Math.max(0.13 * Math.min(W, H) - d * 0.414, 4);
+    const [x0, y0, x1, y1] = [d, d, W - d, H - d];
+    return polygon([[x0 + c, y0], [x1 - c, y0], [x1, y0 + c], [x1, y1 - c], [x1 - c, y1], [x0 + c, y1], [x0, y1 - c], [x0, y0 + c]]);
+  }
+  return rrect(d, d, W - d, H - d, Math.max(18 - d * 0.25, 2));
+}
+
+/** The box the characters fill when the seal's inner edge is inset by c0. */
+function charBox(shape: Shape, W: number, H: number, c0: number, cols: number[]): Cell {
+  if (curvedShape(shape)) return inEllipse(W / 2, H / 2, W / 2 - c0, H / 2 - c0, cols);
+  if (shape === "diamond") {
+    const s = ((W / 2 - c0 * Math.SQRT2) / 2) * 1.32;
+    return [W / 2 - s, H / 2 - s, W / 2 + s, H / 2 + s];
+  }
+  return [c0, c0, W - c0, H - c0];
+}
+
+/** Lines in the gutters: plumb ones between columns, and with `cross` level ones between the
+ * cells of a column. They run on past the box; the caller clips them to the seal's inside. */
+function dividers(divide: Divide, box: Cell, cells: Cell[], at: [number, number][], cols: number[], gut: number, width: number): Path[] {
+  if (divide === "none") return [];
+  const [x0, y0, x1, y1] = box;
+  const reach = 400;
+  const out: Path[] = [];
+  for (let c = 0; c < cols.length - 1; c++) {
+    const x = cells[at.findIndex(([cc]) => cc === c)][0] - gut / 2;
+    out.push(rrect(x - width / 2, y0 - reach, x + width / 2, y1 + reach, 0));
+  }
+  if (divide === "cross") {
+    cols.forEach((rows, c) => {
+      const mine = cells.filter((_, i) => at[i][0] === c);
+      for (let r = 0; r < rows - 1; r++) {
+        const y = mine[r][1] - gut / 2;
+        const right = c === 0 ? x1 + reach : mine[r][2] + gut / 2;
+        const left = c === cols.length - 1 ? x0 - reach : mine[r][0] - gut / 2;
+        out.push(rrect(left, y - width / 2, right, y + width / 2, 0));
+      }
+    });
+  }
+  return out;
 }
 
 /** The seal as one red path, even-odd, with its width and height. */
 export function compose(n: number, draw: DrawChar, spec: Spec): { red: Path; W: number; H: number } {
   const { carve, shape, border, seed } = spec;
+  const divide = spec.divide ?? "none";
   setWalk(6 * (spec.coarse ?? 1));
   const [W, H] = size(n, shape);
   const cols = columns(Math.max(n, 1), shape);
-  const curved = shape === "round" || shape === "oval";
+  const curved = curvedShape(shape);
   const worn = border === "worn";
   const s = (k: number) => seed * 1009 + k; // one seed, many independent streams
-  const R = 18; // the corner radius of a square stone
-  const edge = outline(shape, 0, 0, W, H, R);
   const r = rng(s(1));
-
-  let cellBox: Cell;
-  let gut: number;
+  const edge = outlineAt(shape, W, H, 0);
+  const lineW = carve === "zhu" ? 13 : 11;
   let red: Path;
 
-  if (carve === "bai") {
-    // 白文: a red field, the characters carved out of it
-    const field = rough(edge, s(2), worn ? 6 : 3.5, worn ? 110 : 140, worn ? 1.2 : 0.5);
-    const m = curved ? 70 : 84;
-    gut = 30;
-    cellBox = curved ? inEllipse(W / 2, H / 2, W / 2 - m, H / 2 - m, cols) : [m, m, W - m, H - m];
-    red = field;
+  if (carve === "zhu") {
+    // 朱文: a red rule, the characters in red inside it
+    const o = border === "thick" ? 72 : worn ? 54 : border === "double" ? 46 : border === "none" ? 0 : 40;
+    const parts: Path[] = [];
+    let at = o;
+    if (border !== "none") {
+      parts.push(op(rough(edge, s(2), worn ? 5 : 3, worn ? 110 : 140, worn ? 1 : 0.4), rough(outlineAt(shape, W, H, o), s(3), worn ? 2.2 : 1.2, 90), "minus"));
+    }
     if (border === "double") {
-      // a carved frame line inside the field, broken once
+      const i0 = o + 24, fine = 13;
+      parts.push(rough(op(outlineAt(shape, W, H, i0), outlineAt(shape, W, H, i0 + fine), "minus"), s(6), 0.9, 80));
+      at = i0 + fine;
+    }
+    const inner = outlineAt(shape, W, H, Math.max(at - 2, 0));
+    const gut = divide === "none" ? 18 : 18 + lineW + 16;
+    const c0 = border === "none" ? 26 : at + (border === "double" || border === "thick" ? -4 : 14);
+    const box = charBox(shape, W, H, c0, cols);
+    const { cells, at: where } = grid(box, cols, gut);
+    const chars = carved(n, draw, cells, s(5));
+    if (chars) parts.push(chars);
+    const lines = dividers(divide, box, cells, where, cols, gut, lineW);
+    if (lines.length) parts.push(op(rough(union(lines), s(14), 0.8, 90), inner, "and"));
+    red = union(parts);
+  } else {
+    // 白文 and 朱白相間: a red field. Carved cells are cut out of it; red-line cells are cleared
+    // to paper and get their character back in red.
+    red = rough(edge, s(2), worn ? 6 : 3.5, worn ? 110 : 140, worn ? 1.2 : 0.5);
+    const m = border === "thick" ? 118 : border === "none" ? 40 : curved ? 70 : 84;
+    if (border === "double") {
       const f0 = curved ? 34 : 38, fl = 11;
-      const frame = rough(ring(outline(shape, f0, f0, W - f0, H - f0, R - 8), outline(shape, f0 + fl, f0 + fl, W - f0 - fl, H - f0 - fl, R - 12)), s(3), 0.8, 90);
-      red = op(red, frame, "minus");
-      const [bx, by] = along(outline(shape, f0, f0, W - f0, H - f0, R - 8), r());
+      red = op(red, rough(op(outlineAt(shape, W, H, f0), outlineAt(shape, W, H, f0 + fl), "minus"), s(3), 0.8, 90), "minus");
+      const [bx, by] = along(outlineAt(shape, W, H, f0), r());
       red = wear(red, blob(bx, by, 22, s(4), 7));
     }
-    const chars = carved(n, draw, grid(cellBox, cols, gut), s(5));
-    if (chars) red = op(red, chars, "minus");
-  } else {
-    // 朱文: a red rule, the characters in red inside it
-    const o = worn ? 54 : border === "double" ? 46 : 40;
-    const rule = ring(rough(edge, s(2), worn ? 5 : 3, worn ? 110 : 140, worn ? 1 : 0.4), rough(outline(shape, o, o, W - o, H - o, R - 10), s(3), worn ? 2.2 : 1.2, 90));
-    let inner = o;
-    const parts = [rule];
-    if (border === "double") {
-      const gap = 24, fine = 13;
-      const i0 = o + gap;
-      parts.push(rough(ring(outline(shape, i0, i0, W - i0, H - i0, R - 14), outline(shape, i0 + fine, i0 + fine, W - i0 - fine, H - i0 - fine, R - 16)), s(6), 0.9, 80));
-      inner = i0 + fine;
+    const inner = outlineAt(shape, W, H, Math.max(m - 30, 22));
+    const gut = (border === "none" ? 22 : 30) + (divide === "none" ? 0 : lineW + 14);
+    const box = charBox(shape, W, H, m, cols);
+    const { cells, at } = grid(box, cols, gut);
+    const mixed = carve === "mix" && n > 1;
+    const zhuCell = (i: number) => mixed && (at[i][0] + at[i][1]) % 2 === 1;
+    const bai = carved(n, draw, cells, s(5), (i) => !zhuCell(i));
+    if (bai) red = op(red, bai, "minus");
+    if (mixed) {
+      const clear: Path[] = [];
+      const e = gut * 0.3;
+      cells.forEach((c, i) => {
+        if (i < n && zhuCell(i)) clear.push(rrect(c[0] - e, c[1] - e, c[2] + e, c[3] + e, 4));
+      });
+      if (clear.length) red = op(red, op(rough(union(clear), s(15), 1, 90), inner, "and"), "minus");
+      const zhu = carved(n, draw, cells, s(16), zhuCell);
+      if (zhu) red = op(red, zhu, "union");
     }
-    gut = 18;
-    const pad = border === "double" ? -4 : 14; // strokes meet a fine rule; a heavy one gets air
-    const c0 = inner + pad;
-    cellBox = curved ? inEllipse(W / 2, H / 2, W / 2 - c0, H / 2 - c0, cols) : [c0, c0, W - c0, H - c0];
-    const chars = carved(n, draw, grid(cellBox, cols, gut), s(5));
-    if (chars) parts.push(chars);
-    red = union(parts);
+    const lines = dividers(divide, box, cells, at, cols, gut, lineW);
+    if (lines.length) red = op(red, op(rough(union(lines), s(14), 0.8, 90), inner, "and"), "minus");
   }
 
   // the stone's wear: chips on the edge, a break, a worn corner, pits in the red
-  red = wear(red, chipsOn(edge, worn ? 18 : 10, worn ? [8, 34] : [5, 22], s(7)));
-  const breaks = worn ? 3 : 1;
-  for (let i = 0; i < breaks; i++) {
-    const [bx, by] = along(edge, r());
-    red = wear(red, blob(bx, by, worn ? 30 + 22 * r() : 26 + 8 * r(), s(8 + i), 7));
-  }
-  if (!curved) {
-    const corners: [number, number][] = [[0, 0], [W, 0], [0, H], [W, H]];
-    const [cx, cy] = corners[Math.floor(r() * 4)];
-    red = wear(red, blob(cx + (cx ? -8 : 8), cy + (cy ? -8 : 8), worn ? 64 : 42, s(12), 8));
+  if (!(carve === "zhu" && border === "none")) {
+    red = wear(red, chipsOn(edge, worn ? 18 : 10, worn ? [8, 34] : [5, 22], s(7)));
+    const breaks = worn ? 3 : 1;
+    for (let i = 0; i < breaks; i++) {
+      const [bx, by] = along(edge, r());
+      red = wear(red, blob(bx, by, worn ? 30 + 22 * r() : 26 + 8 * r(), s(8 + i), 7));
+    }
+    if (!curved && shape !== "diamond") {
+      const corners: [number, number][] = [[0, 0], [W, 0], [0, H], [W, H]];
+      const [cx, cy] = corners[Math.floor(r() * 4)];
+      red = wear(red, blob(cx + (cx ? -8 : 8), cy + (cy ? -8 : 8), worn ? 64 : 42, s(12), 8));
+    }
   }
   red = wear(red, pits(red, worn ? 26 : 15, [2.5, worn ? 9 : 6.5], s(13)));
   const out = red.copy();
@@ -155,14 +238,20 @@ export function compose(n: number, draw: DrawChar, spec: Spec): { red: Path; W: 
   return { red: out, W, H };
 }
 
-/** Every character fitted to its cell, unioned and given the stone's slightly soft cut. */
-function carved(n: number, draw: DrawChar, cells: Cell[], seed: number): Path | null {
+/** The characters `which` selects, each fitted to its cell, unioned and given the stone's
+ * slightly soft cut. */
+function carved(n: number, draw: DrawChar, cells: Cell[], seed: number, which: (i: number) => boolean = () => true): Path | null {
   const parts: Path[] = [];
   for (let i = 0; i < n && i < cells.length; i++) {
+    if (!which(i)) continue;
     const c = cells[i];
     const g = draw(i, (c[2] - c[0]) / (c[3] - c[1]));
     if (!g || g.path.isEmpty()) continue;
-    parts.push(fit(g.path, c, g.stretch));
+    if (g.box) {
+      const [l, b, rt, t] = g.box;
+      const sx = (c[2] - c[0]) / (rt - l), sy = (c[3] - c[1]) / (t - b);
+      parts.push(moved(g.path, sx, sy, c[0] - l * sx, c[1] - b * sy));
+    } else parts.push(fit(g.path, c, g.stretch));
   }
   if (!parts.length) return null;
   return rough(union(parts), seed, 0.6, 90);

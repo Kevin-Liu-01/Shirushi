@@ -1,4 +1,5 @@
-// Records the page at phone width: type, carve, shape, typeface, press, download.
+// Records the page at phone width: the gallery, a new name, one style large, its choices, a
+// press, the paste, and both downloads.
 //
 //   node tools/record.mjs http://localhost:5182/ ~/Library/Logs/tenkoku/record [latin-font.ttf]
 //
@@ -44,30 +45,39 @@ const type = async (text) => {
 };
 
 await page.goto(url, { waitUntil: "load" });
-await wait(1600);
-await tap(".seal");
-await tap(".seal");
-await type("劉凱文");
+await wait(1500);
+// the gallery: every style of the name at once
+await page.mouse.wheel(0, 520);
+await wait(1100);
+await page.mouse.wheel(0, -520);
+await wait(700);
+// a new name redraws every style as it is typed
+await type("王羲之");
 await tap(".yin");
+await wait(600);
+await page.mouse.wheel(0, 300);
+await wait(900);
+// one style, large on paper
+await tap('.tile[data-i="2"]');
+await wait(500);
 await tap('input[name="carve"][value="zhu"]');
+await tap('input[name="divide"][value="cross"]');
 await tap('input[name="shape"][value="round"]');
 await tap('input[name="face"][value="serif"]');
-await tap('input[name="shape"][value="tall"]');
-await tap(".yin");
-await type("변화");
-await tap('input[name="shape"][value="oval"]');
-await tap('input[name="face"][value="sans"]');
-await type("さくら");
-await tap('input[name="carve"][value="bai"]');
+await tap('input[name="face"][value="seal"]');
 await tap('input[name="shape"][value="square"]');
-await tap('input[name="face"][value="round"]');
-await tap('input[name="border"][value="worn"]');
-await tap(".seal");
+await tap('input[name="carve"][value="mix"]');
+await tap('input[name="divide"][value="none"]');
+await tap(".sheet .seal");
+await tap(".sheet .seal");
+await tap(".paste");
+await tap(".paste");
 if (font) {
   // a Latin font of your own: measured on the device, and the seal takes its style
   await page.setInputFiles("#font", font);
   await page.waitForSelector("label.custom");
   await wait(1600);
+  await tap('input[name="face"][value="seal"]');
 }
 for (const kind of ["svg", "png"]) {
   const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(`[data-save="${kind}"]`).click()]);

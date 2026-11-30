@@ -4,9 +4,10 @@
 import type { Path } from "canvaskit-wasm";
 import { CK } from "../byeonhwa/ck";
 import { drawGlyph, type Style } from "../byeonhwa/render";
-import { compose, type Spec } from "./compose";
+import { compose, type DrawChar, type Spec } from "./compose";
 import { lookup, stretched, type Medians } from "./medians";
 import { MAX, sealable } from "../chars";
+import { drawSquared, idealWidth, squareChar } from "./squared";
 import { sweep, track } from "./stone";
 
 export interface Face {
@@ -45,22 +46,45 @@ function weightFor(m: Medians, carve: Spec["carve"], weights: number[]): number 
   return weights.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a));
 }
 
+/** The face that squares Byeonhwa's medians into seal script instead of drawing a Latin
+ * face's style. */
+export const SEAL = "seal";
+
+/** Each character drawn by Byeonhwa in a measured face. Carvers stretch hanzi to fill a long
+ * cell; kana and Hangul lose their shape when stretched far, so they keep closer to their
+ * own proportions. */
+function drawn(found: Medians[], chars: string[], face: Face, carve: Spec["carve"]): DrawChar {
+  const weights = Object.keys(face.weights).map(Number);
+  return (i, aspect) => {
+    const m = found[i];
+    const w = weightFor(m, carve, weights);
+    const han = /\p{Script=Han}/u.test(chars[i]);
+    const k = han ? clamp(aspect, 0.62, 1.6) : clamp(aspect, 0.8, 1.25);
+    return { path: track(drawGlyph(stretched(m.strokes, k), face.weights[w], chars[i], m.adv)), stretch: han ? 1.25 : 1.08 };
+  };
+}
+
+/** Each character squared into seal script, every stroke at one width across the seal: the
+ * width the median character wants, so a dense character thins to fit and a sparse one does
+ * not go heavy. A carved seal's strokes are a little lighter, since they are the paper. */
+function sealScript(found: Medians[], carve: Spec["carve"]): DrawChar {
+  const sq = found.map((m) => squareChar(m.strokes));
+  const ideal = sq.map(idealWidth);
+  const mid = [...ideal].sort((a, b) => a - b)[Math.floor(ideal.length / 2)] ?? 0.1;
+  const k = carve === "zhu" ? 1.05 : 0.97;
+  return (i, aspect) => {
+    const w = 1000 * aspect, h = 1000;
+    const share = Math.min(ideal[i], mid * 1.3) * k;
+    return { path: track(drawSquared(sq[i], w, h, share)), stretch: 1, box: [0, 0, w, h] };
+  };
+}
+
 export async function drawSeal(req: Request, faces: Faces, base: string, fetcher: (url: string) => Promise<ArrayBuffer | null>): Promise<Drawn> {
   const typed = Array.from(req.text).filter(sealable).slice(0, MAX);
   const meds = await lookup(typed, KANA.test(req.text), base, fetcher);
   const chars = typed.filter((_, i) => meds[i]);
   const found = meds.filter((m) => m !== null);
-  const face = faces[req.face] ?? faces.sans;
-  const weights = Object.keys(face.weights).map(Number);
-  // Carvers stretch hanzi to fill a long cell; kana and Hangul lose their shape when
-  // stretched far, so they keep closer to their own proportions.
-  const draw = (i: number, aspect: number) => {
-    const m = found[i];
-    const w = weightFor(m, req.carve, weights);
-    const han = /\p{Script=Han}/u.test(chars[i]);
-    const k = han ? clamp(aspect, 0.62, 1.6) : clamp(aspect, 0.8, 1.25);
-    return { path: track(drawGlyph(stretched(m.strokes, k), face.weights[w], chars[i], m.adv)), stretch: han ? 1.25 : 1.08 };
-  };
+  const draw = req.face === SEAL ? sealScript(found, req.carve) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
   let red: Path;
   let W: number, H: number;
   try {
@@ -80,46 +104,62 @@ export async function drawSeal(req: Request, faces: Faces, base: string, fetcher
   return out;
 }
 
-/** SVG path data, y down, to `digits` decimals of a unit. Conics become cubics. */
+/** SVG path data, y down, to `digits` decimals of a unit, in relative commands, which keep
+ * the numbers short. Conics become cubics. */
 export function svgPath(p: Path, H: number, digits = 1): string {
   const c = p.toCmds();
   const q = 10 ** digits;
-  const f = (v: number) => {
-    const r = Math.round(v * q) / q;
-    return Object.is(r, -0) ? "0" : String(r);
+  const r = (v: number) => Math.round(v * q) / q;
+  const num = (v: number) => {
+    const t = Object.is(v, -0) ? 0 : v;
+    return String(t).replace(/^(-?)0\./, "$1.");
   };
-  const X = (v: number) => f(v), Y = (v: number) => f(H - v);
+  // numbers joined as SVG allows: a minus sign or a leading point needs no space before it
+  const join = (vals: number[]) => vals.map((v, i) => (i && !(num(v).startsWith("-") || (num(v).startsWith(".") && num(vals[i - 1]).includes("."))) ? " " : "") + num(v)).join("");
   const out: string[] = [];
-  let x = 0, y = 0;
+  let x = 0, y = 0; // the pen, rounded, y down
+  let sx = 0, sy = 0; // the contour's start
+  let cx = 0, cy = 0; // the pen, unrounded, y up (for conics)
+  const rel = (X: number, Y: number) => [r(r(X) - x), r(r(H - Y) - y)];
+  const move = (X: number, Y: number) => {
+    x = r(X);
+    y = r(H - Y);
+  };
   for (let i = 0; i < c.length; ) {
     const verb = c[i++];
     if (verb === 0) {
-      x = c[i++];
-      y = c[i++];
-      out.push(`M${X(x)} ${Y(y)}`);
+      out.push("m" + join(rel(c[i], c[i + 1])));
+      move(c[i], c[i + 1]);
+      [sx, sy, cx, cy] = [x, y, c[i], c[i + 1]];
+      i += 2;
     } else if (verb === 1) {
-      x = c[i++];
-      y = c[i++];
-      out.push(`L${X(x)} ${Y(y)}`);
+      out.push("l" + join(rel(c[i], c[i + 1])));
+      move(c[i], c[i + 1]);
+      [cx, cy] = [c[i], c[i + 1]];
+      i += 2;
     } else if (verb === 2) {
-      out.push(`Q${X(c[i])} ${Y(c[i + 1])} ${X(c[i + 2])} ${Y(c[i + 3])}`);
-      x = c[i + 2];
-      y = c[i + 3];
+      const a = rel(c[i], c[i + 1]), b = rel(c[i + 2], c[i + 3]);
+      out.push("q" + join([...a, ...b]));
+      move(c[i + 2], c[i + 3]);
+      [cx, cy] = [c[i + 2], c[i + 3]];
       i += 4;
     } else if (verb === 3) {
       const [x1, y1, x2, y2, w] = [c[i], c[i + 1], c[i + 2], c[i + 3], c[i + 4]];
       const k = (4 * w) / (3 * (1 + w));
-      out.push(`C${X(x + (x1 - x) * k)} ${Y(y + (y1 - y) * k)} ${X(x2 + (x1 - x2) * k)} ${Y(y2 + (y1 - y2) * k)} ${X(x2)} ${Y(y2)}`);
-      x = x2;
-      y = y2;
+      const a = rel(cx + (x1 - cx) * k, cy + (y1 - cy) * k), b = rel(x2 + (x1 - x2) * k, y2 + (y1 - y2) * k), e = rel(x2, y2);
+      out.push("c" + join([...a, ...b, ...e]));
+      move(x2, y2);
+      [cx, cy] = [x2, y2];
       i += 5;
     } else if (verb === 4) {
-      out.push(`C${X(c[i])} ${Y(c[i + 1])} ${X(c[i + 2])} ${Y(c[i + 3])} ${X(c[i + 4])} ${Y(c[i + 5])}`);
-      x = c[i + 4];
-      y = c[i + 5];
+      const a = rel(c[i], c[i + 1]), b = rel(c[i + 2], c[i + 3]), e = rel(c[i + 4], c[i + 5]);
+      out.push("c" + join([...a, ...b, ...e]));
+      move(c[i + 4], c[i + 5]);
+      [cx, cy] = [c[i + 4], c[i + 5]];
       i += 6;
     } else if (verb === 5) {
-      out.push("Z");
+      out.push("z");
+      [x, y] = [sx, sy];
     }
   }
   return out.join("");
