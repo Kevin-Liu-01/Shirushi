@@ -1,0 +1,87 @@
+// Records the page at phone width: type, carve, shape, typeface, press, download.
+//
+//   node tools/record.mjs http://localhost:5182/ ~/Library/Logs/tenkoku/record
+//
+// Writes tenkoku-390.webm, tenkoku-390.mp4 (libx264, yuv420p, crf 26, faststart, no audio)
+// and the two files the page downloaded. A red dot marks each tap, for the recording only.
+
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readdirSync, renameSync } from "node:fs";
+import { chromium } from "playwright-core";
+
+const [url = "http://localhost:5182/", out = "record"] = process.argv.slice(2);
+const W = 390, H = 844;
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch();
+const context = await browser.newContext({
+  viewport: { width: W, height: H },
+  deviceScaleFactor: 1,
+  colorScheme: "light",
+  hasTouch: false,
+  recordVideo: { dir: out, size: { width: W, height: H } },
+  acceptDownloads: true,
+});
+await context.addInitScript(() => {
+  addEventListener("pointerdown", (e) => {
+    const d = document.createElement("div");
+    d.style.cssText = `position:fixed;left:${e.clientX - 14}px;top:${e.clientY - 14}px;width:28px;height:28px;border-radius:50%;background:rgba(204,51,40,.28);pointer-events:none;z-index:9;transition:transform .45s,opacity .45s`;
+    document.body.append(d);
+    requestAnimationFrame(() => { d.style.transform = "scale(1.8)"; d.style.opacity = "0"; });
+    setTimeout(() => d.remove(), 500);
+  }, true);
+});
+const page = await context.newPage();
+const wait = (ms) => page.waitForTimeout(ms);
+const tap = async (sel) => { await page.locator(sel).first().click(); await wait(900); };
+// each new name replaces the selected old one, a character at a time
+const type = async (text) => {
+  await page.locator("#text").click();
+  await page.keyboard.press("Meta+A");
+  await wait(250);
+  for (const ch of text) { await page.keyboard.insertText(ch); await wait(280); }
+  await wait(900);
+};
+
+await page.goto(url, { waitUntil: "load" });
+await wait(1600);
+await tap(".seal");
+await tap(".seal");
+await type("劉凱文");
+await tap(".yin");
+await tap('input[name="carve"][value="zhu"]');
+await tap('input[name="shape"][value="round"]');
+await tap('input[name="face"][value="serif"]');
+await tap('input[name="shape"][value="tall"]');
+await tap(".yin");
+await type("변화");
+await tap('input[name="shape"][value="oval"]');
+await tap('input[name="face"][value="sans"]');
+await type("さくら");
+await tap('input[name="carve"][value="bai"]');
+await tap('input[name="shape"][value="square"]');
+await tap('input[name="face"][value="round"]');
+await tap('input[name="border"][value="worn"]');
+await tap(".seal");
+for (const kind of ["svg", "png"]) {
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(`[data-save="${kind}"]`).click()]);
+  await dl.saveAs(`${out}/downloaded.${kind}`);
+  await wait(800);
+}
+// the PNG as it downloaded, on a checkerboard: its background is transparent
+const png = (await import("node:fs")).readFileSync(`${out}/downloaded.png`).toString("base64");
+await page.evaluate((b64) => {
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;inset:0;z-index:8;display:grid;place-items:center;opacity:0;transition:opacity .3s;background:repeating-conic-gradient(#d9d4ca 0 25%,#f3eee4 0 50%) 0 0/18px 18px";
+  d.innerHTML = `<img src="data:image/png;base64,${b64}" style="width:300px;height:auto">`;
+  document.body.append(d);
+  requestAnimationFrame(() => (d.style.opacity = "1"));
+}, png);
+await wait(2400);
+const video = page.video();
+await context.close();
+await browser.close();
+const webm = await video.path();
+renameSync(webm, `${out}/tenkoku-390.webm`);
+execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", `${out}/tenkoku-390.webm`, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26", "-movflags", "+faststart", "-an", `${out}/tenkoku-390.mp4`]);
+console.log(readdirSync(out).join("\n"));
