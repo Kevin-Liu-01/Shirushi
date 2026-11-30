@@ -21,7 +21,7 @@ async function draw(req: Request) {
 
 const tiles: string[] = [];
 for (const [i, look] of LOOKS.entries()) {
-  const s = await draw({ ...look, text: FIRST_TEXT, seed: 1, coarse: TILE_COARSE });
+  const s = await draw({ ...look, text: FIRST_TEXT, seed: i + 1, coarse: TILE_COARSE });
   tiles.push(
     `<li><button class="tile" type="button" data-i="${i}" aria-label="${FIRST_TEXT}, ${describe(look)}">` +
       `<svg class="print" viewBox="0 0 ${s.W} ${s.H}"><path fill-rule="${s.rule}" filter="url(#paste-${i % 4})" d="${s.d}"/></svg></button></li>`,

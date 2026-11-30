@@ -134,7 +134,7 @@ function drawGallery() {
   tiles.forEach((tile, i) => {
     submit({
       key: `t${i}`,
-      req: { ...LOOKS[i], text: t, seed: 1, coarse: TILE_COARSE },
+      req: { ...LOOKS[i], text: t, seed: i + 1, coarse: TILE_COARSE },
       done: (s) => {
         if (mine !== gen) return;
         paint(tile.querySelector("svg")!, s);
@@ -223,7 +223,7 @@ function setPaste() {
 function open(i: number, push = true) {
   state.open = i;
   state.look = { ...LOOKS[i] };
-  state.seed = 1;
+  state.seed = i + 1; // the stone the gallery showed
   syncControls();
   // the gallery's seal shows at once; the full cut replaces it when drawn
   const from = tiles[i].querySelector("svg")!;
