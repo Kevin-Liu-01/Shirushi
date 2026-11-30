@@ -67,7 +67,10 @@ body::before, .sheet::before {
 
 /* ---- the name ---- */
 main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom)); }
-.name { display: flex; align-items: center; gap: 6px; padding: 0 16px; }
+.name { display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+.home { flex: none; display: block; width: 34px; height: 34px; border-radius: 3px; }
+.home:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
+.logo { display: block; width: 100%; height: 100%; fill: var(--seal); }
 #text {
   flex: 1;
   min-width: 0;

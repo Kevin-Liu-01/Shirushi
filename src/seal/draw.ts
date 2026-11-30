@@ -20,6 +20,12 @@ export type Faces = Record<string, Face>;
 export interface Request extends Spec {
   text: string;
   face: string;
+  /** Yinni's own mark: seal script squared at this one strength for every character, filling
+   * its cells, cut heavier. Not in the gallery, which squares each character only as hard as
+   * it reads at gallery sizes. */
+  mark?: number;
+  /** how much heavier the mark cuts its strokes than the gallery does */
+  heavy?: number;
 }
 
 export interface Drawn {
@@ -70,18 +76,18 @@ function drawn(found: Medians[], chars: string[], face: Face, carve: Spec["carve
  * or two steps less in a long, narrow cell, where it is squeezed. It fills its cell, but is not
  * squeezed past 0.68 or 1.5 of a square: past that it sits centred. A carved seal's strokes
  * are a little lighter, since they are the paper. */
-function sealScript(found: Medians[], chars: string[], carve: Spec["carve"]): DrawChar {
+function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mark?: number, heavy = 1.3): DrawChar {
   // kana are cursive, and Japanese seals cut them softer than kanji: never past 0.55
-  const strength = found.map((m, i) => (/^[\u3041-\u30ff]$/.test(chars[i]) ? Math.min(m.square, 0.55) : m.square));
+  const strength = found.map((m, i) => (mark !== undefined ? mark : /^[\u3041-\u30ff]$/.test(chars[i]) ? Math.min(m.square, 0.55) : m.square));
   const base = found.map((m, i) => squareChar(m.strokes, strength[i]));
   const ideal = base.map(idealWidth);
   const mid = [...ideal].sort((a, b) => a - b)[Math.floor(ideal.length / 2)] ?? 0.1;
-  const k = carve === "zhu" ? 1.05 : 0.97;
+  const k = (carve === "zhu" ? 1.05 : 0.97) * (mark !== undefined ? heavy : 1);
   return (i, aspect) => {
     const stretch = Math.max(aspect, 1 / aspect); // how far the cell is from a square
-    const ease = stretch > 1.8 ? 0.3 : stretch > 1.43 ? 0.15 : 0;
+    const ease = mark !== undefined ? 0 : stretch > 1.6 ? 0.3 : stretch > 1.3 ? 0.15 : 0;
     const sq = ease ? squareChar(found[i].strokes, Math.max(0.4, strength[i] - ease)) : base[i];
-    const a = /\p{Script=Han}/u.test(chars[i]) ? clamp(aspect, 0.68, 1.5) : clamp(aspect, 0.8, 1.25); // kana and Hangul squeeze less
+    const a = mark !== undefined ? aspect : /\p{Script=Han}/u.test(chars[i]) ? clamp(aspect, 0.68, 1.5) : clamp(aspect, 0.8, 1.25); // kana and Hangul squeeze less
     const w = 1000 * a, h = 1000;
     const share = Math.min(idealWidth(sq), mid * 1.3) * k;
     // the frame mapped onto the cell: the cell's own proportions, around the drawn character
@@ -95,7 +101,7 @@ export async function drawSeal(req: Request, faces: Faces, base: string, fetcher
   const meds = await lookup(typed, KANA.test(req.text), base, fetcher);
   const chars = typed.filter((_, i) => meds[i]);
   const found = meds.filter((m) => m !== null);
-  const draw = req.face === SEAL ? sealScript(found, chars, req.carve) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
+  const draw = req.face === SEAL ? sealScript(found, chars, req.carve, req.mark, req.heavy) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
   let red: Path;
   let W: number, H: number;
   try {

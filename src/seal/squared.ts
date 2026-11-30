@@ -29,6 +29,8 @@ const SNAP = 32; // source units at full strength: lines this close become one l
 const LEVEL = 32; // degrees at full strength: a segment this near level or plumb snaps
 const EVEN = 0.55; // at full strength, how far the lines move toward even spacing
 const FOLD = 0.85; // diagonals fold into right angles only at this strength or more
+const DOT = 140; // source units: a stroke whose ends lie closer than this is a dot or a tick
+const TICK = 420; // source units: a diagonal shorter than this is a dot or a tick at full strength
 
 function rdp(pts: Pt[], tol: number): Pt[] {
   if (pts.length < 3) return pts;
@@ -59,11 +61,28 @@ function orthogonal(stroke: Stroke, k: number): Pt[] {
     const [l, r, b, t] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     return [[l, t], [r, t], [r, b], [l, b], [l, t]];
   }
-  if (pts.length === 2 && Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) < 50) {
-    // a dot: a short bar along its own longer extent
-    const [p, q] = pts;
-    const c: Pt = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-    return Math.abs(q[0] - p[0]) >= Math.abs(q[1] - p[1]) ? [[c[0] - 22, c[1]], [c[0] + 22, c[1]]] : [[c[0], c[1] + 22], [c[0], c[1] - 22]];
+  const [p0, pn] = [pts[0], pts[pts.length - 1]];
+  let reach = 0; // along the stroke: a hook's ends can lie close while the stroke runs long
+  for (let i = 1; i < stroke.pts.length; i++) reach += Math.hypot(stroke.pts[i][0] - stroke.pts[i - 1][0], stroke.pts[i][1] - stroke.pts[i - 1][1]);
+  const slope = Math.abs(Math.atan2(pn[1] - p0[1], pn[0] - p0[0]) * 180 / Math.PI) % 180;
+  const diagonal = Math.min(Math.abs(slope - 45), Math.abs(slope - 135)) < 25;
+  const free = stroke.ends.every((e) => e === "free"); // a dot or tick touches no other stroke
+  if (!stroke.closed && k >= FOLD && diagonal && free && reach < TICK) {
+    // a short free diagonal (氵's dots and tick, 冫, 心's dots): a level bar across its width, so the
+    // radical keeps one stroke for each of its own rather than folding into a corner
+    const y = (p0[1] + pn[1]) / 2, c = (p0[0] + pn[0]) / 2, half = 0.3 * Math.abs(pn[0] - p0[0]);
+    const bar: Pt[] = [[c - half, y], [c + half, y]];
+    BARS.add(bar);
+    return bar;
+  }
+  if (!stroke.closed && reach < DOT) {
+    // a dot or a short tick (氵's three strokes, 冫's two): a short level bar of its own, as
+    // seal carvers cut them, rather than a fold that merges into its neighbours
+    const c: Pt = [(p0[0] + pn[0]) / 2, (p0[1] + pn[1]) / 2];
+    const half = Math.max(24, Math.abs(pn[0] - p0[0]) / 2);
+    const bar: Pt[] = [[c[0] - half, c[1]], [c[0] + half, c[1]]];
+    BARS.add(bar);
+    return bar;
   }
   const out: Pt[] = [pts[0]];
   for (let i = 1; i < pts.length; i++) {
@@ -75,6 +94,19 @@ function orthogonal(stroke: Stroke, k: number): Pt[] {
     else out.push(q);
   }
   return out;
+}
+
+/** The bars a dot or tick becomes. They are not lines of the character's grid: they keep their
+ * own place between its lines, so they never snap onto a neighbouring stroke and vanish. */
+const BARS = new WeakSet<Pt[]>();
+
+/** v placed among the grid's lines: between two centres, as far along as it lies between them. */
+function between(v: number, centres: number[], at: number[]): number {
+  if (centres.length === 1) return at[0] + (v - centres[0]) / 1000;
+  let i = 0;
+  while (i < centres.length - 2 && v > centres[i + 1]) i++;
+  const t = (v - centres[i]) / Math.max(centres[i + 1] - centres[i], 1e-6);
+  return Math.min(1, Math.max(0, at[i] + t * (at[i + 1] - at[i])));
 }
 
 /** Values within SNAP of each other merged to their mean; returns the sorted centres and a
@@ -112,22 +144,35 @@ function spread(centres: number[], even: number): number[] {
 export function squareChar(strokes: Stroke[], k = 1): Squared {
   const polys = strokes.map((s) => orthogonal(s, k)).filter((p) => p.length >= 2);
   const xs: number[] = [], ys: number[] = [];
-  for (const p of polys) for (const [x, y] of p) xs.push(x), ys.push(y);
+  for (const p of polys) if (!BARS.has(p)) for (const [x, y] of p) xs.push(x), ys.push(y);
+  if (!xs.length) for (const p of polys) for (const [x, y] of p) xs.push(x), ys.push(y); // only dots: they are the grid
   const snap = 6 + (SNAP - 6) * k;
   const cx = cluster(xs, snap), cy = cluster(ys, snap);
-  const px = spread(cx.centres, EVEN * k), py = spread(cy.centres, EVEN * k);
+  // bars beyond the grid's outer lines (氵 left of 尼) widen it: their outer ends become its edges
+  const widen = (centres: number[], values: number[]) => {
+    const out = centres.slice();
+    let shift = 0;
+    if (values.length && Math.min(...values) < out[0] - snap) out.unshift(Math.min(...values)), (shift = 1);
+    if (values.length && Math.max(...values) > out[out.length - 1] + snap) out.push(Math.max(...values));
+    return { centres: out, shift };
+  };
+  const bars = polys.filter((p) => BARS.has(p));
+  const gx = widen(cx.centres, bars.flatMap((p) => p.map((q) => q[0])));
+  const gy = widen(cy.centres, bars.flatMap((p) => p.map((q) => q[1])));
+  const px = spread(gx.centres, EVEN * k), py = spread(gy.centres, EVEN * k);
   const lines: Pt[][] = [];
   for (const p of polys) {
     const q: Pt[] = [];
+    const bar = BARS.has(p) && xs.length < polys.reduce((n, q) => n + q.length, 0);
     for (const [x, y] of p) {
-      const pt: Pt = [px[cx.index(x)], py[cy.index(y)]];
+      const pt: Pt = bar ? [between(x, gx.centres, px), between(y, gy.centres, py)] : [px[cx.index(x) + gx.shift], py[cy.index(y) + gy.shift]];
       const last = q[q.length - 1];
       if (!last || last[0] !== pt[0] || last[1] !== pt[1]) q.push(pt);
     }
     if (q.length === 1) q.push([q[0][0] + 1e-3, q[0][1]]); // collapsed to a point: a square dot
     lines.push(q);
   }
-  return { lines, across: cx.centres.length, down: cy.centres.length, strength: k };
+  return { lines, across: gx.centres.length, down: gy.centres.length, strength: k };
 }
 
 /** The width a squared character wants, as a share of its cell's shorter side: the gaps

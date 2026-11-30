@@ -1,4 +1,5 @@
-// Draws the page's first gallery, the carving marks and the favicon with the page's own code
+// Draws the page's first gallery and the carving marks with the page's own code (tools/mark.ts
+// draws Yinni's own mark, the favicon and the share card)
 // and writes them into index.html between their markers, so the first paint needs no script.
 //
 //   pnpm still
@@ -32,10 +33,6 @@ async function mark(text: string, carve: Request["carve"], label: string) {
   const s = await draw({ text, carve, shape: "square", border: "single", face: "sans", seed: 7, coarse: 4 });
   return `<svg class="mark" viewBox="0 0 ${s.W} ${s.H}" role="img" aria-label="${label}"><path fill-rule="${s.rule}" d="${s.d}"/></svg>`;
 }
-
-// the favicon: 印 in seal script carved out of a red square
-const icon = await draw({ text: "印", carve: "bai", shape: "square", border: "single", face: "seal", seed: 3, coarse: 3 });
-await writeFile(`${ROOT}public/favicon.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${icon.W} ${icon.H}"><path fill="#cc3328" fill-rule="${icon.rule}" d="${icon.d}"/></svg>\n`);
 
 const path = `${ROOT}index.html`;
 let html = await readFile(path, "utf8");
