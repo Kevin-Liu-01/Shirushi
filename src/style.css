@@ -159,7 +159,7 @@ main {
 .yin:focus-visible, .save button:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 
 .faces { flex-wrap: wrap; justify-content: center; }
-.faces label { padding: 0 7px; font-size: 17px; }
+.faces label { padding: 0 5px; font-size: 16px; }
 .f-sans { font-family: "K Sans", "Katagami Sans UI", sans-serif; }
 .f-serif { font-family: "K Serif", Georgia, serif; }
 .f-round { font-family: "K Round", "Katagami Sans UI", sans-serif; }

@@ -1,6 +1,6 @@
 // Records the page at phone width: type, carve, shape, typeface, press, download.
 //
-//   node tools/record.mjs http://localhost:5182/ ~/Library/Logs/tenkoku/record
+//   node tools/record.mjs http://localhost:5182/ ~/Library/Logs/tenkoku/record [latin-font.ttf]
 //
 // Writes tenkoku-390.webm, tenkoku-390.mp4 (libx264, yuv420p, crf 26, faststart, no audio)
 // and the two files the page downloaded. A red dot marks each tap, for the recording only.
@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, renameSync } from "node:fs";
 import { chromium } from "playwright-core";
 
-const [url = "http://localhost:5182/", out = "record"] = process.argv.slice(2);
+const [url = "http://localhost:5182/", out = "record", font] = process.argv.slice(2);
 const W = 390, H = 844;
 mkdirSync(out, { recursive: true });
 
@@ -63,6 +63,12 @@ await tap('input[name="shape"][value="square"]');
 await tap('input[name="face"][value="round"]');
 await tap('input[name="border"][value="worn"]');
 await tap(".seal");
+if (font) {
+  // a Latin font of your own: measured on the device, and the seal takes its style
+  await page.setInputFiles("#font", font);
+  await page.waitForSelector("label.custom");
+  await wait(1600);
+}
 for (const kind of ["svg", "png"]) {
   const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(`[data-save="${kind}"]`).click()]);
   await dl.saveAs(`${out}/downloaded.${kind}`);
