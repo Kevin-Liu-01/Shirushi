@@ -1,19 +1,23 @@
 # Tenkoku
 
-Tenkoku makes a seal (印章) from the characters you type and gives you the file. Every character is drawn in the browser by Byeonhwa from a typeface's own measurements, so a seal cut in Katagami Serif has Katagami Serif's stems, serifs and terminals. Nothing is uploaded.
+Tenkoku makes a seal (印章) from the characters you type and gives you the file. The page shows your characters carved in two dozen styles at once, as a seal shop's style chart does, and redraws them as you type. Tap one to see it large on paper, change it, and download it. Every character is drawn in the browser by Byeonhwa, either squared into seal script from its stroke medians or in a typeface's own style, so a seal cut in Katagami Serif has Katagami Serif's stems, serifs and terminals. Nothing is uploaded.
 
 篆刻, read tenkoku in Japanese and zhuànkè in Chinese, is the art of carving seals.
 
 ## What a seal follows
 
-- **Carving.** 白文 cuts the characters out of a red field. 朱文 leaves them standing in red inside a red rule.
-- **Shapes.** Square, tall, round and oval.
+- **Seal script.** 篆 squares each character from Byeonhwa's medians, as carvers square characters for a seal (繆篆): every stroke runs level or plumb and turns at a right angle, the strokes spread evenly across the cell, and the outermost reach its edges. A sparse character leaves wide fields of red and a dense one packs tight, at one stroke width across the seal.
+- **Typefaces.** Katagami Sans, Serif, Round, Text and Mono, drawn by Byeonhwa, or any Latin font you drop on the page.
+- **Carving.** 白文 cuts the characters out of a red field. 朱文 leaves them standing in red inside a red rule. 朱白相間 alternates the two, cell by cell.
+- **Shapes.** Square, tall, round, oval, cut-corner and diamond.
+- **Borders.** Single, double, thick, worn (the rule broken in several places) and none.
+- **Dividers.** A cross (田字格), as Qin seals rule their cells, or column rules.
 - **Reading order.** Columns read top to bottom and right to left. A shorter column comes first, so a three-character name puts the surname alone down the right.
 - **Endings.** 之印 completes a name of one or two characters, 印 a name of three, and 인 a Hangul name, so a name seal holds four.
-- **Borders.** Single, double, and worn, where the rule has broken in several places.
-- **Stone.** Every seal is one red shape with a cut stone's edge. Its outline wanders, its border chips and breaks once, and its red has pits. Pressing the seal on the page cuts a new impression.
+- **Stone.** Every seal is one red shape with a cut stone's edge. Its outline wanders, its border chips and breaks once, and its red has pits. Pressing the seal cuts a new impression.
+- **Paste.** 印泥 lays the red on as seal paste does: the edge frays into a speckle, and in broad thin patches the paper's fibre shows through. It is an SVG filter, so the page, the SVG file and the PNG carry the same paste. Turn it off for a clean vector.
 - **Scripts.** Hanzi, kana and Hangul. A seal with kana in it takes Noto's Japanese forms.
-- **Weight.** Each character is cut lighter as its strokes get longer in all, so 樂 and 一 carry about the same red.
+- **Weight.** In a typeface, each character is cut lighter as its strokes get longer in all, so 樂 and 一 carry about the same red.
 
 The files are SVG and a 2400 px PNG, red on a transparent background.
 
@@ -22,8 +26,10 @@ The files are SVG and a 2400 px PNG, red on a transparent background.
 1. **Medians.** `tools/medians.py` runs Byeonhwa's tracer over Noto Sans CJK and writes each character's stroke medians to `public/m/`, sixteen code points a file. The set is every hanzi of GB 2312, Big5 level 1, JIS X 0208 and KS X 1001, the 2,350 Hangul syllables of KS X 1001, and the kana, 16,653 glyphs in 4.9 MB in all. A seal fetches only the files its characters fall in.
 2. **Faces.** `tools/styles.py` measures each Katagami member at wght 300 to 900 into `public/faces.json`, as Byeonhwa's `style_from` reads a Latin font. A font you drop on the page is measured the same way in the browser.
 3. **Drawing.** A worker loads CanvasKit and draws each character with Byeonhwa's `drawGlyph` (`src/byeonhwa/`, copied from Byeonhwa's `site/lib/utsushi` at 3deccb5).
-4. **Seal.** `src/seal/compose.ts` lays the characters out, fits each to its cell, cuts the border and the stone's wear, and returns one even-odd path. `src/seal/stone.ts` holds the stone: the edge noise, the chips, the break and the pits. It ports the helpers of Byeonhwa's seal studies.
-5. **First paint.** `tools/still.ts` draws the opening seal, the two carving marks and the favicon with the same code and writes them into `index.html`, so the page is whole before any script runs.
+4. **Seal script.** `src/seal/squared.ts` snaps each median to level and plumb segments, merges lines that fall close together, spreads them toward even spacing and strokes them at one width. It knows nothing of the page, so Byeonhwa can take it.
+5. **Seal.** `src/seal/compose.ts` lays the characters out, fits each to its cell, cuts the border, the dividers and the stone's wear, and returns one even-odd path. `src/seal/stone.ts` holds the stone: the edge noise, the chips, the break and the pits. It ports the helpers of Byeonhwa's seal studies. `src/paste.ts` is the paste filter.
+6. **Styles.** `src/styles.ts` lists the gallery's 24 styles. A pool of up to four workers draws them, the open seal first.
+7. **First paint.** `tools/still.ts` draws the opening gallery, the carving marks and the favicon with the same code and writes them into `index.html`, so the page is whole before any script runs.
 
 ## Run it
 
@@ -55,6 +61,10 @@ python -B tools/fonts.py
 ```
 
 `tools/sheet.ts` draws a proof sheet of seals with the page's code, and `tools/record.mjs` records the page at phone width.
+
+## Seal and clerical script fonts
+
+The seal script here is squared from Byeonhwa's medians, so it needs no font. A true small-seal font would add the historical forms. The best open candidate is Taiwan's 全字庫說文解字 (CNS 11643 Shuowen small seal, 6,721 glyphs), whose license page offers OFL 1.1 or the Government Open Data License, though its download page says personal and system-development use, so its terms need confirming first. LXGW Seal (OFL 1.1) is cleanly licensed but holds about 165 characters. No clerical script font found so far allows redistributing its outlines without the owner's written permission.
 
 ## License
 
