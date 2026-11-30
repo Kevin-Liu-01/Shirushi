@@ -39,5 +39,5 @@ export const LOOKS: Look[] = [
   L("text", "zhu", "cut", "double"),
   L("text", "bai", "tall", "single"),
   L("mono", "zhu", "square", "single", "cross"),
-  L("mono", "bai", "diamond", "single"),
+  L("seal", "zhu", "natural", "thick"), // 閑章 on a natural-edge stone
 ];

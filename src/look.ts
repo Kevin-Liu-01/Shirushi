@@ -8,7 +8,7 @@ export const TILE_COARSE = 4;
 
 const FACE: Record<string, string> = { seal: "seal script", sans: "Katagami Sans", serif: "Katagami Serif", round: "Katagami Round", text: "Katagami Text", mono: "Katagami Mono" };
 const CARVE = { bai: "carved", zhu: "red-line", mix: "carved and red-line" };
-const SHAPE = { square: "square", tall: "tall", round: "round", oval: "oval", cut: "cut-corner", diamond: "diamond" };
+const SHAPE = { square: "square", tall: "tall", round: "round", oval: "oval", cut: "cut-corner", diamond: "diamond", natural: "natural-edge" };
 const BORDER = { single: "single border", double: "double border", thick: "thick border", worn: "worn border", none: "no border" };
 const DIVIDE = { none: "", cross: ", ruled in a cross", rules: ", ruled in columns" };
 

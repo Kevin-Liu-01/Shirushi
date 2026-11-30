@@ -11,10 +11,10 @@
 
 import type { Path } from "canvaskit-wasm";
 import { CK } from "../byeonhwa/ck";
-import { along, blob, chipsOn, fit, moved, op, oval, pits, rng, rough, rrect, setWalk, track, union, wear } from "./stone";
+import { along, blob, chipsOn, fit, moved, op, oval, pits, rng, rough, rrect, setWalk, smoothClosed, track, union, wear } from "./stone";
 
 export type Carve = "bai" | "zhu" | "mix";
-export type Shape = "square" | "tall" | "round" | "oval" | "cut" | "diamond";
+export type Shape = "square" | "tall" | "round" | "oval" | "cut" | "diamond" | "natural";
 export type Border = "single" | "double" | "thick" | "worn" | "none";
 export type Divide = "none" | "cross" | "rules";
 
@@ -35,7 +35,7 @@ export type Cell = [number, number, number, number];
  * stretched at most `stretch` one way. */
 export type DrawChar = (index: number, aspect: number) => { path: Path; stretch: number; box?: Cell } | null;
 
-const curvedShape = (s: Shape) => s === "round" || s === "oval";
+const curvedShape = (s: Shape) => s === "round" || s === "oval" || s === "natural";
 
 /** How many characters each column holds, right to left. Shorter columns come first, so a
  * three-character name puts the surname alone down the right, as carvers set it. */
@@ -55,6 +55,7 @@ export function size(n: number, shape: Shape): [number, number] {
   const rows = Math.max(...cols);
   if (shape === "tall") return [Math.round(1000 / Math.min(Math.max((rows * 0.85) / cols.length, 1.3), 2.4)), 1000];
   if (shape === "oval") return [Math.round(1000 / (cols.length === 1 && rows === 3 ? 1.5 : 1.28)), 1000];
+  if (shape === "natural") return [920, 1000];
   return [1000, 1000];
 }
 
@@ -98,7 +99,19 @@ function polygon(pts: [number, number][]): Path {
 
 /** The stone's outline inset by d: a rounded square, an ellipse, a square with its corners
  * cut, or a diamond. */
+/** A natural-edge stone (閑章): a smooth, irregular pebble, the same stone every time. */
+const PEBBLE = [1.0, 0.93, 0.97, 0.88, 0.95, 1.0, 0.9, 0.97, 0.92, 1.0, 0.94];
+
 function outlineAt(shape: Shape, W: number, H: number, d: number): Path {
+  if (shape === "natural") {
+    const n = PEBBLE.length;
+    const pts: [number, number][] = PEBBLE.map((r, i) => {
+      const a = (2 * Math.PI * i) / n + 0.35;
+      const k = 1.1 * r; // quad controls sit outside the curve they draw
+      return [W / 2 + (W / 2 - d) * k * Math.cos(a), H / 2 + (H / 2 - d) * k * Math.sin(a)];
+    });
+    return smoothClosed(pts);
+  }
   if (curvedShape(shape)) return oval(d, d, W - d, H - d);
   if (shape === "diamond") {
     const e = d * Math.SQRT2;

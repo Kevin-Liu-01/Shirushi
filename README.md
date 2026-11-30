@@ -9,13 +9,13 @@ Tenkoku makes a seal (印章) from the characters you type and gives you the fil
 - **Seal script.** 篆 squares each character from Byeonhwa's medians, as carvers square characters for a seal (繆篆): every stroke runs level or plumb and turns at a right angle, the strokes spread evenly across the cell, and the outermost reach its edges. A sparse character leaves wide fields of red and a dense one packs tight, at one stroke width across the seal.
 - **Typefaces.** Katagami Sans, Serif, Round, Text and Mono, drawn by Byeonhwa, or any Latin font you drop on the page.
 - **Carving.** 白文 cuts the characters out of a red field. 朱文 leaves them standing in red inside a red rule. 朱白相間 alternates the two, cell by cell.
-- **Shapes.** Square, tall, round, oval, cut-corner and diamond.
+- **Shapes.** Square, tall, round, oval, cut-corner, diamond and a natural-edge stone (閑章).
 - **Borders.** Single, double, thick, worn (the rule broken in several places) and none.
 - **Dividers.** A cross (田字格), as Qin seals rule their cells, or column rules.
 - **Reading order.** Columns read top to bottom and right to left. A shorter column comes first, so a three-character name puts the surname alone down the right.
 - **Endings.** 之印 completes a name of one or two characters, 印 a name of three, and 인 a Hangul name, so a name seal holds four.
 - **Stone.** Every seal is one red shape with a cut stone's edge. Its outline wanders, its border chips and breaks once, and its red has pits. Pressing the seal cuts a new impression.
-- **Paste.** 印泥 lays the red on as seal paste does: the edge frays into a speckle, and in broad thin patches the paper's fibre shows through. It is an SVG filter, so the page, the SVG file and the PNG carry the same paste. Turn it off for a clean vector.
+- **Paste.** 印泥 lays the red on as seal paste does: the edge frays into a speckle, and in broad thin patches the paper's fibre shows through. Each press takes a different amount of paste, from heavy to light, and a fine pinhole grain runs through all of it. It is an SVG filter, so the page, the SVG file and the PNG carry the same paste. Turn it off for a clean vector.
 - **Scripts.** Hanzi, kana and Hangul. A seal with kana in it takes Noto's Japanese forms.
 - **Weight.** In a typeface, each character is cut lighter as its strokes get longer in all, so 樂 and 一 carry about the same red.
 
