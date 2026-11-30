@@ -85,4 +85,4 @@ The seal script here is squared from Byeonhwa's medians, so it needs no font. A 
 
 ## License
 
-The code is MIT. The medians are traced from Noto Sans CJK and keep its SIL Open Font License 1.1 (`public/m/OFL.txt`). The web fonts are cut from Katagami and keep its SIL Open Font License 1.1 (`public/fonts/OFL.txt`). See `LICENSE`.
+The code is MIT. The medians are traced from Noto Sans CJK and keep its SIL Open Font License 1.1 (`public/m/OFL.txt`). The web fonts are cut from Katagami and keep its SIL Open Font License 1.1 (`public/fonts/OFL.txt`). `LICENSE` holds the MIT text and `NOTICE` says which license covers each part.
