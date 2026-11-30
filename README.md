@@ -4,6 +4,8 @@ Yinni makes a seal (印章) from the characters you type and gives you the file.
 
 印泥, yìnní, is the cinnabar paste a seal is pressed into: the red of every impression.
 
+The site is at [yinni.kevinliu.studio](https://yinni.kevinliu.studio).
+
 ## What a seal follows
 
 - **Seal script.** 篆 squares each character from Byeonhwa's medians, as carvers square characters for a seal (繆篆): every stroke runs level or plumb and turns at a right angle, the strokes spread evenly across the cell, and the outermost reach its edges. A sparse character leaves wide fields of red and a dense one packs tight, at one stroke width across the seal. Each character is squared only as hard as it can be and still be read: where full squaring turns 變 into a maze, its strokes keep more of their median's shape, with curves, diagonals and round ends, as 玉箸篆 draws them.
