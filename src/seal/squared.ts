@@ -12,17 +12,23 @@ import type { Stroke } from "../byeonhwa/stroke";
 
 type Pt = [number, number];
 
-/** A character squared: polylines of level and plumb segments in [0, 1] squared, y up, and
- * how many distinct lines it holds across and down. */
+/** A character squared: polylines in [0, 1] squared, y up, how many distinct lines it holds
+ * across and down, and the strength it was squared at. */
 export interface Squared {
   lines: Pt[][];
   across: number;
   down: number;
+  strength: number;
 }
 
-const SNAP = 32; // source units: lines this close become one line
-const LEVEL = Math.tan((32 * Math.PI) / 180); // within 32 degrees of level or plumb, a segment snaps
-const EVEN = 0.55; // how far the lines move toward even spacing; the rest keeps the source's proportions
+// At full strength (1) every stroke snaps level or plumb, diagonals fold into right angles and
+// the lines spread toward even spacing. Weaker squaring keeps more of the median: fewer
+// segments snap, diagonals and curves stay, and the source's own spacing holds. The
+// legibility gate (tools/legible.ts) finds the strongest squaring each character can take.
+const SNAP = 32; // source units at full strength: lines this close become one line
+const LEVEL = 32; // degrees at full strength: a segment this near level or plumb snaps
+const EVEN = 0.55; // at full strength, how far the lines move toward even spacing
+const FOLD = 0.85; // diagonals fold into right angles only at this strength or more
 
 function rdp(pts: Pt[], tol: number): Pt[] {
   if (pts.length < 3) return pts;
@@ -42,11 +48,12 @@ function rdp(pts: Pt[], tol: number): Pt[] {
   return [a, b];
 }
 
-/** One median as level and plumb segments: near-level and near-plumb segments snap, and a
- * true diagonal becomes a plumb drop from its upper end and a level run to its lower end. */
-function orthogonal(stroke: Stroke): Pt[] {
-  let pts = rdp(stroke.pts, 22);
-  if (stroke.closed && pts.length >= 3) {
+/** One median squared: near-level and near-plumb segments snap, and at full strength a true
+ * diagonal becomes a plumb drop from its upper end and a level run to its lower end. */
+function orthogonal(stroke: Stroke, k: number): Pt[] {
+  const pts = rdp(stroke.pts, 6 + 16 * k);
+  const level = Math.tan((LEVEL * k * Math.PI) / 180);
+  if (stroke.closed && pts.length >= 3 && k >= 0.6) {
     // a closed stroke (a loop) becomes its bounding box
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const [l, r, b, t] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -62,21 +69,22 @@ function orthogonal(stroke: Stroke): Pt[] {
   for (let i = 1; i < pts.length; i++) {
     const p = out[out.length - 1], q = pts[i];
     const dx = q[0] - p[0], dy = q[1] - p[1];
-    if (Math.abs(dy) <= LEVEL * Math.abs(dx)) out.push([q[0], p[1]]);
-    else if (Math.abs(dx) <= LEVEL * Math.abs(dy)) out.push([p[0], q[1]]);
-    else out.push(p[1] >= q[1] ? [p[0], q[1]] : [q[0], p[1]], q); // the corner sits under the upper end
+    if (Math.abs(dy) <= level * Math.abs(dx)) out.push([q[0], p[1]]);
+    else if (Math.abs(dx) <= level * Math.abs(dy)) out.push([p[0], q[1]]);
+    else if (k >= FOLD) out.push(p[1] >= q[1] ? [p[0], q[1]] : [q[0], p[1]], q); // the corner sits under the upper end
+    else out.push(q);
   }
   return out;
 }
 
 /** Values within SNAP of each other merged to their mean; returns the sorted centres and a
  * lookup from a value to its centre's index. */
-function cluster(values: number[]): { centres: number[]; index: (v: number) => number } {
+function cluster(values: number[], snap: number): { centres: number[]; index: (v: number) => number } {
   const sorted = [...values].sort((a, b) => a - b);
   const groups: number[][] = [];
   for (const v of sorted) {
     const g = groups[groups.length - 1];
-    if (g && v - g[g.length - 1] <= SNAP) g.push(v);
+    if (g && v - g[g.length - 1] <= snap) g.push(v);
     else groups.push([v]);
   }
   const centres = groups.map((g) => g.reduce((a, b) => a + b, 0) / g.length);
@@ -93,19 +101,21 @@ function cluster(values: number[]): { centres: number[]; index: (v: number) => n
 }
 
 /** Positions in [0, 1] for sorted centres: part even spacing, part the source's own spacing. */
-function spread(centres: number[]): number[] {
+function spread(centres: number[], even: number): number[] {
   const n = centres.length;
   if (n === 1) return [0.5];
   const lo = centres[0], span = Math.max(centres[n - 1] - lo, 1);
-  return centres.map((c, i) => EVEN * (i / (n - 1)) + (1 - EVEN) * ((c - lo) / span));
+  return centres.map((c, i) => even * (i / (n - 1)) + (1 - even) * ((c - lo) / span));
 }
 
-export function squareChar(strokes: Stroke[]): Squared {
-  const polys = strokes.map(orthogonal).filter((p) => p.length >= 2);
+/** The character squared at strength k, from 1 (fully squared) toward 0 (its median's shape). */
+export function squareChar(strokes: Stroke[], k = 1): Squared {
+  const polys = strokes.map((s) => orthogonal(s, k)).filter((p) => p.length >= 2);
   const xs: number[] = [], ys: number[] = [];
   for (const p of polys) for (const [x, y] of p) xs.push(x), ys.push(y);
-  const cx = cluster(xs), cy = cluster(ys);
-  const px = spread(cx.centres), py = spread(cy.centres);
+  const snap = 6 + (SNAP - 6) * k;
+  const cx = cluster(xs, snap), cy = cluster(ys, snap);
+  const px = spread(cx.centres, EVEN * k), py = spread(cy.centres, EVEN * k);
   const lines: Pt[][] = [];
   for (const p of polys) {
     const q: Pt[] = [];
@@ -117,7 +127,7 @@ export function squareChar(strokes: Stroke[]): Squared {
     if (q.length === 1) q.push([q[0][0] + 1e-3, q[0][1]]); // collapsed to a point: a square dot
     lines.push(q);
   }
-  return { lines, across: cx.centres.length, down: cy.centres.length };
+  return { lines, across: cx.centres.length, down: cy.centres.length, strength: k };
 }
 
 /** The width a squared character wants, as a share of its cell's shorter side: the gaps
@@ -141,7 +151,9 @@ export function drawSquared(s: Squared, w: number, h: number, share: number): Pa
       if (i === 0) p.moveTo(X, Y);
       else p.lineTo(X, Y);
     });
-    const ok = p.stroke({ width: sw, cap: ck.StrokeCap.Square, join: ck.StrokeJoin.Miter, miter_limit: 4 });
+    // squared strokes end and turn square; strokes that keep their curves end round, as 玉箸篆's do
+    const square = s.strength >= FOLD;
+    const ok = p.stroke({ width: sw, cap: square ? ck.StrokeCap.Square : ck.StrokeCap.Round, join: square ? ck.StrokeJoin.Miter : ck.StrokeJoin.Round, miter_limit: 4 });
     if (ok) out.addPath(p);
     p.delete();
   }

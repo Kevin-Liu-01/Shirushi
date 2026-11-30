@@ -161,7 +161,10 @@ function dividers(divide: Divide, box: Cell, cells: Cell[], at: [number, number]
 }
 
 /** The seal as one red path, even-odd, with its width and height. */
-export function compose(n: number, draw: DrawChar, spec: Spec): { red: Path; W: number; H: number } {
+/** Hands each character's path, as placed in the seal, to a reader such as the legibility gate. */
+export type OnChar = (index: number, path: Path) => void;
+
+export function compose(n: number, draw: DrawChar, spec: Spec, onChar?: OnChar): { red: Path; W: number; H: number } {
   const { carve, shape, border, seed } = spec;
   const divide = spec.divide ?? "none";
   setWalk(6 * (spec.coarse ?? 1));
@@ -195,6 +198,7 @@ export function compose(n: number, draw: DrawChar, spec: Spec): { red: Path; W: 
     const box = charBox(shape, W, H, c0, cols);
     const { cells, at: where } = grid(box, cols, gut);
     const { paths } = place(n, draw, cells, shaped ? outlineAt(shape, W, H, (border === "none" ? 20 : at) + 10) : null, [W / 2, H / 2]);
+    paths.forEach((p, i) => p && onChar?.(i, p));
     const chars = chosen(paths, s(5));
     if (chars) parts.push(chars);
     const lines = dividers(divide, box, cells, where, cols, gut, lineW);
@@ -218,6 +222,7 @@ export function compose(n: number, draw: DrawChar, spec: Spec): { red: Path; W: 
     const mixed = carve === "mix" && n > 1;
     const zhuCell = (i: number) => mixed && (at[i][0] + at[i][1]) % 2 === 1;
     const { paths, scale } = place(n, draw, cells, shaped ? outlineAt(shape, W, H, m * 0.6) : null, [W / 2, H / 2]);
+    paths.forEach((p, i) => p && onChar?.(i, p));
     const bai = chosen(paths, s(5), (i) => !zhuCell(i));
     if (bai) red = op(red, bai, "minus");
     if (mixed) {

@@ -21,7 +21,8 @@ pack writes public/m/<cp >> 4 in hex>.bin, sixteen code points a file, little-en
   u16 glyphs, then per glyph
     u32 code point, with bit 31 set for a "ja:" form
     f32 advance
-    u8  strokes, then per stroke
+    u8  strokes
+    u8  how hard seal script may square it, in hundredths (tools/squares.ts), then per stroke
       u8  flags: bit 0 closed, bits 1 to 2 the first end, bits 3 to 4 the last end
           (0 free, 1 joined, 2 junction, 3 closed)
       f32 heavy width, in heavy stems
@@ -152,8 +153,13 @@ def lambda_trace(job):
 
 
 def run_pack():
+    import json
+
     from glyphs import Font
     from story import FONTS
+
+    squares_file = Path(os.environ.get("YINNI_SQUARES", Path.home() / "Library/Logs/yinni/squares.json")).expanduser()
+    squares = json.loads(squares_file.read_text()) if squares_file.exists() else {}
 
     med = {k: ("sc" if not k.startswith("ja:") else "jp", v) for k, v in pickle.loads((SRC / "build/medians-full.pkl").read_bytes()).items() if v}
     for p in sorted(WORK.glob("*.pkl")):
@@ -169,7 +175,7 @@ def run_pack():
         cp = ord(ch)
         font = fonts[f]
         adv = font.advance(font.glyph(ch))
-        b = [struct.pack("<IfB", cp | (0x80000000 if ja else 0), adv, len(strokes))]
+        b = [struct.pack("<IfBB", cp | (0x80000000 if ja else 0), adv, len(strokes), round(100 * squares.get(key, 1.0)))]
         for st in strokes:
             ends = [ENDS[e] for e in st.ends]
             pts = [(round(x * Q), round(y * Q)) for x, y in st.pts]

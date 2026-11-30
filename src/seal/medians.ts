@@ -6,12 +6,14 @@ import type { EndKind, Stroke } from "../byeonhwa/stroke";
 export interface Medians {
   adv: number;
   strokes: Stroke[];
+  /** how hard seal script may square it and still be read, 0 to 1 (tools/squares.ts) */
+  square: number;
 }
 
 const ENDS: EndKind[] = ["free", "joined", "junction", "closed"];
 const shards = new Map<number, Promise<Map<string, Medians>>>();
 
-function parse(buf: ArrayBuffer): Map<string, Medians> {
+export function parse(buf: ArrayBuffer): Map<string, Medians> {
   const v = new DataView(buf);
   const out = new Map<string, Medians>();
   let o = 0;
@@ -21,7 +23,8 @@ function parse(buf: ArrayBuffer): Map<string, Medians> {
     const code = v.getUint32(o, true);
     const adv = v.getFloat32(o + 4, true);
     const count = v.getUint8(o + 8);
-    o += 9;
+    const square = v.getUint8(o + 9) / 100;
+    o += 10;
     const strokes: Stroke[] = [];
     for (let s = 0; s < count; s++) {
       const flags = v.getUint8(o);
@@ -33,7 +36,7 @@ function parse(buf: ArrayBuffer): Map<string, Medians> {
       strokes.push({ pts, closed: (flags & 1) === 1, ends: [ENDS[(flags >> 1) & 3], ENDS[(flags >> 3) & 3]], heavy, kind: "", hook: null });
     }
     const ch = String.fromCodePoint(code & 0x7fffffff);
-    out.set(code & 0x80000000 ? "ja:" + ch : ch, { adv, strokes });
+    out.set(code & 0x80000000 ? "ja:" + ch : ch, { adv, strokes, square });
   }
   return out;
 }

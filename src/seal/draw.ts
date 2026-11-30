@@ -4,7 +4,7 @@
 import type { Path } from "canvaskit-wasm";
 import { CK } from "../byeonhwa/ck";
 import { drawGlyph, type Style } from "../byeonhwa/render";
-import { compose, type DrawChar, type Spec } from "./compose";
+import { compose, type DrawChar, type OnChar, type Spec } from "./compose";
 import { lookup, stretched, type Medians } from "./medians";
 import { MAX, sealable } from "../chars";
 import { drawSquared, idealWidth, squareChar } from "./squared";
@@ -59,36 +59,47 @@ function drawn(found: Medians[], chars: string[], face: Face, carve: Spec["carve
     const m = found[i];
     const w = weightFor(m, carve, weights);
     const han = /\p{Script=Han}/u.test(chars[i]);
-    const k = han ? clamp(aspect, 0.62, 1.6) : clamp(aspect, 0.8, 1.25);
-    return { path: track(drawGlyph(stretched(m.strokes, k), face.weights[w], chars[i], m.adv)), stretch: han ? 1.25 : 1.08 };
+    const k = han ? clamp(aspect, 0.72, 1.45) : clamp(aspect, 0.8, 1.25); // squeezed further, 明 reads as 用
+    return { path: track(drawGlyph(stretched(m.strokes, k), face.weights[w], chars[i], m.adv)), stretch: han ? 1.15 : 1.08 };
   };
 }
 
 /** Each character squared into seal script, every stroke at one width across the seal: the
  * width the median character wants, so a dense character thins to fit and a sparse one does
- * not go heavy. A carved seal's strokes are a little lighter, since they are the paper. */
-function sealScript(found: Medians[], carve: Spec["carve"]): DrawChar {
-  const sq = found.map((m) => squareChar(m.strokes));
-  const ideal = sq.map(idealWidth);
+ * not go heavy. Each is squared only as hard as tools/squares.ts found it still reads, and one
+ * or two steps less in a long, narrow cell, where it is squeezed. It fills its cell, but is not
+ * squeezed past 0.68 or 1.5 of a square: past that it sits centred. A carved seal's strokes
+ * are a little lighter, since they are the paper. */
+function sealScript(found: Medians[], chars: string[], carve: Spec["carve"]): DrawChar {
+  // kana are cursive, and Japanese seals cut them softer than kanji: never past 0.55
+  const strength = found.map((m, i) => (/^[\u3041-\u30ff]$/.test(chars[i]) ? Math.min(m.square, 0.55) : m.square));
+  const base = found.map((m, i) => squareChar(m.strokes, strength[i]));
+  const ideal = base.map(idealWidth);
   const mid = [...ideal].sort((a, b) => a - b)[Math.floor(ideal.length / 2)] ?? 0.1;
   const k = carve === "zhu" ? 1.05 : 0.97;
   return (i, aspect) => {
-    const w = 1000 * aspect, h = 1000;
-    const share = Math.min(ideal[i], mid * 1.3) * k;
-    return { path: track(drawSquared(sq[i], w, h, share)), stretch: 1, box: [0, 0, w, h] };
+    const stretch = Math.max(aspect, 1 / aspect); // how far the cell is from a square
+    const ease = stretch > 1.8 ? 0.3 : stretch > 1.43 ? 0.15 : 0;
+    const sq = ease ? squareChar(found[i].strokes, Math.max(0.4, strength[i] - ease)) : base[i];
+    const a = /\p{Script=Han}/u.test(chars[i]) ? clamp(aspect, 0.68, 1.5) : clamp(aspect, 0.8, 1.25); // kana and Hangul squeeze less
+    const w = 1000 * a, h = 1000;
+    const share = Math.min(idealWidth(sq), mid * 1.3) * k;
+    // the frame mapped onto the cell: the cell's own proportions, around the drawn character
+    const box: [number, number, number, number] = aspect < a ? [0, (h - w / aspect) / 2, w, (h + w / aspect) / 2] : [(w - h * aspect) / 2, 0, (w + h * aspect) / 2, h];
+    return { path: track(drawSquared(sq, w, h, share)), stretch: 1, box };
   };
 }
 
-export async function drawSeal(req: Request, faces: Faces, base: string, fetcher: (url: string) => Promise<ArrayBuffer | null>): Promise<Drawn> {
+export async function drawSeal(req: Request, faces: Faces, base: string, fetcher: (url: string) => Promise<ArrayBuffer | null>, onChar?: OnChar): Promise<Drawn> {
   const typed = Array.from(req.text).filter(sealable).slice(0, MAX);
   const meds = await lookup(typed, KANA.test(req.text), base, fetcher);
   const chars = typed.filter((_, i) => meds[i]);
   const found = meds.filter((m) => m !== null);
-  const draw = req.face === SEAL ? sealScript(found, req.carve) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
+  const draw = req.face === SEAL ? sealScript(found, chars, req.carve) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
   let red: Path;
   let W: number, H: number;
   try {
-    ({ red, W, H } = compose(chars.length, draw, req));
+    ({ red, W, H } = compose(chars.length, draw, req, onChar));
   } finally {
     sweep();
   }
