@@ -1,9 +1,9 @@
 // Records the page at phone width: the gallery, a new name, one style large, its choices, a
 // press, the paste, and both downloads.
 //
-//   node tools/record.mjs http://localhost:5182/ ~/Library/Logs/tenkoku/record [latin-font.ttf]
+//   node tools/record.mjs http://localhost:5182/ ~/Library/Logs/yinni/record [latin-font.ttf]
 //
-// Writes tenkoku-390.webm, tenkoku-390.mp4 (libx264, yuv420p, crf 26, faststart, no audio)
+// Writes yinni-390.webm, yinni-390.mp4 (libx264, yuv420p, crf 26, faststart, no audio)
 // and the two files the page downloaded. A red dot marks each tap, for the recording only.
 
 import { execFileSync } from "node:child_process";
@@ -98,6 +98,6 @@ const video = page.video();
 await context.close();
 await browser.close();
 const webm = await video.path();
-renameSync(webm, `${out}/tenkoku-390.webm`);
-execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", `${out}/tenkoku-390.webm`, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26", "-movflags", "+faststart", "-an", `${out}/tenkoku-390.mp4`]);
+renameSync(webm, `${out}/yinni-390.webm`);
+execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", `${out}/yinni-390.webm`, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26", "-movflags", "+faststart", "-an", `${out}/yinni-390.mp4`]);
 console.log(readdirSync(out).join("\n"));

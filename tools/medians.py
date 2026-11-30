@@ -1,7 +1,7 @@
 """Trace the stroke medians every seal character is drawn from, with Byeonhwa's tracer.
 
-    BYEONHWA_SRC=~/Library/Logs/tenkoku/byeonhwa python -B tools/medians.py trace   # resumable
-    BYEONHWA_SRC=~/Library/Logs/tenkoku/byeonhwa python -B tools/medians.py pack    # public/m/*.bin
+    BYEONHWA_SRC=~/Library/Logs/yinni/byeonhwa-a41166a python -B tools/medians.py trace   # resumable
+    BYEONHWA_SRC=~/Library/Logs/yinni/byeonhwa-a41166a python -B tools/medians.py pack    # public/m/*.bin
 
 BYEONHWA_SRC is a Byeonhwa checkout, or an archive of one, with its port/ code, the Noto Sans
 CJK SC, TC and JP fonts in vendor/ and its median cache in build/medians-full.pkl. The cache
@@ -14,8 +14,8 @@ Each character is traced from the Noto font that draws it in its own region:
   only JIS has. A JIS kanji that Noto draws differently in Japanese also gets a "ja:" form,
   which a seal with kana in it uses.
 
-Tracing takes about half a second a character. Chunks go to TENKOKU_WORK (default
-~/Library/Logs/tenkoku/medians) as they finish, so a stopped run picks up where it was.
+Tracing takes about half a second a character. Chunks go to YINNI_WORK (default
+~/Library/Logs/yinni/medians) as they finish, so a stopped run picks up where it was.
 
 pack writes public/m/<cp >> 4 in hex>.bin, sixteen code points a file, little-endian:
   u16 glyphs, then per glyph
@@ -39,10 +39,10 @@ from multiprocessing import Pool
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = Path(os.environ.get("BYEONHWA_SRC", Path.home() / "Library/Logs/tenkoku/byeonhwa")).expanduser()
-WORK = Path(os.environ.get("TENKOKU_WORK", Path.home() / "Library/Logs/tenkoku/medians")).expanduser()
+SRC = Path(os.environ.get("BYEONHWA_SRC", Path.home() / "Library/Logs/yinni/byeonhwa-a41166a")).expanduser()
+WORK = Path(os.environ.get("YINNI_WORK", Path.home() / "Library/Logs/yinni/medians")).expanduser()
 OUT = ROOT / "public/m"
-JOBS = int(os.environ.get("TENKOKU_JOBS", "6"))
+JOBS = int(os.environ.get("YINNI_JOBS", "6"))
 CHUNK = 120
 Q = 16
 ENDS = {"free": 0, "joined": 1, "junction": 2, "closed": 3}

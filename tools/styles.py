@@ -1,6 +1,6 @@
 """Measure each Katagami member at the weights a seal uses, as Byeonhwa's style_from reads them.
 
-    BYEONHWA_SRC=~/Library/Logs/tenkoku/byeonhwa python -B tools/styles.py   # public/faces.json
+    BYEONHWA_SRC=~/Library/Logs/yinni/byeonhwa-a41166a python -B tools/styles.py   # public/faces.json
 
 KATAGAMI_FONTS is the fonts folder of a Katagami checkout (default ~/repos/Katagami/fonts).
 The file maps each member to its weights and each weight to the Style drawGlyph takes, so the
@@ -16,7 +16,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = Path(os.environ.get("BYEONHWA_SRC", Path.home() / "Library/Logs/tenkoku/byeonhwa")).expanduser()
+SRC = Path(os.environ.get("BYEONHWA_SRC", Path.home() / "Library/Logs/yinni/byeonhwa-a41166a")).expanduser()
 FONTS = Path(os.environ.get("KATAGAMI_FONTS", Path.home() / "repos/Katagami/fonts")).expanduser()
 sys.path.insert(0, str(SRC / "port"))
 
