@@ -20,7 +20,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This license covers the code. The stroke medians in public/m/ are traced from
-Noto Sans CJK and are licensed under the SIL Open Font License 1.1, in
-public/m/OFL.txt. The web fonts in public/fonts/ are cut from Katagami, also
-under the SIL Open Font License 1.1.
+This license covers the code, including src/byeonhwa/, which is copied from
+Byeonhwa (https://github.com/Kevin-Liu-01/Byeonhwa, MIT, Kevin B. Liu).
+
+The stroke medians in public/m/ are traced by Byeonhwa from Noto Sans CJK
+(Copyright 2014-2021 Adobe, with Reserved Font Name 'Source') and are licensed
+under the SIL Open Font License 1.1, in public/m/OFL.txt.
+
+The web fonts in public/fonts/ are cut from Katagami
+(https://github.com/Kevin-Liu-01/Katagami) and are licensed under the SIL Open
+Font License 1.1, in public/fonts/OFL.txt, which carries Katagami's full
+copyright notice: The Katagami Project Authors, The Inter Project Authors, The
+Noto Project Authors, IBM Corp. (IBM Plex) and The Frex Sans Project Authors.

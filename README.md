@@ -48,7 +48,7 @@ pnpm dev
 pnpm build
 ```
 
-`pnpm build` redraws the still and writes `dist/`. Regenerating the data needs a Byeonhwa checkout and Katagami's fonts:
+`pnpm build` writes `dist/`. `pnpm still` redraws the opening gallery in `index.html`, and `pnpm mark` redraws Yinni's mark, the favicon and the share card. Regenerating the data needs a Byeonhwa checkout and Katagami's fonts:
 
 ```bash
 BYEONHWA_SRC=/path/to/byeonhwa python -B tools/medians.py trace
@@ -72,6 +72,17 @@ python -B tools/fonts.py
 
 The seal script here is squared from Byeonhwa's medians, so it needs no font. A true small-seal font would add the historical forms. The best open candidate is Taiwan's 全字庫說文解字 (CNS 11643 Shuowen small seal, 6,721 glyphs), whose license page offers OFL 1.1 or the Government Open Data License, though its download page says personal and system-development use, so its terms need confirming first. LXGW Seal (OFL 1.1) is cleanly licensed but holds about 165 characters. No clerical script font found so far allows redistributing its outlines without the owner's written permission.
 
+## Yinni's mark
+
+印泥 in seal script, carved out of a square with no border (滿白文), fully squared to fill the stone. `tools/mark.ts` draws it with the page's own code, cut a little heavier than the gallery. 泥's water radical keeps its three strokes as short bars of their own.
+
+## Credits
+
+- [Byeonhwa](https://github.com/Kevin-Liu-01/Byeonhwa) draws every character: its tracer made the stroke medians, and its TypeScript porter is copied into `src/byeonhwa/`.
+- [Katagami](https://github.com/Kevin-Liu-01/Katagami) gives the typefaces the seals are drawn in and the page's own lettering. Katagami builds on Inter, Noto, IBM Plex and Frex Sans, and its license file names them.
+- [Noto Sans CJK](https://github.com/notofonts/noto-cjk) is the source of every stroke median.
+- macOS Vision reads the legibility gate.
+
 ## License
 
-The code is MIT. The medians are traced from Noto Sans CJK and keep its SIL Open Font License 1.1. The web fonts are cut from Katagami, also OFL.
+The code is MIT. The medians are traced from Noto Sans CJK and keep its SIL Open Font License 1.1 (`public/m/OFL.txt`). The web fonts are cut from Katagami and keep its SIL Open Font License 1.1 (`public/fonts/OFL.txt`). See `LICENSE`.

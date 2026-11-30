@@ -11,4 +11,5 @@ README.md says what Yinni is and how it works. This file holds the rules it does
 - A wear cut that fails is skipped (`wear()` in `src/seal/stone.ts`), and a seal must never fail to draw. Run a sheet across the four shapes, both carvings and all three borders after a change to the stone.
 - Run servers through `job run` and stop them when the check is done.
 - Commit messages start with `Code:`, `Data:` or `Docs:` and then say what is now true. Generated data goes in its own `Data:` commit.
-- No GitHub repository, push or deploy without Kevin's word. A kevinliu.studio subdomain also waits for his word.
+- The repository is public at github.com/Kevin-Liu-01/Yinni and deploys to yinni.kevinliu.studio on Vercel (project yinni, scope KL01's projects). Push and deploy only with Kevin's word.
+- `pnpm build` only runs Vite: the still, the mark and the data are committed. Redraw them with `pnpm still`, `pnpm mark` and the tools in README.md.
