@@ -2,7 +2,7 @@
 
 README.md says what Tenkoku is and how it works. This file holds the rules it does not state.
 
-- `src/byeonhwa/` is a copy of Byeonhwa's `site/lib/utsushi/` at 3deccb5. Change it only to take a newer Byeonhwa, and say which commit in the commit message.
+- `src/byeonhwa/` is a copy of Byeonhwa's `site/lib/utsushi/` at a41166a (scripts-legible). Change it only to take a newer Byeonhwa, and say which commit in the commit message.
 - `public/m/`, `public/faces.json`, `public/fonts/` and the still inside `index.html` are generated. Regenerate them with the tools in README.md and never edit them by hand.
 - `index.html` holds the still between the `<!-- filters -->`, `<!-- gallery -->`, `<!-- bai -->`, `<!-- zhu -->` and `<!-- mix -->` markers. `pnpm still` rewrites them, and any change to the drawing code changes them, so run it before committing such a change.
 - `tools/sheet.ts` is the fast loop for the look of a seal: a few seconds for a sheet. Look at a sheet before and after any change to `src/seal/`.
