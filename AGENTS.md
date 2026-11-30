@@ -1,6 +1,6 @@
-# Tenkoku for agents
+# Yinni for agents
 
-README.md says what Tenkoku is and how it works. This file holds the rules it does not state.
+README.md says what Yinni is and how it works. This file holds the rules it does not state.
 
 - `src/byeonhwa/` is a copy of Byeonhwa's `site/lib/utsushi/` at a41166a (scripts-legible). Change it only to take a newer Byeonhwa, and say which commit in the commit message.
 - `public/m/`, `public/faces.json`, `public/fonts/` and the still inside `index.html` are generated. Regenerate them with the tools in README.md and never edit them by hand.

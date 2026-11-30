@@ -1,8 +1,8 @@
-# Tenkoku
+# Yinni
 
-Tenkoku makes a seal (印章) from the characters you type and gives you the file. The page shows your characters carved in two dozen styles at once, as a seal shop's style chart does, and redraws them as you type. Tap one to see it large on paper, change it, and download it. Every character is drawn in the browser by Byeonhwa, either squared into seal script from its stroke medians or in a typeface's own style, so a seal cut in Katagami Serif has Katagami Serif's stems, serifs and terminals. Nothing is uploaded.
+Yinni makes a seal (印章) from the characters you type and gives you the file. The page shows your characters carved in two dozen styles at once, as a seal shop's style chart does, and redraws them as you type. Tap one to see it large on paper, change it, and download it. Every character is drawn in the browser by Byeonhwa, either squared into seal script from its stroke medians or in a typeface's own style, so a seal cut in Katagami Serif has Katagami Serif's stems, serifs and terminals. Nothing is uploaded.
 
-篆刻, read tenkoku in Japanese and zhuànkè in Chinese, is the art of carving seals.
+印泥, yìnní, is the cinnabar paste a seal is pressed into: the red of every impression.
 
 ## What a seal follows
 
