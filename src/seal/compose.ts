@@ -82,7 +82,7 @@ function grid(box: Cell, cols: number[], gut: number): { cells: Cell[]; at: [num
 function inEllipse(cx: number, cy: number, a: number, b: number, cols: number[]): Cell {
   const want = cols.length / Math.max(...cols);
   // the corner (w, h) on the ellipse, (w/a)^2 + (h/b)^2 = 1, with w = want * h
-  const k = 1.08;
+  const k = 1.14;
   const h = 1 / Math.sqrt((want * want) / (a * a) + 1 / (b * b));
   const w = Math.min(want * h, a * 0.98);
   return [cx - w * k, cy - h * k, cx + w * k, cy + h * k];
@@ -155,6 +155,7 @@ export function compose(n: number, draw: DrawChar, spec: Spec): { red: Path; W: 
   const [W, H] = size(n, shape);
   const cols = columns(Math.max(n, 1), shape);
   const curved = curvedShape(shape);
+  const shaped = curved || shape === "diamond" || shape === "cut"; // stones whose inside is not a rectangle
   const worn = border === "worn";
   const s = (k: number) => seed * 1009 + k; // one seed, many independent streams
   const r = rng(s(1));
@@ -180,7 +181,8 @@ export function compose(n: number, draw: DrawChar, spec: Spec): { red: Path; W: 
     const c0 = border === "none" ? 26 : at + (border === "double" || border === "thick" ? -4 : 14);
     const box = charBox(shape, W, H, c0, cols);
     const { cells, at: where } = grid(box, cols, gut);
-    const chars = carved(n, draw, cells, s(5));
+    const { paths } = place(n, draw, cells, shaped ? outlineAt(shape, W, H, (border === "none" ? 20 : at) + 10) : null, [W / 2, H / 2]);
+    const chars = chosen(paths, s(5));
     if (chars) parts.push(chars);
     const lines = dividers(divide, box, cells, where, cols, gut, lineW);
     if (lines.length) parts.push(op(rough(union(lines), s(14), 0.8, 90), inner, "and"));
@@ -202,16 +204,21 @@ export function compose(n: number, draw: DrawChar, spec: Spec): { red: Path; W: 
     const { cells, at } = grid(box, cols, gut);
     const mixed = carve === "mix" && n > 1;
     const zhuCell = (i: number) => mixed && (at[i][0] + at[i][1]) % 2 === 1;
-    const bai = carved(n, draw, cells, s(5), (i) => !zhuCell(i));
+    const { paths, scale } = place(n, draw, cells, shaped ? outlineAt(shape, W, H, m * 0.6) : null, [W / 2, H / 2]);
+    const bai = chosen(paths, s(5), (i) => !zhuCell(i));
     if (bai) red = op(red, bai, "minus");
     if (mixed) {
+      // a red-line cell is cleared to paper a little past its character's cell
       const clear: Path[] = [];
       const e = gut * 0.3;
+      const [cx, cy] = [W / 2, H / 2];
       cells.forEach((c, i) => {
-        if (i < n && zhuCell(i)) clear.push(rrect(c[0] - e, c[1] - e, c[2] + e, c[3] + e, 4));
+        if (i >= n || !zhuCell(i)) return;
+        const [x0, y0, x1, y1] = [c[0] - e, c[1] - e, c[2] + e, c[3] + e].map((v, j) => (j % 2 ? cy : cx) + (v - (j % 2 ? cy : cx)) * scale);
+        clear.push(rrect(x0, y0, x1, y1, 4));
       });
       if (clear.length) red = op(red, op(rough(union(clear), s(15), 1, 90), inner, "and"), "minus");
-      const zhu = carved(n, draw, cells, s(16), zhuCell);
+      const zhu = chosen(paths, s(16), zhuCell);
       if (zhu) red = op(red, zhu, "union");
     }
     const lines = dividers(divide, box, cells, at, cols, gut, lineW);
@@ -238,21 +245,57 @@ export function compose(n: number, draw: DrawChar, spec: Spec): { red: Path; W: 
   return { red: out, W, H };
 }
 
-/** The characters `which` selects, each fitted to its cell, unioned and given the stone's
- * slightly soft cut. */
-function carved(n: number, draw: DrawChar, cells: Cell[], seed: number, which: (i: number) => boolean = () => true): Path | null {
-  const parts: Path[] = [];
+/** Every character fitted to its cell. With a limit (the inside of a round, oval, diamond or
+ * cut-corner stone), the characters are drawn together toward the stone's centre and shrunk,
+ * all by one scale, until none crosses it, so the layout follows the stone's shape rather
+ * than a square inside it and every character keeps the same size. Returns the paths by
+ * index and the scale, which the caller applies to anything else laid on the cells. */
+function place(n: number, draw: DrawChar, cells: Cell[], limit: Path | null, centre: [number, number]): { paths: (Path | null)[]; scale: number } {
+  const paths: (Path | null)[] = [];
   for (let i = 0; i < n && i < cells.length; i++) {
-    if (!which(i)) continue;
     const c = cells[i];
     const g = draw(i, (c[2] - c[0]) / (c[3] - c[1]));
-    if (!g || g.path.isEmpty()) continue;
+    if (!g || g.path.isEmpty()) {
+      paths.push(null);
+      continue;
+    }
     if (g.box) {
       const [l, b, rt, t] = g.box;
       const sx = (c[2] - c[0]) / (rt - l), sy = (c[3] - c[1]) / (t - b);
-      parts.push(moved(g.path, sx, sy, c[0] - l * sx, c[1] - b * sy));
-    } else parts.push(fit(g.path, c, g.stretch));
+      paths.push(moved(g.path, sx, sy, c[0] - l * sx, c[1] - b * sy));
+    } else paths.push(fit(g.path, c, g.stretch));
   }
+  let scale = 1;
+  const drawn = paths.filter((p): p is Path => p !== null);
+  if (limit && drawn.length) {
+    // every on-curve point of every outline, scaled about the centre, must lie inside the limit
+    const pts: number[] = [];
+    for (const p of drawn) {
+      const c = p.toCmds();
+      for (let i = 0; i < c.length; ) {
+        const v = c[i++];
+        const k = v === 0 || v === 1 ? 2 : v === 2 ? 4 : v === 3 ? 5 : v === 4 ? 6 : 0;
+        if (k) pts.push(c[i + (v === 3 ? 2 : k - 2)], c[i + (v === 3 ? 3 : k - 1)]);
+        i += k;
+      }
+    }
+    const inside = (k: number) => {
+      for (let j = 0; j < pts.length; j += 2) if (!limit.contains(centre[0] + (pts[j] - centre[0]) * k, centre[1] + (pts[j + 1] - centre[1]) * k)) return false;
+      return true;
+    };
+    while (scale > 0.6 && !inside(scale)) scale -= 0.02;
+    if (scale < 1) {
+      const k = scale;
+      return { paths: paths.map((p) => (p ? moved(p, k, k, centre[0] * (1 - k), centre[1] * (1 - k)) : null)), scale };
+    }
+  }
+  return { paths, scale };
+}
+
+/** The placed characters `which` selects, unioned and given the stone's slightly soft cut. */
+function chosen(paths: (Path | null)[], seed: number, which: (i: number) => boolean = () => true): Path | null {
+  const parts = paths.filter((p, i): p is Path => p !== null && which(i));
   if (!parts.length) return null;
   return rough(union(parts), seed, 0.6, 90);
 }
+
