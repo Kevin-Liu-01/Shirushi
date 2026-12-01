@@ -1,9 +1,10 @@
 // The styles the gallery shows, each a seal shop's choice: the script, the carving, the
-// shape, the border and the dividers. The first twelve are seal script squared from
+// shape, the border and the dividers, and for a Latin name in a Katagami face, its initials or
+// the whole name. The first twelve are seal script squared from
 // Byeonhwa's medians; the rest are Katagami faces drawn by Byeonhwa, starting from the
 // three Byeonhwa seal studies.
 
-import type { Border, Carve, Divide, Shape } from "./seal/compose.js";
+import type { Border, Carve, Divide, Letters, Shape } from "./seal/compose.js";
 
 export interface Look {
   face: string;
@@ -11,9 +12,11 @@ export interface Look {
   shape: Shape;
   border: Border;
   divide: Divide;
+  /** how a Latin name is carved when the face is not seal script */
+  letters: Letters;
 }
 
-const L = (face: string, carve: Carve, shape: Shape, border: Border, divide: Divide = "none"): Look => ({ face, carve, shape, border, divide });
+const L = (face: string, carve: Carve, shape: Shape, border: Border, divide: Divide = "none", letters: Letters = "initials"): Look => ({ face, carve, shape, border, divide, letters });
 
 export const LOOKS: Look[] = [
   L("seal", "bai", "square", "none"), // 滿白文: strokes squared to fill the stone
@@ -28,16 +31,16 @@ export const LOOKS: Look[] = [
   L("seal", "zhu", "oval", "thick"),
   L("seal", "bai", "cut", "double"),
   L("seal", "zhu", "tall", "single", "rules"),
-  L("sans", "bai", "square", "double"), // Byeonhwa's seal A
+  L("sans", "bai", "square", "double", "none", "name"), // Byeonhwa's seal A
   L("serif", "zhu", "tall", "double"), // Byeonhwa's seal B
   L("sans", "zhu", "oval", "double"), // Byeonhwa's seal C
-  L("serif", "bai", "square", "thick"),
-  L("serif", "zhu", "square", "single", "rules"),
+  L("serif", "bai", "square", "thick", "none", "name"),
+  L("serif", "zhu", "square", "single", "rules", "name"),
   L("serif", "mix", "round", "single"),
   L("round", "bai", "round", "single"),
-  L("round", "zhu", "square", "worn"),
-  L("text", "zhu", "cut", "double"),
+  L("round", "zhu", "square", "worn", "none", "name"),
+  L("text", "zhu", "cut", "double", "none", "name"),
   L("text", "bai", "tall", "single"),
-  L("mono", "zhu", "square", "single", "cross"),
+  L("mono", "zhu", "square", "single", "cross", "name"),
   L("seal", "zhu", "natural", "thick"), // 閑章 on a natural-edge stone
 ];

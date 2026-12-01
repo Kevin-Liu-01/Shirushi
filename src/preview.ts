@@ -1,7 +1,7 @@
 // What a shared address shows as a link preview: the seals its card draws, and its title and
 // description. api/page.ts writes the tags and api/card.ts draws the card.
 
-import { initials, MAX, sealable, sealEnding } from "./chars.js";
+import { initials, MAX, nameRows, sealable, sealEnding } from "./chars.js";
 import { describe } from "./look.js";
 import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
@@ -9,8 +9,8 @@ import { LOOKS } from "./styles.js";
 import { transliterate } from "./transliterate.js";
 
 /** The gallery styles a gallery link's card shows: seal script carved, seal script ruled in a
- * cross, and Katagami Serif. A Latin name shows its reading in seal script either side of its
- * initials in Katagami Sans. */
+ * cross, and Katagami Serif. A Latin name shows its reading in seal script either side of the
+ * whole name in Katagami Sans. */
 const GALLERY = [0, 3, 13];
 const LATIN = [0, 12, 1];
 
@@ -53,7 +53,7 @@ export function preview(q: URLSearchParams): Preview | null {
   return {
     title,
     carved,
-    description: sealed.length ? "Carved as a seal in two dozen styles." : read ? `Transliterated as ${read} for the seal-script seals and carved as ${latin} in the Katagami seals.` : "Carved as a seal in the Katagami styles.",
+    description: sealed.length ? "Carved as a seal in two dozen styles." : read ? `Transliterated as ${read} for the seal-script seals and carved as ${latin} or ${nameRows(a.text).words.join(" ")} in the Katagami seals.` : "Carved as a seal in the Katagami styles.",
     seals: picks.map((i) => ({ req: { ...LOOKS[i], text: carve(LOOKS[i].face), seed: i + 1, coarse: 2 }, paste: (i % 4) + 1 })),
     query: keep.toString(),
   };

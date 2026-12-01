@@ -17,6 +17,8 @@ export type Carve = "bai" | "zhu" | "mix";
 export type Shape = "square" | "tall" | "round" | "oval" | "cut" | "diamond" | "natural";
 export type Border = "single" | "double" | "thick" | "worn" | "none";
 export type Divide = "none" | "cross" | "rules";
+/** How a seal in a Latin face carves a Latin name: its initials, or the whole name a word a row. */
+export type Letters = "initials" | "name";
 
 export interface Spec {
   carve: Carve;
@@ -26,6 +28,8 @@ export interface Spec {
   seed: number;
   /** how coarsely the stone's edges are walked: 1 for a seal, 3 for a mark a few pixels wide */
   coarse?: number;
+  /** one column of rows, read top to bottom, as Latin words are set */
+  rows?: boolean;
 }
 
 export type Cell = [number, number, number, number];
@@ -39,8 +43,9 @@ const curvedShape = (s: Shape) => s === "round" || s === "oval" || s === "natura
 
 /** How many characters each column holds, right to left. Shorter columns come first, so a
  * three-character name puts the surname alone down the right, as carvers set it. */
-export function columns(n: number, shape: Shape): number[] {
+export function columns(n: number, shape: Shape, rows = false): number[] {
   if (n <= 0) return [];
+  if (rows) return [n];
   let cols: number;
   if (shape === "tall" || shape === "oval") cols = n <= 3 ? 1 : Math.ceil(n / 4);
   else if (shape === "round") cols = n <= 2 ? 1 : Math.ceil(Math.sqrt(n));
@@ -50,8 +55,8 @@ export function columns(n: number, shape: Shape): number[] {
 }
 
 /** The seal's width and height for n characters. */
-export function size(n: number, shape: Shape): [number, number] {
-  const cols = columns(Math.max(n, 1), shape);
+export function size(n: number, shape: Shape, setRows = false): [number, number] {
+  const cols = columns(Math.max(n, 1), shape, setRows);
   const rows = Math.max(...cols);
   if (shape === "tall") return [Math.round(1000 / Math.min(Math.max((rows * 0.85) / cols.length, 1.3), 2.4)), 1000];
   if (shape === "oval") return [Math.round(1000 / (cols.length === 1 && rows === 3 ? 1.5 : 1.28)), 1000];
@@ -168,8 +173,8 @@ export function compose(n: number, draw: DrawChar, spec: Spec, onChar?: OnChar):
   const { carve, shape, border, seed } = spec;
   const divide = spec.divide ?? "none";
   setWalk(6 * (spec.coarse ?? 1));
-  const [W, H] = size(n, shape);
-  const cols = columns(Math.max(n, 1), shape);
+  const [W, H] = size(n, shape, spec.rows);
+  const cols = columns(Math.max(n, 1), shape, spec.rows);
   const curved = curvedShape(shape);
   const shaped = curved || shape === "diamond" || shape === "cut"; // stones whose inside is not a rectangle
   const worn = border === "worn";

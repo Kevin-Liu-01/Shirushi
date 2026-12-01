@@ -278,6 +278,8 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .f-mono { font-family: "K Mono", ui-monospace, monospace; }
 .faces .add span { font-size: 22px; font-weight: 400; }
 .faces .busy { animation: breathe 900ms ease-in-out infinite alternate; }
+/* a Latin name's initials or whole name, offered only when a Latin name is in a Latin face */
+.sheet:not(.latin) .letters { display: none; }
 @keyframes breathe { to { opacity: 0.35; } }
 
 .save { display: flex; align-items: center; gap: 6px; margin-top: 6px; }

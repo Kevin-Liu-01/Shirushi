@@ -22,6 +22,18 @@ export function initials(name: string): string {
   return first.charAt(0) + last.charAt(0);
 }
 
+/** A Latin name's words in capitals, as the rows a seal sets them in: a word longer than six
+ * letters splits in two, and a seal holds three rows, so a longer name keeps its first and last
+ * words. Accents are dropped. Empty when the name has a character a seal carves. */
+export function nameRows(name: string): { rows: string[]; words: string[] } {
+  if (Array.from(name).some(sealable)) return { rows: [], words: [] };
+  let words = Array.from(name.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase().matchAll(/[A-Z]+/g), (m) => m[0]);
+  if (words.length > 3) words = [words[0], words[words.length - 1]];
+  const split = (w: string) => (w.length > 6 ? [w.slice(0, Math.ceil(w.length / 2)), w.slice(Math.ceil(w.length / 2))] : [w]);
+  const rows = words.flatMap(split);
+  return { rows: rows.length > 3 ? words : rows, words };
+}
+
 /** What completes a name seal, so the seal holds four characters as carvers prefer: 之印
  * after a name of one or two characters, 印 alone after three, and 인 after a Hangul name,
  * as a Korean dojang ends. Nothing when the name already ends that way. */

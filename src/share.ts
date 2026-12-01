@@ -6,7 +6,7 @@ import { LOOKS, type Look } from "./styles.js";
 
 /** The address key of each choice the sheet changes. A choice is written only where it
  * differs from the gallery style the sheet opened. */
-export const KEYS = { carve: "c", shape: "s", border: "b", divide: "d", face: "f" } as const;
+export const KEYS = { carve: "c", shape: "s", border: "b", divide: "d", face: "f", letters: "l" } as const;
 export const CHOICES = Object.keys(KEYS) as (keyof typeof KEYS)[];
 
 export interface Address {

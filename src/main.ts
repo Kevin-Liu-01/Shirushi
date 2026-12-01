@@ -2,7 +2,7 @@
 // large on paper with its choices and its files. Seals are drawn by a pool of workers; this
 // script only sends requests and shows the answers.
 
-import { initials, MAX, sealable, sealEnding } from "./chars.js";
+import { initials, MAX, nameRows, sealable, sealEnding } from "./chars.js";
 import { FIRST_TEXT } from "./first.js";
 import { describe, TILE_COARSE } from "./look.js";
 import { pasteFilter } from "./paste.js";
@@ -33,6 +33,8 @@ const sealButton = $<HTMLButtonElement>(".sheet .seal");
 const pasteButton = $<HTMLButtonElement>(".paste");
 const fontInput = $<HTMLInputElement>("#font");
 const faces = $<HTMLFieldSetElement>(".faces");
+const lettersInitials = $<HTMLSpanElement>(".l-initials");
+const lettersName = $<HTMLSpanElement>(".l-name");
 
 // ---- state, kept in the address so a seal can be shared ----------------------------------
 
@@ -193,7 +195,7 @@ function sayRead(name: string, read: string, latin: string) {
   a.href = `/how?t=${encodeURIComponent(name)}`;
   a.lang = "zh-Hant";
   a.textContent = read;
-  note.replaceChildren(`${name} is transliterated as `, a, ` for the seal-script seals and carved as ${latin} in the Katagami seals.`);
+  note.replaceChildren(`${name} is transliterated as `, a, ` for the seal-script seals and carved as ${latin} or ${nameRows(name).words.join(" ")} in the Katagami seals.`);
 }
 
 let gen = 0;
@@ -217,7 +219,7 @@ function drawGallery() {
           const read = latin && reader ? reader(state.text) : "";
           if (s.missing.length) say(`${s.missing.join(" ")} ${s.missing.length > 1 ? "are" : "is"} not in the set yet.`);
           else if (read) sayRead(state.text.trim(), read, latin);
-          else if (latin) say(`Seal script carves hanzi, kana and Hangul, so the Katagami seals carve the initials, ${latin}.`);
+          else if (latin) say(`Seal script carves hanzi, kana and Hangul, so the Katagami seals carve ${latin} or ${nameRows(state.text).words.join(" ")}.`);
           else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana, Hangul and Latin initials.");
           else if (typed.filter(sealable).length > MAX) say(`A seal holds ${MAX} characters.`);
           else say("");
@@ -233,6 +235,11 @@ function drawSheet() {
   if (state.open < 0) return;
   const { text: t, empty } = sealText(state.look.face);
   sealButton.classList.toggle("ghost", empty);
+  // a Latin name in a Katagami face or a dropped font is carved as its initials or the whole name
+  const latin = initials(state.text);
+  sheet.classList.toggle("latin", latin !== "" && state.look.face !== "seal");
+  lettersInitials.textContent = latin;
+  lettersName.textContent = state.text.trim().length > 16 ? `${state.text.trim().slice(0, 15)}…` : state.text.trim();
   submit({
     key: "s",
     req: { ...state.look, text: t, seed: state.seed },
@@ -285,7 +292,7 @@ yin.addEventListener("click", () => {
 // ---- the sheet ---------------------------------------------------------------------------
 
 function syncControls() {
-  for (const name of ["carve", "shape", "border", "divide", "face"] as const) {
+  for (const name of ["carve", "shape", "border", "divide", "face", "letters"] as const) {
     const el = sheet.querySelector<HTMLInputElement>(`input[name="${name}"][value="${state.look[name]}"]`);
     if (el) el.checked = true;
   }
@@ -337,7 +344,7 @@ addEventListener("popstate", () => {
 $(".close").addEventListener("click", close);
 tiles.forEach((t, i) => t.addEventListener("click", () => open(i)));
 
-for (const name of ["carve", "shape", "border", "divide", "face"] as const) {
+for (const name of ["carve", "shape", "border", "divide", "face", "letters"] as const) {
   sheet.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((el) =>
     el.addEventListener("change", () => {
       (state.look as unknown as Record<string, string>)[name] = el.value;

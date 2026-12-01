@@ -4,11 +4,11 @@
 import type { Path } from "canvaskit-wasm";
 import { CK } from "../byeonhwa/ck.js";
 import { drawGlyph, type Style } from "../byeonhwa/render.js";
-import { columns, compose, type DrawChar, type OnChar, type Spec } from "./compose.js";
+import { columns, compose, type DrawChar, type Letters, type OnChar, type Spec } from "./compose.js";
 import { lookup, stretched, type Medians } from "./medians.js";
-import { initials, MAX, sealable } from "../chars.js";
+import { initials, MAX, nameRows, sealable } from "../chars.js";
 import { drawSquared, idealWidth, squareChar } from "./squared.js";
-import { bounds, sweep, track } from "./stone.js";
+import { bounds, moved, sweep, track } from "./stone.js";
 
 /** A face's capitals for Latin initials: SVG path data in font units, y up, by weight. */
 export interface Latin {
@@ -34,6 +34,8 @@ export interface Request extends Spec {
   mark?: number;
   /** how much heavier the mark cuts its strokes than the gallery does */
   heavy?: number;
+  /** how a Latin name is carved in a face other than seal script */
+  letters?: Letters;
 }
 
 export interface Drawn {
@@ -104,23 +106,48 @@ function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mar
   };
 }
 
-/** How far a capital may be narrowed to fill a tall cell before it stands shorter instead. */
+/** How far a capital may be narrowed to fill a tall cell before it stands shorter instead,
+ * and how far it may be widened to fill a wide one. */
 const NARROW = 0.8;
+const WIDE = 1.35;
+
+/** A face's capitals at the weight a seal cuts them: 900 carved, 800 red-line. */
+function capitals(latin: Latin, carve: Spec["carve"]): Record<string, string> {
+  return latin.weights[carve === "bai" ? "900" : "800"] ?? Object.values(latin.weights)[0];
+}
 
 /** Each initial in a Katagami face or a dropped font, every letter of the seal at one size:
- * the capitals fill their cells' height, narrowed to at most NARROW where a cell is tall, and
- * stand shorter past that. A carved seal cuts them at 700 and a red-line seal at 600. */
+ * the capitals fill their cells' height, widened up to WIDE or narrowed to NARROW to fill
+ * their width, and stand shorter past that. */
 function latinCaps(letters: string[], latin: Latin, carve: Spec["carve"]): DrawChar {
-  const glyphs = latin.weights[carve === "bai" ? "700" : "600"] ?? Object.values(latin.weights)[0];
+  const glyphs = capitals(latin, carve);
   const paths = letters.map((ch) => track(CK().Path.MakeFromSVGString(glyphs[ch])!));
   const ink = paths.map(bounds);
   const widest = Math.max(...ink.map(([l, , r]) => r - l));
   return (i, aspect) => {
-    const w = Math.max(widest, latin.cap * aspect);
+    const w = Math.max(widest, (latin.cap * aspect) / WIDE);
     const h = Math.max(latin.cap, (NARROW * w) / aspect);
     const cx = (ink[i][0] + ink[i][2]) / 2, cy = latin.cap / 2;
     return { path: paths[i], stretch: 1, box: [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2] };
   };
+}
+
+/** The whole name a word a row, each row set from the face's capitals with a fixed gap and
+ * fitted to its row, stretched up to 1.6 either way, as a name stamp is cut. */
+function latinRows(rows: string[], latin: Latin, carve: Spec["carve"]): DrawChar {
+  const glyphs = capitals(latin, carve);
+  const paths = rows.map((row) => {
+    const p = track(new (CK().Path)());
+    let x = 0;
+    for (const ch of row) {
+      const l = track(CK().Path.MakeFromSVGString(glyphs[ch])!);
+      const [l0, , r0] = bounds(l);
+      p.addPath(moved(l, 1, 1, x - l0, 0));
+      x += r0 - l0 + 0.14 * latin.cap;
+    }
+    return p;
+  });
+  return (i) => ({ path: paths[i], stretch: 1.6 });
 }
 
 let katagami: Promise<Record<string, Latin> | null> | null = null;
@@ -137,7 +164,13 @@ export async function drawSeal(req: Request, faces: Faces, base: string, fetcher
   const typed = Array.from(req.text).filter(sealable).slice(0, MAX);
   if (!typed.length && req.face !== SEAL) {
     const latin = await latinFor(req.face, faces, base, fetcher);
-    const letters = Array.from(initials(req.text)).filter((ch) => latin?.weights[Object.keys(latin.weights)[0]][ch]);
+    const has = (ch: string) => Boolean(latin && capitals(latin, req.carve)[ch]);
+    if (latin && req.letters === "name") {
+      const { rows, words } = nameRows(req.text);
+      const kept = rows.map((r) => Array.from(r).filter(has).join("")).filter(Boolean);
+      if (kept.length) return cut({ ...req, rows: true }, kept.length, latinRows(kept, latin, req.carve), words.join(" "), [], onChar);
+    }
+    const letters = Array.from(initials(req.text)).filter(has);
     if (latin && letters.length) {
       // two initials side by side are set right to left, as the columns run, so the first stands on the left
       const cells = letters.length === 2 && columns(2, req.shape).length === 2 ? [...letters].reverse() : letters;

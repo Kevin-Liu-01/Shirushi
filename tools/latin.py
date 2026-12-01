@@ -2,8 +2,8 @@
 
     python -B tools/latin.py      # public/latin.json
 
-Each member's A to Z at wght 600 and 700, as SVG path data in font units with y up, the way
-the seal composes. A carved seal cuts its letters at 700 and a red-line seal at 600.
+Each member's A to Z at wght 800 and 900, as SVG path data in font units with y up, the way
+the seal composes. A carved seal cuts its letters at 900 and a red-line seal at 800.
 KATAGAMI_FONTS is the fonts folder of a Katagami checkout (default ~/repos/Katagami/fonts).
 """
 
@@ -19,7 +19,7 @@ from fontTools.varLib import instancer
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = Path(os.environ.get("KATAGAMI_FONTS", Path.home() / "repos/Katagami/fonts")).expanduser()
 MEMBERS = {"sans": "Sans", "serif": "Serif", "round": "Round", "text": "Text", "mono": "Mono"}
-WEIGHTS = (600, 700)
+WEIGHTS = (800, 900)
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 

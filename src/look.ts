@@ -12,8 +12,10 @@ const SHAPE = { square: "square", tall: "tall", round: "round", oval: "oval", cu
 const BORDER = { single: "single border", double: "double border", thick: "thick border", worn: "worn border", none: "no border" };
 const DIVIDE = { none: "", cross: ", ruled in a cross", rules: ", ruled in columns" };
 
+const LETTERS = { initials: "initials", name: "the whole name" };
+
 /** Every value the address may give each choice. */
-export const VALUES: Record<keyof Look, Record<string, string>> = { face: FACE, carve: CARVE, shape: SHAPE, border: BORDER, divide: DIVIDE };
+export const VALUES: Record<keyof Look, Record<string, string>> = { face: FACE, carve: CARVE, shape: SHAPE, border: BORDER, divide: DIVIDE, letters: LETTERS };
 
 export function describe(l: Look, custom = "your font"): string {
   return `${FACE[l.face] ?? custom}, ${CARVE[l.carve]}, ${SHAPE[l.shape]}, ${BORDER[l.border]}${DIVIDE[l.divide]}`;
