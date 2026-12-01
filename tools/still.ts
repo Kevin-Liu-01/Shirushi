@@ -9,7 +9,7 @@ import { boot, ROOT } from "./node.js";
 import { drawSeal, type Request } from "../src/seal/draw.js";
 import { FIRST_TEXT } from "../src/first.js";
 import { LOOKS } from "../src/styles.js";
-import { describe, TILE_COARSE } from "../src/look.js";
+import { ANCIENT, describe, TILE_COARSE } from "../src/look.js";
 import { pasteFilter } from "../src/paste.js";
 
 const { faces, fetcher } = await boot();
@@ -22,6 +22,11 @@ async function draw(req: Request) {
 
 const tiles: string[] = [];
 for (const [i, look] of LOOKS.entries()) {
+  // hieroglyphs and cuneiform spell only a Latin name, so the opening gallery leaves them hidden
+  if (ANCIENT.includes(look.face)) {
+    tiles.push(`<li hidden><button class="tile" type="button" data-i="${i}" aria-label="${describe(look)}"><svg class="print" viewBox="0 0 1000 1000"><path filter="url(#paste-${i % 4})" d=""/></svg></button></li>`);
+    continue;
+  }
   const s = await draw({ ...look, text: FIRST_TEXT, seed: i + 1, coarse: TILE_COARSE });
   tiles.push(
     `<li><button class="tile" type="button" data-i="${i}" aria-label="${FIRST_TEXT}, ${describe(look)}">` +
@@ -46,5 +51,13 @@ put("gallery", tiles.join(""));
 put("bai", await mark("白", "bai", "白文"));
 put("zhu", await mark("朱", "zhu", "朱文"));
 put("mix", await mark("白朱", "mix", "朱白相間"));
+// the face choices for hieroglyphs and cuneiform show a sign of each: the owl and the star
+const ancient = JSON.parse(await readFile(`${ROOT}public/ancient.json`, "utf8"));
+const sign = (script: { keys: Record<string, string>; signs: Record<string, { d: string; box: number[] }> }, key: string, label: string) => {
+  const { d, box: [x0, y0, x1, y1] } = script.signs[script.keys[key]];
+  return `<svg class="sign" viewBox="${x0} ${-y1} ${x1 - x0} ${y1 - y0}" role="img" aria-label="${label}"><path transform="scale(1 -1)" d="${d}"/></svg>`;
+};
+put("hiero", sign(ancient.egyptian, "m", "Egyptian hieroglyphs"));
+put("cunei", sign(ancient.cuneiform, "an", "Cuneiform"));
 await writeFile(path, html);
 console.log(`index.html: ${tiles.length} seals, ${(tiles.join("").length / 1024).toFixed(0)} KB`);

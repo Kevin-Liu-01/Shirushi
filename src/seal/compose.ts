@@ -14,7 +14,7 @@ import { CK } from "../byeonhwa/ck.js";
 import { along, blob, chipsOn, fit, moved, op, oval, pits, rng, rough, rrect, setWalk, smoothClosed, track, union, wear } from "./stone.js";
 
 export type Carve = "bai" | "zhu" | "mix";
-export type Shape = "square" | "tall" | "round" | "oval" | "cut" | "diamond" | "natural";
+export type Shape = "square" | "tall" | "round" | "oval" | "cut" | "diamond" | "natural" | "cartouche" | "cylinder";
 export type Border = "single" | "double" | "thick" | "worn" | "none";
 export type Divide = "none" | "cross" | "rules";
 /** How a seal in a Latin face carves a Latin name: its initials, or the whole name a word a row. */
@@ -39,13 +39,16 @@ export type Cell = [number, number, number, number];
  * stretched at most `stretch` one way. */
 export type DrawChar = (index: number, aspect: number) => { path: Path; stretch: number; box?: Cell } | null;
 
-const curvedShape = (s: Shape) => s === "round" || s === "oval" || s === "natural";
+const curvedShape = (s: Shape) => s === "round" || s === "oval" || s === "natural" || s === "cartouche";
+
+/** The height of a cartouche's tie, the bar across the foot of its loop. */
+const TIE = 64;
 
 /** How many characters each column holds, right to left. Shorter columns come first, so a
  * three-character name puts the surname alone down the right, as carvers set it. */
 export function columns(n: number, shape: Shape, rows = false): number[] {
   if (n <= 0) return [];
-  if (rows) return [n];
+  if (rows || shape === "cartouche") return [n];
   let cols: number;
   if (shape === "tall" || shape === "oval") cols = n <= 3 ? 1 : Math.ceil(n / 4);
   else if (shape === "round") cols = n <= 2 ? 1 : Math.ceil(Math.sqrt(n));
@@ -61,6 +64,9 @@ export function size(n: number, shape: Shape, setRows = false): [number, number]
   if (shape === "tall") return [Math.round(1000 / Math.min(Math.max((rows * 0.85) / cols.length, 1.3), 2.4)), 1000];
   if (shape === "oval") return [Math.round(1000 / (cols.length === 1 && rows === 3 ? 1.5 : 1.28)), 1000];
   if (shape === "natural") return [920, 1000];
+  // a cartouche is one column of signs, narrower as it holds more; a cylinder seal rolls out a strip
+  if (shape === "cartouche") return [Math.min(Math.max(Math.round(1150 / Math.max(rows, 2)), 330), 620), 1000];
+  if (shape === "cylinder") return [1000, 420];
   return [1000, 1000];
 }
 
@@ -108,6 +114,8 @@ function polygon(pts: [number, number][]): Path {
 const PEBBLE = [1.0, 0.93, 0.97, 0.88, 0.95, 1.0, 0.9, 0.97, 0.92, 1.0, 0.94];
 
 function outlineAt(shape: Shape, W: number, H: number, d: number): Path {
+  if (shape === "cartouche") return rrect(d, TIE + d, W - d, H - d, (W - 2 * d) / 2);
+  if (shape === "cylinder") return rrect(d, d, W - d, H - d, Math.max(10 - d * 0.2, 2));
   if (shape === "natural") {
     const n = PEBBLE.length;
     const pts: [number, number][] = PEBBLE.map((r, i) => {
@@ -132,6 +140,10 @@ function outlineAt(shape: Shape, W: number, H: number, d: number): Path {
 
 /** The box the characters fill when the seal's inner edge is inset by c0. */
 function charBox(shape: Shape, W: number, H: number, c0: number, cols: number[]): Cell {
+  if (shape === "cartouche") {
+    const end = (W / 2 - c0) * 0.3; // clear of the loop's round ends
+    return [c0, TIE + c0 + end, W - c0, H - c0 - end];
+  }
   if (curvedShape(shape)) return inEllipse(W / 2, H / 2, W / 2 - c0, H / 2 - c0, cols);
   if (shape === "diamond") {
     const s = ((W / 2 - c0 * Math.SQRT2) / 2) * 1.32;
@@ -189,6 +201,7 @@ export function compose(n: number, draw: DrawChar, spec: Spec, onChar?: OnChar):
     const o = border === "thick" ? 72 : worn ? 54 : border === "double" ? 46 : border === "none" ? 0 : 40;
     const parts: Path[] = [];
     let at = o;
+    if (shape === "cartouche") parts.push(rough(rrect(0, 0, W, TIE - 14, 4), s(15), 2.5, 120));
     if (border !== "none") {
       parts.push(op(rough(edge, s(2), worn ? 5 : 3, worn ? 110 : 140, worn ? 1 : 0.4), rough(outlineAt(shape, W, H, o), s(3), worn ? 2.2 : 1.2, 90), "minus"));
     }
@@ -213,6 +226,7 @@ export function compose(n: number, draw: DrawChar, spec: Spec, onChar?: OnChar):
     // 白文 and 朱白相間: a red field. Carved cells are cut out of it; red-line cells are cleared
     // to paper and get their character back in red.
     red = rough(edge, s(2), worn ? 6 : 3.5, worn ? 110 : 140, worn ? 1.2 : 0.5);
+    if (shape === "cartouche") red = union([red, rough(rrect(0, 0, W, TIE - 14, 4), s(15), 2.5, 120)]);
     const m = border === "thick" ? 118 : border === "none" ? 40 : curved ? 70 : 84;
     if (border === "double") {
       const f0 = curved ? 34 : 38, fl = 11;

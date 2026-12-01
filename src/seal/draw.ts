@@ -6,6 +6,7 @@ import { CK } from "../byeonhwa/ck.js";
 import { drawGlyph, type Style } from "../byeonhwa/render.js";
 import { columns, compose, type DrawChar, type Letters, type OnChar, type Spec } from "./compose.js";
 import { lookup, stretched, type Medians } from "./medians.js";
+import { cuneiform, egyptian, type Ancient, type Script, type Sign } from "../ancient.js";
 import { initials, MAX, nameRows, sealable } from "../chars.js";
 import { drawSquared, idealWidth, squareChar } from "./squared.js";
 import { bounds, moved, sweep, track } from "./stone.js";
@@ -150,6 +151,124 @@ function latinRows(rows: string[], latin: Latin, carve: Spec["carve"]): DrawChar
   return (i) => ({ path: paths[i], stretch: 1.6 });
 }
 
+let ancient: Promise<Ancient | null> | null = null;
+
+/** A sign's outline, from public/ancient.json. */
+const signPath = (s: Sign) => track(CK().Path.MakeFromSVGString(s.d)!);
+
+/** A hieroglyph thickened by `weight` font units all round: Noto draws the signs in hairlines,
+ * too fine to carve. */
+function bold(s: Sign, weight: number): Path {
+  const p = signPath(s);
+  const edge = track(p.copy().stroke({ width: weight * 2, join: CK().StrokeJoin.Round, cap: CK().StrokeCap.Round })!);
+  return track(CK().Path.MakeFromOp(p, edge, CK().PathOp.Union)!);
+}
+
+type Kind = "flat" | "tall" | "square";
+const kindOf = (s: Sign): Kind => {
+  const [x0, y0, x1, y1] = s.box, a = (x1 - x0) / Math.max(y1 - y0, 1);
+  return a >= 1.5 ? "flat" : a <= 0.62 ? "tall" : "square";
+};
+
+/** A sign scaled to fit inside a box of the quadrat, centred across and standing on its foot. */
+function fitInto(s: Sign, weight: number, x: number, y: number, w: number, h: number): Path {
+  const [x0, y0, x1, y1] = s.box;
+  const k = Math.min(w / (x1 - x0), h / (y1 - y0));
+  return moved(bold(s, weight / k), k, k, x + (w - (x1 - x0) * k) / 2 - x0 * k, y - y0 * k);
+}
+
+/** Signs side by side across a box, each as wide as its share of the signs' widths at one height. */
+function side(signs: Sign[], weight: number, y: number, h: number): Path {
+  const p = track(new (CK().Path)());
+  const aspect = signs.map(({ box: [x0, y0, x1, y1] }) => (x1 - x0) / (y1 - y0));
+  const gap = 70, total = aspect.reduce((t, a) => t + a, 0);
+  let x = 0;
+  signs.forEach((sg, i) => {
+    const w = ((1000 - gap * (signs.length - 1)) * aspect[i]) / total;
+    p.addPath(fitInto(sg, weight, x, y, w, h));
+    x += w + gap;
+  });
+  return p;
+}
+
+/** One quadrat of a thousand units square, as scribes fill one: narrow signs side by side, a flat
+ * sign over another sign or over two reeds, a sign over a flat one, or a sign alone. */
+function quadrat(group: Sign[], weight: number): Path {
+  const kinds = group.map(kindOf);
+  if (group.length === 1) return fitInto(group[0], weight, 0, 0, 1000, 1000);
+  if (kinds[0] === "tall") return side(group, weight, 0, 1000);
+  const p = track(new (CK().Path)());
+  const topH = kinds[0] === "flat" ? 320 : 600;
+  p.addPath(group.length > 2 ? side(group.slice(1), weight, 0, 1000 - topH - 90) : fitInto(group[1], weight, 0, 0, 1000, 1000 - topH - 90));
+  p.addPath(fitInto(group[0], weight, 0, 1000 - topH, 1000, topH));
+  return p;
+}
+
+/** A name's hieroglyphs grouped into quadrats, so a cartouche holds few and large. */
+function quadrats(keys: string[], script: Script): Path[] {
+  const signs = keys.map((k) => script.signs[script.keys[k]]);
+  const weight = 0.013 * script.upm; // in font units, enough to carve and keep a bird's eye
+  const groups: Sign[][] = [];
+  for (let i = 0; i < signs.length; ) {
+    const [a, b, c] = [signs[i], signs[i + 1], signs[i + 2]].map((x) => (x ? kindOf(x) : null));
+    let n = 1;
+    if (a === "tall" && b === "tall") n = c === "tall" ? 3 : 2;
+    else if (a === "tall" && b === "square") n = 2;
+    else if (a === "flat" && b === "tall" && c === "tall") n = 3;
+    else if (b && (a === "flat" || b === "flat")) n = 2;
+    groups.push(signs.slice(i, i + n));
+    i += n;
+  }
+  return groups.map((g) => quadrat(g, weight));
+}
+
+/** Paths set left to right in a row with a gap, as one path. */
+function row(paths: Path[], gap: number): Path {
+  const p = track(new (CK().Path)());
+  let x = 0;
+  for (const q of paths) {
+    const [l0, , r0] = bounds(q);
+    p.addPath(moved(q, 1, 1, x - l0, 0));
+    x += r0 - l0 + gap;
+  }
+  return p;
+}
+
+/** Items in the order compose fills cells, column 0 on the right, so they read in columns from
+ * the left, as hieroglyphs that face left are read. */
+function fromLeft<T>(items: T[], cols: number[]): T[] {
+  const chunks: T[][] = [];
+  let at = 0;
+  for (let c = cols.length - 1; c >= 0; c--) {
+    chunks[c] = items.slice(at, at + cols[c]);
+    at += cols[c];
+  }
+  return chunks.flat();
+}
+
+/** A Latin name spelled in hieroglyphs, in quadrats down a cartouche or in columns from the left,
+ * or in cuneiform, a word a row, all in one row on a cylinder seal. */
+async function spellAncient(req: Request, base: string, fetcher: (url: string) => Promise<ArrayBuffer | null>, onChar?: OnChar): Promise<Drawn> {
+  const words = nameRows(req.text).words;
+  ancient ??= fetcher(`${base}ancient.json`).then((b) => (b ? JSON.parse(new TextDecoder().decode(b)) : null));
+  const data = words.length ? await ancient : null;
+  if (!data) return cut(req, 0, () => null, "", [], onChar);
+  if (req.face === "hiero") {
+    const keys = words.flatMap(egyptian).filter((k) => data.egyptian.keys[k]);
+    const quads = quadrats(keys, data.egyptian);
+    const cells = fromLeft(quads, columns(quads.length, req.shape));
+    const chars = keys.map((k) => String.fromCodePoint(parseInt(data.egyptian.keys[k], 16))).join("");
+    return cut(req, cells.length, (i) => ({ path: cells[i], stretch: 1.3 }), chars, [], onChar);
+  }
+  const script = data.cuneiform;
+  const spelled = words.map((w) => cuneiform(w, script.keys)).filter((w) => w.length);
+  const signs = (w: string[]) => w.map((k) => signPath(script.signs[script.keys[k]]));
+  const gap = 0.12 * script.upm;
+  const rows = req.shape === "cylinder" ? [row(spelled.map((w) => row(signs(w), gap)), gap * 4)] : spelled.slice(0, 3).map((w) => row(signs(w), gap));
+  const chars = spelled.map((w) => w.map((k) => String.fromCodePoint(parseInt(script.keys[k], 16))).join("")).join(" ");
+  return cut({ ...req, rows: true }, rows.length, (i) => ({ path: rows[i], stretch: 1.4 }), chars, [], onChar);
+}
+
 let katagami: Promise<Record<string, Latin> | null> | null = null;
 
 /** The capitals a face carves initials in: a dropped font's own, or Katagami's from latin.json. */
@@ -161,6 +280,7 @@ async function latinFor(face: string, faces: Faces, base: string, fetcher: (url:
 }
 
 export async function drawSeal(req: Request, faces: Faces, base: string, fetcher: (url: string) => Promise<ArrayBuffer | null>, onChar?: OnChar): Promise<Drawn> {
+  if (req.face === "hiero" || req.face === "cunei") return spellAncient(req, base, fetcher, onChar);
   const typed = Array.from(req.text).filter(sealable).slice(0, MAX);
   if (!typed.length && req.face !== SEAL) {
     const latin = await latinFor(req.face, faces, base, fetcher);

@@ -190,6 +190,12 @@ export function spell(word: string): Piece[] {
 
 const plain = (w: string) => w.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z]/g, "");
 
+/** A word's sounds as plain keys, read as English spelling reads: consonants as b, k, sh, ch and
+ * so on, vowels as a, e, i, o, u and ai. The hieroglyph and cuneiform spellings start here. */
+export function phones(word: string): string[] {
+  return sounds(plain(word)).s.map((x) => ("c" in x ? x.c : x.v));
+}
+
 /** How a word was read: a word with characters of its own, a given or family name as Chinese
  * writes it, an East Asian surname, pinyin, or sound by sound. */
 export type How = "word" | "given" | "family" | "surname" | "pinyin" | "sound";

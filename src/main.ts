@@ -4,7 +4,7 @@
 
 import { initials, MAX, nameRows, sealable, sealEnding } from "./chars.js";
 import { FIRST_TEXT } from "./first.js";
-import { describe, TILE_COARSE } from "./look.js";
+import { ANCIENT, describe, TILE_COARSE } from "./look.js";
 import { pasteFilter } from "./paste.js";
 import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
@@ -89,8 +89,10 @@ function readLatin(): string {
  * every other face its initials. */
 function sealText(face: string): { text: string; empty: boolean } {
   let name = state.text;
+  const latin = !Array.from(name).some(sealable) && initials(name) !== "";
+  // hieroglyphs and cuneiform spell only a Latin name, and with no Latin name carve nothing
+  if (ANCIENT.includes(face)) return { text: latin ? name : "", empty: !latin };
   if (!Array.from(name).some(sealable)) {
-    const latin = initials(name) !== "";
     if (face === "seal") name = latin ? readLatin() : "";
     else if (!latin) name = "";
   }
@@ -195,7 +197,7 @@ function sayRead(name: string, read: string, latin: string) {
   a.href = `/how?t=${encodeURIComponent(name)}`;
   a.lang = "zh-Hant";
   a.textContent = read;
-  note.replaceChildren(`${name} is transliterated as `, a, ` for the seal-script seals and carved as ${latin} or ${nameRows(name).words.join(" ")} in the Katagami seals.`);
+  note.replaceChildren(`${name} is transliterated as `, a, ` for the seal-script seals, spelled sign by sign in hieroglyphs and cuneiform, and carved as ${latin} or ${nameRows(name).words.join(" ")} in the Katagami seals.`);
 }
 
 let gen = 0;
@@ -203,6 +205,10 @@ function drawGallery() {
   const mine = ++gen;
   tiles.forEach((tile, i) => {
     const { text: t, empty } = sealText(LOOKS[i].face);
+    // the hieroglyph and cuneiform styles show only for a Latin name
+    const hidden = ANCIENT.includes(LOOKS[i].face) && empty;
+    tile.parentElement!.hidden = hidden;
+    if (hidden) return;
     tile.classList.toggle("ghost", empty);
     submit({
       key: `t${i}`,
@@ -237,7 +243,7 @@ function drawSheet() {
   sealButton.classList.toggle("ghost", empty);
   // a Latin name in a Katagami face or a dropped font is carved as its initials or the whole name
   const latin = initials(state.text);
-  sheet.classList.toggle("latin", latin !== "" && state.look.face !== "seal");
+  sheet.classList.toggle("latin", latin !== "" && state.look.face !== "seal" && !ANCIENT.includes(state.look.face));
   lettersInitials.textContent = latin;
   lettersName.textContent = state.text.trim().length > 16 ? `${state.text.trim().slice(0, 15)}…` : state.text.trim();
   submit({

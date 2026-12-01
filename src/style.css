@@ -277,6 +277,7 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .f-text { font-family: "K Text", "Katagami Sans UI", sans-serif; }
 .f-mono { font-family: "K Mono", ui-monospace, monospace; }
 .faces .add span { font-size: 22px; font-weight: 400; }
+.faces .sign { display: block; width: 19px; height: 19px; fill: currentColor; }
 .faces .busy { animation: breathe 900ms ease-in-out infinite alternate; }
 /* a Latin name's initials or whole name, offered only when a Latin name is in a Latin face */
 .sheet:not(.latin) .letters { display: none; }

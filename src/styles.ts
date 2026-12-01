@@ -1,6 +1,6 @@
 // The styles the gallery shows, each a seal shop's choice: the script, the carving, the
 // shape, the border and the dividers, and for a Latin name in a Katagami face, its initials or
-// the whole name. The first twelve are seal script squared from
+// the whole name. The last six spell a Latin name in Egyptian hieroglyphs and in cuneiform. The first twelve are seal script squared from
 // Byeonhwa's medians; the rest are Katagami faces drawn by Byeonhwa, starting from the
 // three Byeonhwa seal studies.
 
@@ -43,4 +43,12 @@ export const LOOKS: Look[] = [
   L("text", "bai", "tall", "single"),
   L("mono", "zhu", "square", "single", "cross", "name"),
   L("seal", "zhu", "natural", "thick"), // 閑章 on a natural-edge stone
+  // a Latin name spelled in hieroglyphs, in a cartouche or a square, and in cuneiform, rolled
+  // from a cylinder seal or set on a tablet a word a line
+  L("hiero", "zhu", "cartouche", "single"),
+  L("hiero", "bai", "cartouche", "none"),
+  L("hiero", "zhu", "square", "double"),
+  L("cunei", "bai", "cylinder", "single"),
+  L("cunei", "zhu", "square", "single", "cross"),
+  L("cunei", "zhu", "cylinder", "double"),
 ];
