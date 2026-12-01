@@ -3,8 +3,8 @@
 
 import CanvasKitInit from "canvaskit-wasm";
 import wasm from "canvaskit-wasm/bin/canvaskit.wasm?url";
-import { setCK } from "./byeonhwa/ck";
-import { drawSeal, type Faces, type Request } from "./seal/draw";
+import { setCK } from "./byeonhwa/ck.js";
+import { drawSeal, type Faces, type Request } from "./seal/draw.js";
 
 const base = new URL("./", self.location.origin + import.meta.env.BASE_URL).href;
 const get = async (url: string) => {
@@ -28,9 +28,9 @@ self.onmessage = async (e: MessageEvent) => {
       const req = msg.req as Request;
       postMessage({ type: "seal", id: msg.id, ...(await drawSeal(req, faces, "", get)) });
     } else if (msg.type === "font") {
-      const [{ measureFont }, source] = await Promise.all([import("./custom"), fetch(new URL("source.json", base)).then((r) => r.json())]);
-      const { family, style } = measureFont(new Uint8Array(msg.bytes), msg.name, source);
-      faces.custom = { name: family, weights: { "400": style } };
+      const [{ measureFont }, source] = await Promise.all([import("./custom.js"), fetch(new URL("source.json", base)).then((r) => r.json())]);
+      const { family, style, latin } = measureFont(new Uint8Array(msg.bytes), msg.name, source);
+      faces.custom = { name: family, weights: { "400": style }, latin };
       postMessage({ type: "font", family });
     }
   } catch (err) {

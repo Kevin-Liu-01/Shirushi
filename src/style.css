@@ -110,6 +110,8 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
   display: grid;
   grid-template-columns: repeat(3, 1fr);
 }
+/* a style with nothing to carve, as seal script is for a Latin name, follows the ones that carve it */
+.gallery li:has(> .ghost) { order: 1; }
 .tile {
   appearance: none;
   border: 0;

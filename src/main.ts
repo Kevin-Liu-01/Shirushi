@@ -2,12 +2,13 @@
 // large on paper with its choices and its files. Seals are drawn by a pool of workers; this
 // script only sends requests and shows the answers.
 
-import { MAX, sealable, sealEnding } from "./chars";
-import { FIRST_TEXT } from "./first";
-import { describe, TILE_COARSE } from "./look";
-import { pasteFilter } from "./paste";
-import type { Request } from "./seal/draw";
-import { LOOKS, type Look } from "./styles";
+import { initials, MAX, sealable, sealEnding } from "./chars.js";
+import { FIRST_TEXT } from "./first.js";
+import { describe, TILE_COARSE } from "./look.js";
+import { pasteFilter } from "./paste.js";
+import type { Request } from "./seal/draw.js";
+import { CHOICES, KEYS, readAddress } from "./share.js";
+import { LOOKS, type Look } from "./styles.js";
 
 const RED = "#cc3328"; // the red the downloaded files carry, whatever the screen's scheme
 const NS = "http://www.w3.org/2000/svg";
@@ -34,28 +35,9 @@ const faces = $<HTMLFieldSetElement>(".faces");
 
 // ---- state, kept in the address so a seal can be shared ----------------------------------
 
-/** The address key of each choice the sheet changes. A choice is written only where it
- * differs from the gallery style the sheet opened. */
-const KEYS = { carve: "c", shape: "s", border: "b", divide: "d", face: "f" } as const;
-const CHOICES = Object.keys(KEYS) as (keyof typeof KEYS)[];
-
-const state = { text: FIRST_TEXT, yin: false, open: -1, look: { ...LOOKS[0] } as Look, seed: 1, paste: true, custom: "" };
 /** The sheet a shared address opens: its style's choices as changed, its impression and paste. */
-const shared: { look: Partial<Look>; seed?: number; paste: boolean } = { look: {}, paste: true };
-{
-  const q = new URLSearchParams(location.search);
-  state.text = q.get("t") ?? FIRST_TEXT;
-  state.yin = q.get("y") === "1";
-  const v = Number(q.get("v"));
-  if (q.has("v") && v >= 0 && v < LOOKS.length) state.open = v;
-  for (const name of CHOICES) {
-    const value = q.get(KEYS[name]);
-    if (value && sheet.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`)) (shared.look as Record<string, string>)[name] = value;
-  }
-  const n = Number(q.get("i"));
-  if (Number.isInteger(n) && n > 0 && n <= 10069) shared.seed = n;
-  shared.paste = q.get("p") !== "0";
-}
+const shared = readAddress(new URLSearchParams(location.search));
+const state = { text: shared.text, yin: shared.yin, open: shared.open, look: { ...LOOKS[0] } as Look, seed: 1, paste: true, custom: "" };
 text.value = state.text;
 yin.setAttribute("aria-pressed", String(state.yin));
 
@@ -78,9 +60,10 @@ function syncURL() {
   }, 200);
 }
 
-/** The text a seal carries: the name, completed when 之印 is on, or a faint 印 when empty. */
-function sealText(): { text: string; empty: boolean } {
-  const empty = !Array.from(state.text).some(sealable);
+/** The text a seal in a face carries: the name, completed when 之印 is on, or a faint 印 when
+ * the face has nothing to carve. A Latin name carves its initials in every face but seal script. */
+function sealText(face: string): { text: string; empty: boolean } {
+  const empty = !Array.from(state.text).some(sealable) && (face === "seal" || !initials(state.text));
   return { text: empty ? "印" : state.text + (state.yin ? sealEnding(state.text) : ""), empty };
 }
 
@@ -148,10 +131,10 @@ function say(msg: string) {
 
 let gen = 0;
 function drawGallery() {
-  const { text: t, empty } = sealText();
   const mine = ++gen;
-  document.body.classList.toggle("ghost", empty);
   tiles.forEach((tile, i) => {
+    const { text: t, empty } = sealText(LOOKS[i].face);
+    tile.classList.toggle("ghost", empty);
     submit({
       key: `t${i}`,
       req: { ...LOOKS[i], text: t, seed: i + 1, coarse: TILE_COARSE },
@@ -162,8 +145,10 @@ function drawGallery() {
         if (i === 0) {
           delete document.documentElement.dataset.shared;
           const typed = Array.from(state.text);
+          const latin = initials(state.text);
           if (s.missing.length) say(`${s.missing.join(" ")} ${s.missing.length > 1 ? "are" : "is"} not in the set yet.`);
-          else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana and Hangul.");
+          else if (latin) say(`Seal script carves hanzi, kana and Hangul. The Katagami styles carve ${latin}.`);
+          else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana, Hangul and Latin initials.");
           else if (typed.filter(sealable).length > MAX) say(`A seal holds ${MAX} characters.`);
           else say("");
         }
@@ -176,7 +161,8 @@ let shown: Drawn | null = null;
 let press = false;
 function drawSheet() {
   if (state.open < 0) return;
-  const { text: t } = sealText();
+  const { text: t, empty } = sealText(state.look.face);
+  sealButton.classList.toggle("ghost", empty);
   submit({
     key: "s",
     req: { ...state.look, text: t, seed: state.seed },

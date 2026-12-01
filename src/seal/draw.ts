@@ -2,17 +2,25 @@
 // both draw through here, so the first paint and every later seal come from the same code.
 
 import type { Path } from "canvaskit-wasm";
-import { CK } from "../byeonhwa/ck";
-import { drawGlyph, type Style } from "../byeonhwa/render";
-import { compose, type DrawChar, type OnChar, type Spec } from "./compose";
-import { lookup, stretched, type Medians } from "./medians";
-import { MAX, sealable } from "../chars";
-import { drawSquared, idealWidth, squareChar } from "./squared";
-import { sweep, track } from "./stone";
+import { CK } from "../byeonhwa/ck.js";
+import { drawGlyph, type Style } from "../byeonhwa/render.js";
+import { columns, compose, type DrawChar, type OnChar, type Spec } from "./compose.js";
+import { lookup, stretched, type Medians } from "./medians.js";
+import { initials, MAX, sealable } from "../chars.js";
+import { drawSquared, idealWidth, squareChar } from "./squared.js";
+import { bounds, sweep, track } from "./stone.js";
+
+/** A face's capitals for Latin initials: SVG path data in font units, y up, by weight. */
+export interface Latin {
+  cap: number;
+  weights: Record<string, Record<string, string>>;
+}
 
 export interface Face {
   name: string;
   weights: Record<string, Style>;
+  /** a dropped font's own capitals; the Katagami faces' are in latin.json */
+  latin?: Latin;
 }
 
 export type Faces = Record<string, Face>;
@@ -96,16 +104,59 @@ function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mar
   };
 }
 
+/** How far a capital may be narrowed to fill a tall cell before it stands shorter instead. */
+const NARROW = 0.8;
+
+/** Each initial in a Katagami face or a dropped font, every letter of the seal at one size:
+ * the capitals fill their cells' height, narrowed to at most NARROW where a cell is tall, and
+ * stand shorter past that. A carved seal cuts them at 700 and a red-line seal at 600. */
+function latinCaps(letters: string[], latin: Latin, carve: Spec["carve"]): DrawChar {
+  const glyphs = latin.weights[carve === "bai" ? "700" : "600"] ?? Object.values(latin.weights)[0];
+  const paths = letters.map((ch) => track(CK().Path.MakeFromSVGString(glyphs[ch])!));
+  const ink = paths.map(bounds);
+  const widest = Math.max(...ink.map(([l, , r]) => r - l));
+  return (i, aspect) => {
+    const w = Math.max(widest, latin.cap * aspect);
+    const h = Math.max(latin.cap, (NARROW * w) / aspect);
+    const cx = (ink[i][0] + ink[i][2]) / 2, cy = latin.cap / 2;
+    return { path: paths[i], stretch: 1, box: [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2] };
+  };
+}
+
+let katagami: Promise<Record<string, Latin> | null> | null = null;
+
+/** The capitals a face carves initials in: a dropped font's own, or Katagami's from latin.json. */
+async function latinFor(face: string, faces: Faces, base: string, fetcher: (url: string) => Promise<ArrayBuffer | null>): Promise<Latin | null> {
+  if (faces[face]?.latin) return faces[face].latin!;
+  katagami ??= fetcher(`${base}latin.json`).then((b) => (b ? JSON.parse(new TextDecoder().decode(b)) : null));
+  const all = await katagami;
+  return all?.[face] ?? all?.sans ?? null;
+}
+
 export async function drawSeal(req: Request, faces: Faces, base: string, fetcher: (url: string) => Promise<ArrayBuffer | null>, onChar?: OnChar): Promise<Drawn> {
   const typed = Array.from(req.text).filter(sealable).slice(0, MAX);
+  if (!typed.length && req.face !== SEAL) {
+    const latin = await latinFor(req.face, faces, base, fetcher);
+    const letters = Array.from(initials(req.text)).filter((ch) => latin?.weights[Object.keys(latin.weights)[0]][ch]);
+    if (latin && letters.length) {
+      // two initials side by side are set right to left, as the columns run, so the first stands on the left
+      const cells = letters.length === 2 && columns(2, req.shape).length === 2 ? [...letters].reverse() : letters;
+      return cut(req, cells.length, latinCaps(cells, latin, req.carve), letters.join(""), [], onChar);
+    }
+  }
   const meds = await lookup(typed, KANA.test(req.text), base, fetcher);
   const chars = typed.filter((_, i) => meds[i]);
   const found = meds.filter((m) => m !== null);
   const draw = req.face === SEAL ? sealScript(found, chars, req.carve, req.mark, req.heavy) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
+  return cut(req, chars.length, draw, chars.join(""), typed.filter((_, i) => !meds[i]), onChar);
+}
+
+/** The seal composed from n characters, as path data. */
+function cut(req: Request, n: number, draw: DrawChar, chars: string, missing: string[], onChar?: OnChar): Drawn {
   let red: Path;
   let W: number, H: number;
   try {
-    ({ red, W, H } = compose(chars.length, draw, req, onChar));
+    ({ red, W, H } = compose(n, draw, req, onChar));
   } finally {
     sweep();
   }
@@ -114,8 +165,8 @@ export async function drawSeal(req: Request, faces: Faces, base: string, fetcher
     W,
     H,
     rule: red.getFillType() === CK().FillType.EvenOdd ? "evenodd" : "nonzero",
-    chars: chars.join(""),
-    missing: typed.filter((_, i) => !meds[i]),
+    chars,
+    missing,
   };
   red.delete();
   return out;

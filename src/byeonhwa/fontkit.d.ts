@@ -8,6 +8,7 @@ declare module "fontkit" {
 
   export interface Path {
     commands: PathCommand[];
+    toSVG(): string;
   }
 
   export interface Glyph {
@@ -27,6 +28,7 @@ declare module "fontkit" {
   export interface Font {
     type: string;
     unitsPerEm: number;
+    capHeight: number;
     numGlyphs: number;
     italicAngle: number;
     variationAxes: Record<string, VariationAxis>;
