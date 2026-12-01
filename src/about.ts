@@ -1,4 +1,4 @@
-// The how page: a Latin name read into characters syllable by syllable, each character with
+// The about page: a Latin name read into characters syllable by syllable, each character with
 // its pinyin, and the table of sounds a reading by sound draws on, its cells lit as they are used.
 
 import { CUNEI_CONSONANTS, CUNEI_VOWELS, cuneiform, egyptianSounds, type Ancient, type Script } from "./ancient.js";

@@ -33,12 +33,12 @@ export function egyptian(word: string): string[] {
   return phones(word).flatMap((p) => EGYPT[p] ?? []);
 }
 
-/** A word's sounds, each with the hieroglyph keys that spell it, for /how. */
+/** A word's sounds, each with the hieroglyph keys that spell it, for /about. */
 export function egyptianSounds(word: string): { sound: string; keys: string[] }[] {
   return phones(word).map((sound) => ({ sound, keys: EGYPT[sound] ?? [] })).filter((x) => x.keys.length);
 }
 
-/** The cuneiform consonants and vowels, for /how's table of syllables. */
+/** The cuneiform consonants and vowels, for /about's table of syllables. */
 export const CUNEI_CONSONANTS = ["b", "d", "g", "h", "k", "l", "m", "n", "p", "q", "r", "s", "sh", "t", "z", "y", "w"];
 export const CUNEI_VOWELS = ["a", "e", "i", "u"];
 

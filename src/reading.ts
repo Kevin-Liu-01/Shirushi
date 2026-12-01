@@ -80,6 +80,6 @@ export async function showReading(box: HTMLElement, face: string, text: string):
   }
   if (!lines.length) return void box.replaceChildren();
   const more = el("a", "more", "How names are read") as HTMLAnchorElement;
-  more.href = `/how?t=${encodeURIComponent(text.trim())}`;
+  more.href = `/about?t=${encodeURIComponent(text.trim())}`;
   box.replaceChildren(...lines, ...(note ? [el("p", "order", note)] : []), more);
 }

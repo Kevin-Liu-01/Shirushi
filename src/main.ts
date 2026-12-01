@@ -9,6 +9,7 @@ import { pasteFilter } from "./paste.js";
 import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
 import { LOOKS, SHOWN, type Look } from "./styles.js";
+import { tips } from "./tip.js";
 
 const RED = "#cc3328"; // the red the downloaded files carry, whatever the screen's scheme
 const NS = "http://www.w3.org/2000/svg";
@@ -51,8 +52,8 @@ grow();
 yin.setAttribute("aria-pressed", String(state.yin));
 
 let urlTimer = 0;
-/** /how opens on a Latin name as typed, and on its own example otherwise. */
-const setGuide = () => (guide.href = initials(state.text) ? `/how?t=${encodeURIComponent(state.text.trim())}` : "/how");
+/** /about opens on a Latin name as typed, and on its own example otherwise. */
+const setGuide = () => (guide.href = initials(state.text) ? `/about?t=${encodeURIComponent(state.text.trim())}` : "/about");
 setGuide();
 function syncURL() {
   setGuide();
@@ -198,10 +199,10 @@ function say(msg: string) {
   if (note.textContent !== msg) note.textContent = msg;
 }
 
-/** The note for a Latin name, its characters a link to /how, which shows how they were read. */
+/** The note for a Latin name, its characters a link to /about, which shows how they were read. */
 function sayRead(name: string, read: string, latin: string) {
   const a = document.createElement("a");
-  a.href = `/how?t=${encodeURIComponent(name)}`;
+  a.href = `/about?t=${encodeURIComponent(name)}`;
   a.lang = "zh-Hant";
   a.textContent = read;
   note.replaceChildren(`${name} is transliterated as `, a, ` for the seal-script seals, spelled sign by sign in hieroglyphs and cuneiform, and carved as ${latin} or ${nameRows(name).words.join(" ")} in the Katagami seals.`);
@@ -515,3 +516,5 @@ if (state.open >= 0) {
   state.paste = shared.paste;
   open(state.open, false, { look: shared.look, seed: shared.seed });
 }
+
+tips();

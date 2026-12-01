@@ -36,7 +36,7 @@ The files are SVG and a 2400 px PNG, red on a transparent background.
 6. **Styles.** `src/styles.ts` lists the gallery's 24 styles. A pool of up to four workers draws them, the open seal first.
 7. **First paint.** `tools/still.ts` draws the opening gallery, the carving marks and the favicon with the same code and writes them into `index.html`, so the page is whole before any script runs.
 8. **Link previews.** When a link expander such as Slack's asks for a shared address, `vercel.json` sends it to `api/page.ts`, whose tags give the seal's characters and style and point at `api/card.ts`. That function draws the seal with the same code on a 1200 by 630 card, or three styles of the name for a gallery link. People get the page itself.
-9. **How a name is read.** `/how` shows a Latin name read into characters: each word, how it was read, the letters each syllable takes, and each character with its pinyin, beside the table of sounds a reading by sound draws on, its cells lit as they are used. `tools/pinyin.ts` writes the pinyin of every character a reading can write to `public/pinyin.json`, from the Han to Latin transform macOS ships (`tools/pinyin.swift`), with the readings names take for 塞, 繆, 什, 柏, 曾, 區, 朴 and 長.
+9. **How a name is read.** `/about` shows a Latin name read into characters: each word, how it was read, the letters each syllable takes, and each character with its pinyin, beside the table of sounds a reading by sound draws on, its cells lit as they are used. `tools/pinyin.ts` writes the pinyin of every character a reading can write to `public/pinyin.json`, from the Han to Latin transform macOS ships (`tools/pinyin.swift`), with the readings names take for 塞, 繆, 什, 柏, 曾, 區, 朴 and 長.
 
 ## Legibility
 
