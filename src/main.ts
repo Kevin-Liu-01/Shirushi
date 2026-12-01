@@ -2,7 +2,7 @@
 // large on paper with its choices and its files. Seals are drawn by a pool of workers; this
 // script only sends requests and shows the answers.
 
-import { sealable, sealEnding } from "./chars";
+import { MAX, sealable, sealEnding } from "./chars";
 import { FIRST_TEXT } from "./first";
 import { describe, TILE_COARSE } from "./look";
 import { pasteFilter } from "./paste";
@@ -34,13 +34,27 @@ const faces = $<HTMLFieldSetElement>(".faces");
 
 // ---- state, kept in the address so a seal can be shared ----------------------------------
 
+/** The address key of each choice the sheet changes. A choice is written only where it
+ * differs from the gallery style the sheet opened. */
+const KEYS = { carve: "c", shape: "s", border: "b", divide: "d", face: "f" } as const;
+const CHOICES = Object.keys(KEYS) as (keyof typeof KEYS)[];
+
 const state = { text: FIRST_TEXT, yin: false, open: -1, look: { ...LOOKS[0] } as Look, seed: 1, paste: true, custom: "" };
+/** The sheet a shared address opens: its style's choices as changed, its impression and paste. */
+const shared: { look: Partial<Look>; seed?: number; paste: boolean } = { look: {}, paste: true };
 {
   const q = new URLSearchParams(location.search);
   state.text = q.get("t") ?? FIRST_TEXT;
   state.yin = q.get("y") === "1";
   const v = Number(q.get("v"));
   if (q.has("v") && v >= 0 && v < LOOKS.length) state.open = v;
+  for (const name of CHOICES) {
+    const value = q.get(KEYS[name]);
+    if (value && sheet.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`)) (shared.look as Record<string, string>)[name] = value;
+  }
+  const n = Number(q.get("i"));
+  if (Number.isInteger(n) && n > 0 && n <= 10069) shared.seed = n;
+  shared.paste = q.get("p") !== "0";
 }
 text.value = state.text;
 yin.setAttribute("aria-pressed", String(state.yin));
@@ -52,7 +66,13 @@ function syncURL() {
     const q = new URLSearchParams();
     if (state.text !== FIRST_TEXT) q.set("t", state.text);
     if (state.yin) q.set("y", "1");
-    if (state.open >= 0) q.set("v", String(state.open));
+    if (state.open >= 0) {
+      q.set("v", String(state.open));
+      // a font dropped on the page stays on this device, so its seal shares in the style's own face
+      for (const name of CHOICES) if (state.look[name] !== LOOKS[state.open][name] && state.look[name] !== "custom") q.set(KEYS[name], state.look[name]);
+      if (state.seed !== state.open + 1) q.set("i", String(state.seed));
+      if (!state.paste) q.set("p", "0");
+    }
     const s = q.toString();
     history.replaceState(history.state, "", s ? `?${s}` : location.pathname);
   }, 200);
@@ -144,6 +164,7 @@ function drawGallery() {
           const typed = Array.from(state.text);
           if (s.missing.length) say(`${s.missing.join(" ")} ${s.missing.length > 1 ? "are" : "is"} not in the set yet.`);
           else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana and Hangul.");
+          else if (typed.filter(sealable).length > MAX) say(`A seal holds ${MAX} characters.`);
           else say("");
         }
       },
@@ -220,18 +241,20 @@ function setPaste() {
   if (old) old.outerHTML = pasteFilter("paste-p", state.seed + 8);
 }
 
-function open(i: number, push = true) {
+function open(i: number, push = true, from = { look: {} as Partial<Look>, seed: undefined as number | undefined }) {
   state.open = i;
-  state.look = { ...LOOKS[i] };
-  state.seed = i + 1; // the stone the gallery showed
+  state.look = { ...LOOKS[i], ...from.look };
+  state.seed = from.seed ?? i + 1; // the stone the gallery showed
   syncControls();
-  // the gallery's seal shows at once; the full cut replaces it when drawn
-  const from = tiles[i].querySelector("svg")!;
+  // the gallery's seal shows at once when it is this seal; the full cut replaces it when drawn
   const svg = sealButton.querySelector("svg")!;
-  svg.setAttribute("viewBox", from.getAttribute("viewBox")!);
-  const p = from.querySelector("path")!;
-  svg.querySelector("path")!.setAttribute("d", p.getAttribute("d")!);
-  svg.querySelector("path")!.setAttribute("fill-rule", p.getAttribute("fill-rule")!);
+  if (!Object.keys(from.look).length && from.seed === undefined) {
+    const tile = tiles[i].querySelector("svg")!;
+    svg.setAttribute("viewBox", tile.getAttribute("viewBox")!);
+    const p = tile.querySelector("path")!;
+    svg.querySelector("path")!.setAttribute("d", p.getAttribute("d")!);
+    svg.querySelector("path")!.setAttribute("fill-rule", p.getAttribute("fill-rule")!);
+  } else svg.querySelector("path")!.setAttribute("d", "");
   shown = null;
   setPaste();
   if (!sheet.open) sheet.showModal();
@@ -261,6 +284,7 @@ for (const name of ["carve", "shape", "border", "divide", "face"] as const) {
   sheet.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((el) =>
     el.addEventListener("change", () => {
       (state.look as unknown as Record<string, string>)[name] = el.value;
+      syncURL();
       drawSheet();
     }),
   );
@@ -271,11 +295,13 @@ sealButton.addEventListener("click", () => {
   state.seed = (state.seed % 9973) + 1 + Math.floor(Math.random() * 97);
   press = true;
   setPaste();
+  syncURL();
   drawSheet();
 });
 pasteButton.addEventListener("click", () => {
   state.paste = !state.paste;
   setPaste();
+  syncURL();
 });
 
 // the next and previous styles: arrow keys, or a swipe across the seal
@@ -318,12 +344,14 @@ function addCustom(family: string) {
     faces.insertBefore(label, add);
     label.querySelector("input")!.addEventListener("change", () => {
       state.look.face = "custom";
+      syncURL();
       drawSheet();
     });
   }
   label.querySelector("span")!.textContent = family;
   label.querySelector("input")!.checked = true;
   state.look.face = "custom";
+  syncURL();
   drawSheet();
 }
 
@@ -397,4 +425,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-save]").forEach((b) =>
 // the built-in gallery is FIRST_TEXT; a shared text is drawn now, and the workers warm up
 if (state.text !== FIRST_TEXT || state.yin) drawGallery();
 else for (const w of workers) w.postMessage({ type: "warm" });
-if (state.open >= 0) open(state.open, false);
+if (state.open >= 0) {
+  state.paste = shared.paste;
+  open(state.open, false, { look: shared.look, seed: shared.seed });
+}
