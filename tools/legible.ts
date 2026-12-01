@@ -29,6 +29,8 @@ export const TEXTS: [string, string][] = [
   ["福壽", "zh-Hant"],
   ["張", "zh-Hant"],
   ["李明", "zh-Hans"],
+  ["王祎之印", "zh-Hans"],
+  ["李珺瑶", "zh-Hans"],
   ["龍鳳", "zh-Hant"],
   ["さくら", "ja-JP"],
   ["변화인", "ko-KR"],

@@ -6,16 +6,19 @@
 BYEONHWA_SRC is a Byeonhwa checkout, or an archive of one, with its port/ code, the Noto Sans
 CJK SC, TC and JP fonts in vendor/ and its median cache in build/medians-full.pkl. The cache
 already holds the kana, the 2,350 Hangul syllables of KS X 1001 and Byeonhwa's 1,000 most
-frequent hanzi. This adds every hanzi of GB 2312, Big5 level 1, JIS X 0208 and KS X 1001:
-names, places and the classical words seals carry.
+frequent hanzi. This adds every character of the CJK Unified Ideographs block (U+4E00 to
+U+9FFF) that Noto draws, so a name with a rare character such as 祎, 珺 or 堃 carves whole.
 
 Each character is traced from the Noto font that draws it in its own region:
-  SC for GB 2312, TC for the traditional forms Big5 and KS X 1001 add, and JP for the kanji
-  only JIS has. A JIS kanji that Noto draws differently in Japanese also gets a "ja:" form,
-  which a seal with kana in it uses.
+  SC for GB 2312, TC for the traditional forms Big5 and KS X 1001 add, JP for the kanji only
+  JIS X 0208 has, and SC for the rest of the block. A JIS kanji that Noto draws differently in
+  Japanese also gets a "ja:" form, which a seal with kana in it uses.
 
 Tracing takes about half a second a character. Chunks go to YINNI_WORK (default
-~/Library/Logs/yinni/medians) as they finish, so a stopped run picks up where it was.
+~/Library/Logs/yinni/medians) as they finish, and a run traces only the characters no chunk
+holds, so a stopped run picks up where it was. trace also writes simplified.json beside
+YINNI_WORK: the characters traced from SC that Big5 level 1 lacks, which tools/squares.ts
+reads as simplified Chinese.
 
 pack writes public/m/<cp >> 4 in hex>.bin, sixteen code points a file, little-endian:
   u16 glyphs, then per glyph
@@ -73,9 +76,27 @@ def sets() -> dict[str, list[str]]:
     return {
         "gb": codepage("gb2312", range(0xB0, 0xF8), hi),  # levels 1 and 2, 6,763
         "big5": codepage("big5", range(0xA4, 0xC7), [*range(0x40, 0x7F), *hi]),  # level 1, 5,401
+        "big5_2": codepage("big5", range(0xC9, 0xFA), [*range(0x40, 0x7F), *hi]),  # level 2, 7,652
         "jis": codepage("euc_jp", range(0xB0, 0xF5), hi),  # levels 1 and 2, 6,355
         "ks": codepage("euc_kr", range(0xCA, 0xFE), hi),  # hanja, 4,888 codes
     }
+
+
+def sources() -> dict[str, str]:
+    """The Noto font each hanzi is traced from: sc, tc or jp."""
+    s = sets()
+    src: dict[str, str] = {}
+    for ch in s["gb"]:
+        src.setdefault(ch, "sc")
+    for ch in s["big5"] + s["ks"]:
+        src.setdefault(ch, "tc")
+    for ch in s["jis"]:
+        src.setdefault(ch, "jp")
+    for ch in s["big5_2"]:
+        src.setdefault(ch, "tc")
+    for c in range(0x4E00, 0xA000):
+        src.setdefault(chr(c), "sc")
+    return src
 
 
 def jobs() -> list[tuple[str, str]]:
@@ -86,13 +107,7 @@ def jobs() -> list[tuple[str, str]]:
     cache = pickle.loads((SRC / "build/medians-full.pkl").read_bytes())
     s = sets()
     gb = set(s["gb"])
-    src: dict[str, str] = {}
-    for ch in s["gb"]:
-        src.setdefault(ch, "sc")
-    for ch in s["big5"] + s["ks"]:
-        src.setdefault(ch, "tc")
-    for ch in s["jis"]:
-        src.setdefault(ch, "jp")
+    src = sources()
     out = [(ch, f) for ch, f in src.items() if not cache.get(ch)]
     sc, tc, jp = Font(FONTS["sc"], 400), Font(FONTS["tc"], 400), Font(FONTS["jp"], 400)
 
@@ -135,11 +150,20 @@ def trace(chunk: list[tuple[str, str]]) -> dict:
 
 
 def run_trace():
+    import json
+
     WORK.mkdir(parents=True, exist_ok=True)
-    todo = jobs()
-    chunks = [todo[i:i + CHUNK] for i in range(0, len(todo), CHUNK)]
-    left = [(i, c) for i, c in enumerate(chunks) if not (WORK / f"{i:04d}.pkl").exists()]
-    print(f"{len(todo)} characters in {len(chunks)} chunks, {len(left)} left", flush=True)
+    big5 = set(sets()["big5"])
+    simplified = "".join(ch for ch, f in sources().items() if f == "sc" and ch not in big5)
+    (WORK.parent / "simplified.json").write_text(json.dumps(simplified, ensure_ascii=False))
+    held: set[str] = set()
+    chunk_files = sorted(WORK.glob("*.pkl"))
+    for p in chunk_files:
+        held.update(pickle.loads(p.read_bytes()))
+    todo = [job for job in jobs() if job[0] not in held]
+    first = int(chunk_files[-1].stem) + 1 if chunk_files else 0
+    left = [(first + n, todo[i:i + CHUNK]) for n, i in enumerate(range(0, len(todo), CHUNK))]
+    print(f"{len(held)} characters traced, {len(todo)} left in {len(left)} chunks", flush=True)
     t = time.time()
     with Pool(JOBS) as pool:
         for n, (i, part) in enumerate(pool.imap_unordered(lambda_trace, left), 1):
