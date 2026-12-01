@@ -144,6 +144,36 @@ for (const w of workers) {
   };
 }
 
+// ---- the characters each seal carves, to copy ---------------------------------------------
+
+const COPY = '<svg class="cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const peeks = tiles.map((tile) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "peek";
+  b.innerHTML = `<span lang="zh-Hant"></span>${COPY}`;
+  b.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(b.dataset.chars ?? "");
+      b.classList.add("copied");
+      setTimeout(() => b.classList.remove("copied"), 1200);
+    } catch {
+      say("The characters could not be copied here.");
+    }
+  });
+  tile.parentElement!.append(b);
+  return b;
+});
+
+/** The characters seal i carves, on its copy button. */
+function setPeek(i: number, chars: string) {
+  const b = peeks[i];
+  b.dataset.chars = chars;
+  b.querySelector("span")!.textContent = chars;
+  b.setAttribute("aria-label", `Copy ${chars}`);
+}
+tiles.forEach((t, i) => setPeek(i, t.getAttribute("aria-label")!.split(",")[0]));
+
 // ---- drawing into the page ---------------------------------------------------------------
 
 function paint(svg: SVGSVGElement, s: Drawn) {
@@ -170,6 +200,7 @@ function drawGallery() {
         if (mine !== gen) return;
         paint(tile.querySelector("svg")!, s);
         tile.setAttribute("aria-label", `${s.chars}, ${describe(LOOKS[i])}`);
+        setPeek(i, s.chars);
         if (i === 0) {
           delete document.documentElement.dataset.shared;
           const typed = Array.from(state.text);

@@ -75,8 +75,9 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
    editable; the pencil steps back while the name is being typed */
 .field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; cursor: text; }
 .grow { display: inline-grid; min-width: 0; max-width: calc(100% - 30px); }
-/* a phone spaces the name a little closer, so a name like Kevin Liu fits beside 之印 and the GitHub link */
-.grow > * { grid-area: 1 / 1; padding: 6px 0; font: 500 34px/1.2 var(--cjk); letter-spacing: 0.08em; }
+/* the characters stand as tall as the 34 px mark beside them (the CJK face draws 0.926 of its size),
+   and a phone spaces them a little closer, so a name like Kevin Liu fits beside 之印 and the GitHub link */
+.grow > * { grid-area: 1 / 1; padding: 6px 0; font: 500 36.7px/1.2 var(--cjk); letter-spacing: 0.08em; }
 .mirror { visibility: hidden; white-space: pre; overflow: hidden; }
 #text {
   width: 100%;
@@ -140,6 +141,42 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .tile:hover { transform: translateY(-2px); }
 .tile:active { transform: scale(0.97); }
 .tile:focus-visible { outline: 2px solid var(--seal); outline-offset: -4px; }
+
+/* the characters a seal carves, shown under it on hover and copied on a click; it sits in the
+   same list item as the seal, so the pointer can move onto it */
+.gallery li { position: relative; }
+.peek {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  transform: translate(-50%, 4px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 92%;
+  padding: 5px 10px 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 15px/1.2 var(--cjk);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms, transform 120ms;
+}
+.peek span { overflow: hidden; text-overflow: ellipsis; }
+.peek svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.peek .ok, .peek.copied .cp { display: none; }
+.peek.copied .ok { display: block; }
+@media (hover: hover) {
+  .gallery li:hover .peek { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+}
+.gallery li:has(.peek:focus-visible) .peek { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.peek:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.gallery li:has(> .ghost) .peek { display: none; }
 
 /* ---- the sheet: one seal on paper, its choices, the files ---- */
 .sheet {
@@ -263,8 +300,7 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 @media (min-width: 640px) {
   .gallery { grid-template-columns: repeat(4, 1fr); padding: 0 16px; }
   .name, .note { padding: 0 28px; }
-  .grow > * { font-size: 44px; letter-spacing: 0.12em; }
-  .edit { width: 26px; height: 26px; }
+  .grow > * { letter-spacing: 0.12em; }
 }
 @media (min-width: 1000px) {
   main { padding-top: 36px; }
