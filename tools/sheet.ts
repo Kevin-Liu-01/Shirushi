@@ -6,8 +6,8 @@
 
 import { writeFile } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
-import { boot } from "./node";
-import { drawSeal, type Request } from "../src/seal/draw";
+import { boot } from "./node.js";
+import { drawSeal, type Request } from "../src/seal/draw.js";
 
 const [out, ...specs] = process.argv.slice(2);
 const { ck, faces, fetcher } = await boot();

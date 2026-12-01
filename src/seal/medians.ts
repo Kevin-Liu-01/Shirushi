@@ -1,7 +1,7 @@
 // The stroke medians each character is drawn from, sixteen code points a file in public/m/,
 // as tools/medians.py packs them. A seal fetches only the files its characters fall in.
 
-import type { EndKind, Stroke } from "../byeonhwa/stroke";
+import type { EndKind, Stroke } from "../byeonhwa/stroke.js";
 
 export interface Medians {
   adv: number;

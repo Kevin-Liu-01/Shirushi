@@ -7,8 +7,8 @@
 // into a cell at one even width. Both are free of the page, so Byeonhwa can take them.
 
 import type { Path } from "canvaskit-wasm";
-import { CK } from "../byeonhwa/ck";
-import type { Stroke } from "../byeonhwa/stroke";
+import { CK } from "../byeonhwa/ck.js";
+import type { Stroke } from "../byeonhwa/stroke.js";
 
 type Pt = [number, number];
 

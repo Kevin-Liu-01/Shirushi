@@ -3,7 +3,7 @@
 // Byeonhwa's medians; the rest are Katagami faces drawn by Byeonhwa, starting from the
 // three Byeonhwa seal studies.
 
-import type { Border, Carve, Divide, Shape } from "./seal/compose";
+import type { Border, Carve, Divide, Shape } from "./seal/compose.js";
 
 export interface Look {
   face: string;

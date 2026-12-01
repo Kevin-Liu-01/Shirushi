@@ -10,8 +10,8 @@
 
 import { create, type Font as FKFont, type Glyph as FKGlyph } from "fontkit";
 import type { Path } from "canvaskit-wasm";
-import { CK } from "./ck";
-import type { Poly, Pt } from "./geom";
+import { CK } from "./ck.js";
+import type { Poly, Pt } from "./geom.js";
 
 export const EM = 1000;
 

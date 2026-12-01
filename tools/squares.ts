@@ -13,9 +13,9 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { boot, ROOT } from "./node";
-import { parse, type Medians } from "../src/seal/medians";
-import { drawSquared, idealWidth, squareChar } from "../src/seal/squared";
+import { boot, ROOT } from "./node.js";
+import { parse, type Medians } from "../src/seal/medians.js";
+import { drawSquared, idealWidth, squareChar } from "../src/seal/squared.js";
 
 export const STRENGTHS = [1, 0.85, 0.7, 0.55, 0.4];
 /** The strength for a glyph Vision never reads: kana, a cursive script, keep their median's

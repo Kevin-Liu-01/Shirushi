@@ -12,9 +12,9 @@
 // Python, so the numbers come out digit for digit the same.
 
 import type { Path } from "canvaskit-wasm";
-import { CK } from "./ck";
-import type { Font } from "./font";
-import { area, bbox, ray, runs, segDist, type Poly, type Pt, type Run } from "./geom";
+import { CK } from "./ck.js";
+import type { Font } from "./font.js";
+import { area, bbox, ray, runs, segDist, type Poly, type Pt, type Run } from "./geom.js";
 
 export interface Serif {
   serif: boolean;

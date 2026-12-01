@@ -3,7 +3,7 @@
 // coordinate is in seal units, y up.
 
 import type { Path } from "canvaskit-wasm";
-import { CK } from "../byeonhwa/ck";
+import { CK } from "../byeonhwa/ck.js";
 
 export type Pt = [number, number];
 

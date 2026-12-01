@@ -10,11 +10,11 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
-import { boot, ROOT } from "./node";
-import { drawSeal, type Drawn, type Request } from "../src/seal/draw";
-import { FIRST_TEXT } from "../src/first";
-import { LOOKS } from "../src/styles";
-import { pasteFilter } from "../src/paste";
+import { boot, ROOT } from "./node.js";
+import { drawSeal, type Drawn, type Request } from "../src/seal/draw.js";
+import { FIRST_TEXT } from "../src/first.js";
+import { LOOKS } from "../src/styles.js";
+import { pasteFilter } from "../src/paste.js";
 
 const RED = "#cc3328", PAPER = "#f3eee4";
 export const MARK: Request = { text: "印泥", carve: "bai", shape: "square", border: "none", divide: "none", face: "seal", seed: 5, mark: 1, heavy: 1.15 };

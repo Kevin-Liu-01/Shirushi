@@ -5,12 +5,12 @@
 //   pnpm still
 
 import { readFile, writeFile } from "node:fs/promises";
-import { boot, ROOT } from "./node";
-import { drawSeal, type Request } from "../src/seal/draw";
-import { FIRST_TEXT } from "../src/first";
-import { LOOKS } from "../src/styles";
-import { describe, TILE_COARSE } from "../src/look";
-import { pasteFilter } from "../src/paste";
+import { boot, ROOT } from "./node.js";
+import { drawSeal, type Request } from "../src/seal/draw.js";
+import { FIRST_TEXT } from "../src/first.js";
+import { LOOKS } from "../src/styles.js";
+import { describe, TILE_COARSE } from "../src/look.js";
+import { pasteFilter } from "../src/paste.js";
 
 const { faces, fetcher } = await boot();
 

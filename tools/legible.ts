@@ -13,10 +13,10 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import type { Path } from "canvaskit-wasm";
-import { boot } from "./node";
-import { drawSeal, type Request } from "../src/seal/draw";
-import { LOOKS } from "../src/styles";
-import { describe } from "../src/look";
+import { boot } from "./node.js";
+import { drawSeal, type Request } from "../src/seal/draw.js";
+import { LOOKS } from "../src/styles.js";
+import { describe } from "../src/look.js";
 
 /** Names, sayings and the hard cases: dense traditional forms, kana, Hangul. */
 export const TEXTS: [string, string][] = [

@@ -10,8 +10,8 @@
 // character's path, so Byeonhwa or any other source can fill the cells.
 
 import type { Path } from "canvaskit-wasm";
-import { CK } from "../byeonhwa/ck";
-import { along, blob, chipsOn, fit, moved, op, oval, pits, rng, rough, rrect, setWalk, smoothClosed, track, union, wear } from "./stone";
+import { CK } from "../byeonhwa/ck.js";
+import { along, blob, chipsOn, fit, moved, op, oval, pits, rng, rough, rrect, setWalk, smoothClosed, track, union, wear } from "./stone.js";
 
 export type Carve = "bai" | "zhu" | "mix";
 export type Shape = "square" | "tall" | "round" | "oval" | "cut" | "diamond" | "natural";

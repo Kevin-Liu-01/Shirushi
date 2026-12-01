@@ -8,8 +8,8 @@
 // changes the strokes it is given, since the medians are shared across glyphs.
 
 import type { Path, PathOp } from "canvaskit-wasm";
-import { CK } from "./ck";
-import { makeStroke, rdp, type Pt, type Stroke } from "./stroke";
+import { CK } from "./ck.js";
+import { makeStroke, rdp, type Pt, type Stroke } from "./stroke.js";
 
 export const CENTER: Pt = [500.0, 380.0]; // centre of the ideographic em box (-120 to 880)
 export const STEP = 4.0; // resampling step along a median, em units
