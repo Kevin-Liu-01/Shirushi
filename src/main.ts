@@ -35,6 +35,7 @@ const pasteButton = $<HTMLButtonElement>(".paste");
 const fontInput = $<HTMLInputElement>("#font");
 const faces = $<HTMLFieldSetElement>(".faces");
 const guide = $<HTMLAnchorElement>(".guide");
+const readingBox = $<HTMLElement>(".reading");
 const lettersInitials = $<HTMLSpanElement>(".l-initials");
 const lettersName = $<HTMLSpanElement>(".l-name");
 
@@ -251,6 +252,12 @@ function drawSheet() {
   const latin = initials(state.text);
   sheet.classList.toggle("latin", latin !== "" && state.look.face !== "seal" && !ANCIENT.includes(state.look.face));
   lettersInitials.textContent = latin;
+  // how the name's sounds become this seal's characters or signs, for a seal that reads it
+  const face = state.look.face;
+  if (latin && (face === "seal" || ANCIENT.includes(face))) {
+    const text = state.text;
+    import("./reading.js").then((m) => (state.text === text && state.look.face === face ? m.showReading(readingBox, face, text) : undefined));
+  } else readingBox.replaceChildren();
   lettersName.textContent = state.text.trim().length > 16 ? `${state.text.trim().slice(0, 15)}…` : state.text.trim();
   submit({
     key: "s",

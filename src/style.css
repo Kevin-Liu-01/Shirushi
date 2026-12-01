@@ -283,6 +283,25 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .faces .add span { font-size: 22px; font-weight: 400; }
 .faces .sign { display: block; width: 19px; height: 19px; fill: currentColor; }
 .faces .busy { animation: breathe 900ms ease-in-out infinite alternate; }
+/* the open seal's reading: how the name's sounds become its characters or signs */
+.reading { display: grid; gap: 8px; width: 100%; margin-bottom: 14px; }
+.reading:empty { display: none; }
+.reading .pieces { display: flex; flex-wrap: wrap; gap: 6px; }
+.reading .piece { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 44px; padding: 6px 9px 5px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.reading .spelt { font: 500 12px/1.2 "Katagami Sans UI", system-ui, sans-serif; letter-spacing: 0.03em; color: var(--ink); }
+.reading .made { font: 500 24px/1.15 var(--cjk); color: var(--seal); }
+.reading .made .sign { display: block; height: 26px; width: auto; max-width: 64px; fill: var(--seal); }
+.reading .under { font: 400 10.5px/1.25 "Katagami Sans UI", system-ui, sans-serif; color: var(--mute); text-align: center; max-width: 120px; }
+.reading .order { margin: 0; font-size: 12px; color: var(--mute); }
+/* centred under the seal on a phone, as the choices are; left-aligned beside it on a wide screen */
+.reading { justify-items: center; }
+.reading .pieces { justify-content: center; }
+@media (min-width: 1000px) {
+  .reading { justify-items: start; }
+  .reading .pieces { justify-content: flex-start; }
+}
+.reading .more { font: 500 12px/1.2 "Katagami Sans UI", system-ui, sans-serif; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.reading .more:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 /* a Latin name's initials or whole name, offered only when a Latin name is in a Latin face */
 .sheet:not(.latin) .letters { display: none; }
 @keyframes breathe { to { opacity: 0.35; } }
