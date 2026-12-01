@@ -19,6 +19,7 @@ The site is at [yinni.kevinliu.studio](https://yinni.kevinliu.studio).
 - **Stone.** Every seal is one red shape with a cut stone's edge. Its outline wanders, its border chips and breaks once, and its red has pits. Pressing the seal cuts a new impression.
 - **Paste.** 印泥 lays the red on as seal paste does: the edge frays into a speckle, and in broad thin patches the paper's fibre shows through. Each press takes a different amount of paste, from heavy to light, and a fine pinhole grain runs through all of it. It is an SVG filter, so the page, the SVG file and the PNG carry the same paste. Turn it off for a clean vector.
 - **Scripts.** Hanzi, kana and Hangul. A seal with kana in it takes Noto's Japanese forms.
+- **Initials.** A Latin name carves its initials in the Katagami faces or in a font you drop: the first letters of its first and last words, as KL for Kevin Liu, or both letters of a two-letter name. Each capital is the face's own letter, at 700 in a carved seal and 600 in a red-line one, and the letters of one seal share one size. Seal script has no Latin, so its styles follow the ones that carve the name.
 - **Weight.** In a typeface, each character is cut lighter as its strokes get longer in all, so 樂 and 一 carry about the same red.
 
 The files are SVG and a 2400 px PNG, red on a transparent background.
@@ -26,12 +27,13 @@ The files are SVG and a 2400 px PNG, red on a transparent background.
 ## How it works
 
 1. **Medians.** `tools/medians.py` runs Byeonhwa's tracer over Noto Sans CJK and writes each character's stroke medians to `public/m/`, sixteen code points a file. The set is every character of the CJK Unified Ideographs block that Noto draws, each traced from the Noto font of the region that uses it (SC for GB 2312, TC for Big5 and KS X 1001, JP for the kanji only JIS X 0208 has, and SC for the rest), with the 2,350 Hangul syllables of KS X 1001 and the kana: 27,066 glyphs in 8.4 MB in all. A seal fetches only the files its characters fall in.
-2. **Faces.** `tools/styles.py` measures each Katagami member at wght 300 to 900 into `public/faces.json`, as Byeonhwa's `style_from` reads a Latin font. A font you drop on the page is measured the same way in the browser.
+2. **Faces.** `tools/styles.py` measures each Katagami member at wght 300 to 900 into `public/faces.json`, as Byeonhwa's `style_from` reads a Latin font. A font you drop on the page is measured the same way in the browser. `tools/latin.py` writes each member's capitals at wght 600 and 700 to `public/latin.json`, which a seal fetches only for a Latin name, and a dropped font's capitals come from the font itself.
 3. **Drawing.** A worker loads CanvasKit and draws each character with Byeonhwa's `drawGlyph` (`src/byeonhwa/`, copied from Byeonhwa's `site/lib/utsushi` at a41166a, the scripts-legible branch with its legibility rules for dense glyphs, dots and acute corners).
 4. **Seal script.** `src/seal/squared.ts` snaps each median to level and plumb segments, merges lines that fall close together, spreads them toward even spacing and strokes them at one width. It knows nothing of the page, so Byeonhwa can take it.
 5. **Seal.** `src/seal/compose.ts` lays the characters out, fits each to its cell, cuts the border, the dividers and the stone's wear, and returns one even-odd path. `src/seal/stone.ts` holds the stone: the edge noise, the chips, the break and the pits. It ports the helpers of Byeonhwa's seal studies. `src/paste.ts` is the paste filter.
 6. **Styles.** `src/styles.ts` lists the gallery's 24 styles. A pool of up to four workers draws them, the open seal first.
 7. **First paint.** `tools/still.ts` draws the opening gallery, the carving marks and the favicon with the same code and writes them into `index.html`, so the page is whole before any script runs.
+8. **Link previews.** When a link expander such as Slack's asks for a shared address, `vercel.json` sends it to `api/page.ts`, whose tags give the seal's characters and style and point at `api/card.ts`. That function draws the seal with the same code on a 1200 by 630 card, or three styles of the name for a gallery link. People get the page itself.
 
 ## Legibility
 
@@ -66,6 +68,10 @@ BYEONHWA_SRC=/path/to/byeonhwa python -B tools/styles.py
 
 ```bash
 python -B tools/fonts.py
+```
+
+```bash
+python -B tools/latin.py
 ```
 
 `tools/sheet.ts` draws a proof sheet of seals with the page's code, and `tools/record.mjs` records the page at phone width.
