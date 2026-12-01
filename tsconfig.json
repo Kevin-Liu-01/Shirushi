@@ -21,7 +21,9 @@
   },
   "include": [
     "src",
-    "tools"
+    "tools",
+    "api",
+    "middleware.ts"
   ],
   "exclude": [
     "tools/scratch"

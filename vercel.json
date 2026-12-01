@@ -3,6 +3,13 @@
   "framework": "vite",
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/card.ts": {
+      "includeFiles": "public/{m/*.bin,faces.json,latin.json}",
+      "memory": 1024,
+      "maxDuration": 30
+    }
+  },
   "headers": [
     {
       "source": "/assets/(.*)",
