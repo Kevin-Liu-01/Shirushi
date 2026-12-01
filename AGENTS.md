@@ -11,6 +11,6 @@ README.md says what Shirushi is and how it works. This file holds the rules it d
 - A wear cut that fails is skipped (`wear()` in `src/seal/stone.ts`), and a seal must never fail to draw. Run a sheet across the four shapes, both carvings and all three borders after a change to the stone.
 - Run servers through `job run` and stop them when the check is done.
 - Commit messages start with `Code:`, `Data:` or `Docs:` and then say what is now true. Generated data goes in its own `Data:` commit.
-- The repository is public at github.com/Kevin-Liu-01/Shirushi and deploys to shirushi.kevinliu.studio on Vercel (project shirushi, scope KL01's projects), which builds every push to main. yinni.kevinliu.studio redirects there through `vercel.json`. Push only with Kevin's word.
+- The repository is public at github.com/Kevin-Liu-01/Shirushi and deploys to shirushi.kevinliu.studio on Vercel (project shirushi, scope KL01's projects), which builds every push to main. yinni.kevinliu.studio redirects there by a 308 set on that domain in the Vercel project, which keeps the path and the query and runs before the middleware. Push only with Kevin's word.
 - The site was named Yinni until 1 December 2026. Internal names keep the old name: the work folders under ~/Library/Logs/yinni and the YINNI_* variables.
 - `pnpm build` only runs Vite: the still, the mark and the data are committed. Redraw them with `pnpm still`, `pnpm mark` and the tools in README.md.
