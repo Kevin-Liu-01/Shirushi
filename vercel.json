@@ -6,7 +6,7 @@
   "cleanUrls": true,
   "functions": {
     "api/card.ts": {
-      "includeFiles": "{public/m/*.bin,public/faces.json,public/latin.json,node_modules/.pnpm/canvaskit-wasm@*/node_modules/canvaskit-wasm/bin/canvaskit.wasm,node_modules/.pnpm/@resvg+resvg-wasm@*/node_modules/@resvg/resvg-wasm/index_bg.wasm}",
+      "includeFiles": "{public/m/*.bin,public/faces.json,public/latin.json,public/ancient.json,node_modules/.pnpm/canvaskit-wasm@*/node_modules/canvaskit-wasm/bin/canvaskit.wasm,node_modules/.pnpm/@resvg+resvg-wasm@*/node_modules/@resvg/resvg-wasm/index_bg.wasm}",
       "maxDuration": 30
     }
   },
