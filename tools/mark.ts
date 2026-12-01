@@ -1,4 +1,4 @@
-// Yinni's mark: 印泥 carved out of a square in seal script, fully squared and filling the
+// The mark: 印泥, the site's first name, carved out of a square in seal script, fully squared and filling the
 // stone (滿白文, no border), drawn with the page's own code. Writes the favicon as SVG and as
 // a 16 and 32 px favicon.ico, the 180 px touch icon, the share card and the mark in the page's
 // header. Link previews such as Slack's read only the ICO and the touch icon.
@@ -47,7 +47,7 @@ for (const [j, i] of picks.entries()) {
 const ui = (await readFile(`${ROOT}public/fonts/ui.woff2`)).toString("base64");
 const card = `<!doctype html><style>@font-face{font-family:K;src:url(data:font/woff2;base64,${ui})}body{margin:0;background:${PAPER};font-family:K,system-ui}</style>
 <div style="width:1200px;height:630px;display:flex;align-items:center;gap:72px;padding:0 84px;box-sizing:border-box">
-  <div>${pasted(mark, "m", 5, 360)}<div style="margin-top:26px;font-size:44px;font-weight:600;color:#1d1b18">Yinni</div></div>
+  <div>${pasted(mark, "m", 5, 360)}<div style="margin-top:26px;font-size:44px;font-weight:600;color:#1d1b18">Shirushi</div></div>
   <div style="display:grid;grid-template-columns:repeat(3,150px);gap:18px 22px">${gallery.join("")}</div>
 </div>`;
 const icon = `<!doctype html><body style="margin:0;background:${PAPER}"><div style="width:180px;height:180px;display:grid;place-items:center">${pasted(small, "i", 5, 148)}</div></body>`;

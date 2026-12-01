@@ -6,10 +6,17 @@
   "functions": {
     "api/card.ts": {
       "includeFiles": "{public/m/*.bin,public/faces.json,public/latin.json,node_modules/.pnpm/canvaskit-wasm@*/node_modules/canvaskit-wasm/bin/canvaskit.wasm,node_modules/.pnpm/@resvg+resvg-wasm@*/node_modules/@resvg/resvg-wasm/index_bg.wasm}",
-      "memory": 1024,
       "maxDuration": 30
     }
   },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "yinni.kevinliu.studio" }],
+      "destination": "https://shirushi.kevinliu.studio/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

@@ -28,7 +28,7 @@ export type Faces = Record<string, Face>;
 export interface Request extends Spec {
   text: string;
   face: string;
-  /** Yinni's own mark: seal script squared at this one strength for every character, filling
+  /** The site's own mark: seal script squared at this one strength for every character, filling
    * its cells, cut heavier. Not in the gallery, which squares each character only as hard as
    * it reads at gallery sizes. */
   mark?: number;
