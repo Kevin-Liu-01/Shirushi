@@ -93,7 +93,8 @@ function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mar
   const base = found.map((m, i) => squareChar(m.strokes, strength[i]));
   const ideal = base.map(idealWidth);
   const mid = [...ideal].sort((a, b) => a - b)[Math.floor(ideal.length / 2)] ?? 0.1;
-  const k = (carve === "zhu" ? 1.05 : 0.97) * (mark !== undefined ? heavy : 1);
+  // carved characters as heavy as in Han and Qing seals; heavier closes the counters of 如 and 央
+  const k = (carve === "zhu" ? 1.05 : 1.15) * (mark !== undefined ? heavy : 1);
   return (i, aspect) => {
     const stretch = Math.max(aspect, 1 / aspect); // how far the cell is from a square
     const ease = mark !== undefined ? 0 : stretch > 1.6 ? 0.3 : stretch > 1.3 ? 0.15 : 0;

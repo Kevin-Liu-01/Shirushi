@@ -16,7 +16,7 @@ import type { Path } from "canvaskit-wasm";
 import { boot } from "./node.js";
 import { drawSeal, type Request } from "../src/seal/draw.js";
 import { LOOKS } from "../src/styles.js";
-import { describe } from "../src/look.js";
+import { ANCIENT, describe } from "../src/look.js";
 
 /** Names, sayings and the hard cases: dense traditional forms, kana, Hangul. */
 export const TEXTS: [string, string][] = [
@@ -44,7 +44,8 @@ const flag = (name: string) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const out = args.find((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--")) ?? `${homedir()}/Library/Logs/yinni/legible`;
-const looks = flag("--look")?.split(",").map(Number) ?? LOOKS.map((_, i) => i);
+// hieroglyphs and cuneiform spell only Latin names, so the gate reads every other style
+const looks = flag("--look")?.split(",").map(Number) ?? LOOKS.map((_, i) => i).filter((i) => !ANCIENT.includes(LOOKS[i].face));
 const texts = flag("--text") ? TEXTS.filter(([t]) => flag("--text")!.split(",").includes(t)).concat(flag("--text")!.split(",").filter((t) => !TEXTS.some(([x]) => x === t)).map((t) => [t, "zh-Hant"] as [string, string])) : TEXTS;
 mkdirSync(`${out}/rows`, { recursive: true });
 

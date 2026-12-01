@@ -11,7 +11,7 @@
 
 import type { Path } from "canvaskit-wasm";
 import { CK } from "../byeonhwa/ck.js";
-import { along, blob, chipsOn, fit, moved, op, oval, pits, rng, rough, rrect, setWalk, smoothClosed, track, union, wear } from "./stone.js";
+import { along, blob, chipsOn, fit, moved, op, oval, pits, rng, rough, rrect, setWalk, smoothClosed, track, tryOp, union, wear } from "./stone.js";
 
 export type Carve = "bai" | "zhu" | "mix";
 export type Shape = "square" | "tall" | "round" | "oval" | "cut" | "diamond" | "natural" | "cartouche" | "cylinder";
@@ -227,7 +227,7 @@ export function compose(n: number, draw: DrawChar, spec: Spec, onChar?: OnChar):
     // to paper and get their character back in red.
     red = rough(edge, s(2), worn ? 6 : 3.5, worn ? 110 : 140, worn ? 1.2 : 0.5);
     if (shape === "cartouche") red = union([red, rough(rrect(0, 0, W, TIE - 14, 4), s(15), 2.5, 120)]);
-    const m = border === "thick" ? 118 : border === "none" ? 40 : curved ? 70 : 84;
+    const m = border === "thick" ? 118 : border === "none" ? 30 : curved ? 70 : 84;
     if (border === "double") {
       const f0 = curved ? 34 : 38, fl = 11;
       red = op(red, rough(op(outlineAt(shape, W, H, f0), outlineAt(shape, W, H, f0 + fl), "minus"), s(3), 0.8, 90), "minus");
@@ -240,7 +240,7 @@ export function compose(n: number, draw: DrawChar, spec: Spec, onChar?: OnChar):
     const { cells, at } = grid(box, cols, gut);
     const mixed = carve === "mix" && n > 1;
     const zhuCell = (i: number) => mixed && (at[i][0] + at[i][1]) % 2 === 1;
-    const { paths, scale } = place(n, draw, cells, shaped ? outlineAt(shape, W, H, m * 0.6) : null, [W / 2, H / 2]);
+    const { paths, scale } = cut(place(n, draw, cells, shaped ? outlineAt(shape, W, H, m * 0.6) : null, [W / 2, H / 2]), s);
     paths.forEach((p, i) => p && onChar?.(i, p));
     const bai = chosen(paths, s(5), (i) => !zhuCell(i));
     if (bai) red = op(red, bai, "minus");
@@ -280,6 +280,20 @@ export function compose(n: number, draw: DrawChar, spec: Spec, onChar?: OnChar):
   const out = red.copy();
   out.simplify();
   return { red: out, W, H };
+}
+
+/** Each carved character cut as a knife cuts stone: its edges wander a few units on a slow wave,
+ * so no stroke runs ruler-straight and its width varies a little along it, as in a real seal.
+ * Red-line characters keep their straight edges: on their thin lines the wander closes counters
+ * and 央 reads as 史. Units are the seal's, its long side 1000. The cut outline is unioned with
+ * itself so later path ops get Skia's clean form; one the op cannot clean keeps its straight edges. */
+const KNIFE = 3.2;
+function cut(placed: { paths: (Path | null)[]; scale: number }, s: (k: number) => number): { paths: (Path | null)[]; scale: number } {
+  const knifed = (p: Path, i: number) => {
+    const r = rough(p, s(60 + i), KNIFE, 120, 0.15);
+    return tryOp(r, r, "union") ?? p;
+  };
+  return { ...placed, paths: placed.paths.map((p, i) => (p ? knifed(p, i) : p)) };
 }
 
 /** Every character fitted to its cell. With a limit (the inside of a round, oval, diamond or
