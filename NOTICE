@@ -13,3 +13,6 @@ The web fonts in public/fonts/ are cut from Katagami
 Font License 1.1, in public/fonts/OFL.txt, which carries Katagami's full
 copyright notice: The Katagami Project Authors, The Inter Project Authors, The
 Noto Project Authors, IBM Corp. (IBM Plex) and The Frex Sans Project Authors.
+
+public/ancient.json holds sign outlines from Noto Sans Egyptian Hieroglyphs and Noto Sans
+Cuneiform (Google, SIL Open Font License 1.1, https://openfontlicense.org).

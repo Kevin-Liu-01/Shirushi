@@ -21,6 +21,7 @@ The site is at [shirushi.kevinliu.studio](https://shirushi.kevinliu.studio).
 - **Scripts.** Hanzi, kana and Hangul. A seal with kana in it takes Noto's Japanese forms.
 - **Latin names.** Seal script carves a Latin name read into characters: Kevin Liu as 劉凱文, Wang Xiaoming as 王小明, coffee as 科菲. A common English given or family name takes the form Chinese writes it in, a romanised Chinese, Korean, Vietnamese or Japanese surname is written as its own character and comes first, a pinyin given name is read as pinyin, and any other word is read sound by sound (`src/transliterate.ts`, which loads only for a Latin name).
 - **Latin letters.** The Katagami faces and a font you drop carve a Latin name in that face's own capitals, cut at 900 in a carved seal and 800 in a red-line one, in one of two ways. Initials take the first letters of the first and last words, as KL for Kevin Liu, every letter at one size and widened or narrowed a little to fill its cell. The whole name sets a word a row, a word longer than six letters split over two, each row fitted to the stone, as a name stamp is cut: KEVIN over LIU. Each Katagami style has one by default, and the open seal switches between them.
+- **Hieroglyphs and cuneiform.** Six more styles spell a Latin name sign by sign. In hieroglyphs each sound takes its single-consonant sign, the reed for e and i, the quail chick for u and w, the lasso for o, and the signs are packed into quadrats as scribes fill a square, two flat signs stacked and narrow ones side by side, down a cartouche or in columns from the left. In cuneiform the name is spelled in Old Babylonian syllables as a scribe spells a foreign name, ke-wi-in li-u for Kevin Liu, rolled out along a cylinder seal or set on a tablet a word a line. Each sign comes from Noto Sans Egyptian Hieroglyphs or Noto Sans Cuneiform, and the hieroglyphs are thickened to carve. Hovering a seal copies the signs as Unicode text. These styles show only for a Latin name.
 - **Weight.** In a typeface, each character is cut lighter as its strokes get longer in all, so 樂 and 一 carry about the same red.
 
 The files are SVG and a 2400 px PNG, red on a transparent background.
@@ -80,6 +81,10 @@ python -B tools/latin.py
 pnpm tsx tools/pinyin.ts
 ```
 
+```bash
+python -B tools/ancient.py
+```
+
 `tools/sheet.ts` draws a proof sheet of seals with the page's code, and `tools/record.mjs` records the page at phone width.
 
 ## Seal and clerical script fonts
@@ -95,6 +100,7 @@ The seal script here is squared from Byeonhwa's medians, so it needs no font. A 
 - [Byeonhwa](https://github.com/Kevin-Liu-01/Byeonhwa) draws every character: its tracer made the stroke medians, and its TypeScript porter is copied into `src/byeonhwa/`.
 - [Katagami](https://github.com/Kevin-Liu-01/Katagami) gives the typefaces the seals are drawn in and the page's own lettering. Katagami builds on Inter, Noto, IBM Plex and Frex Sans, and its license file names them.
 - [Noto Sans CJK](https://github.com/notofonts/noto-cjk) is the source of every stroke median.
+- [Noto Sans Egyptian Hieroglyphs](https://github.com/notofonts/egyptian-hieroglyphs) and [Noto Sans Cuneiform](https://github.com/notofonts/cuneiform) (SIL Open Font License 1.1) draw the hieroglyph and cuneiform signs in `public/ancient.json`.
 - macOS Vision reads the legibility gate.
 
 ## License
