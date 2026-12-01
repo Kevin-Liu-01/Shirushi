@@ -64,11 +64,35 @@ function syncURL() {
   }, 200);
 }
 
+let reader: ((text: string) => string) | null = null;
+let reading = false;
+
+/** A Latin name read into characters for seal script. src/transliterate.ts loads on the first
+ * Latin name, and the seals are drawn again once it has. */
+function readLatin(): string {
+  if (reader) return reader(state.text);
+  if (!reading) {
+    reading = true;
+    import("./transliterate.js").then((m) => {
+      reader = m.transliterate;
+      drawGallery();
+      drawSheet();
+    });
+  }
+  return "";
+}
+
 /** The text a seal in a face carries: the name, completed when 之印 is on, or a faint 印 when
- * the face has nothing to carve. A Latin name carves its initials in every face but seal script. */
+ * the face has nothing to carve. Seal script carves a Latin name read into characters, and
+ * every other face its initials. */
 function sealText(face: string): { text: string; empty: boolean } {
-  const empty = !Array.from(state.text).some(sealable) && (face === "seal" || !initials(state.text));
-  return { text: empty ? "印" : state.text + (state.yin ? sealEnding(state.text) : ""), empty };
+  let name = state.text;
+  if (!Array.from(name).some(sealable)) {
+    const latin = initials(name) !== "";
+    if (face === "seal") name = latin ? readLatin() : "";
+    else if (!latin) name = "";
+  }
+  return { text: name ? name + (state.yin ? sealEnding(name) : "") : "印", empty: !name };
 }
 
 // ---- the workers -------------------------------------------------------------------------
@@ -150,7 +174,9 @@ function drawGallery() {
           delete document.documentElement.dataset.shared;
           const typed = Array.from(state.text);
           const latin = initials(state.text);
+          const read = latin && reader ? reader(state.text) : "";
           if (s.missing.length) say(`${s.missing.join(" ")} ${s.missing.length > 1 ? "are" : "is"} not in the set yet.`);
+          else if (read) say(`Seal script carves ${state.text.trim()} as ${read}. The Katagami styles carve ${latin}.`);
           else if (latin) say(`Seal script carves hanzi, kana and Hangul. The Katagami styles carve ${latin}.`);
           else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana, Hangul and Latin initials.");
           else if (typed.filter(sealable).length > MAX) say(`A seal holds ${MAX} characters.`);

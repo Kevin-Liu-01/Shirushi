@@ -6,11 +6,13 @@ import { describe } from "./look.js";
 import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
 import { LOOKS } from "./styles.js";
+import { transliterate } from "./transliterate.js";
 
 /** The gallery styles a gallery link's card shows: seal script carved, seal script ruled in a
- * cross, and Katagami Serif. A Latin name shows three Katagami styles. */
+ * cross, and Katagami Serif. A Latin name shows its reading in seal script either side of its
+ * initials in Katagami Sans. */
 const GALLERY = [0, 3, 13];
-const LATIN = [12, 13, 17];
+const LATIN = [0, 12, 1];
 
 export interface Preview {
   /** the carved characters, or a Latin name as typed */
@@ -32,24 +34,27 @@ export function preview(q: URLSearchParams): Preview | null {
     const v = q.get(k);
     if (v !== null) keep.set(k, v);
   }
-  const ending = a.yin ? sealEnding(a.text) : "";
   const sealed = Array.from(a.text).filter(sealable).slice(0, MAX);
-  const carved = sealed.length ? sealed.join("") + ending : initials(a.text);
+  const latin = sealed.length ? "" : initials(a.text);
+  const read = latin ? transliterate(a.text) : "";
+  // what a face carves: the characters, or for a Latin name its reading in seal script and its initials elsewhere
+  const carve = (face: string) => (sealed.length ? a.text + (a.yin ? sealEnding(a.text) : "") : face === "seal" ? read + (a.yin ? sealEnding(read) : "") : a.text);
+  const carved = sealed.length ? sealed.join("") + (a.yin ? sealEnding(a.text) : "") : read || latin;
   if (!carved) return null;
   const title = sealed.length ? carved : a.text.trim().slice(0, 60);
-  const text = a.text + ending;
   if (a.open >= 0) {
     const look = { ...LOOKS[a.open], ...a.look };
-    if (!sealed.length && look.face === "seal") return null;
+    if (look.face === "seal" && !sealed.length && !read) return null;
     const seed = a.seed ?? a.open + 1;
     const said = describe(look);
-    return { title, carved, description: `${said[0].toUpperCase()}${said.slice(1)}.`, seals: [{ req: { ...look, text, seed }, paste: a.paste ? seed + 8 : null }], query: keep.toString() };
+    return { title, carved, description: `${said[0].toUpperCase()}${said.slice(1)}.`, seals: [{ req: { ...look, text: carve(look.face), seed }, paste: a.paste ? seed + 8 : null }], query: keep.toString() };
   }
+  const picks = sealed.length ? GALLERY : read ? LATIN : [12, 13, 17];
   return {
     title,
     carved,
-    description: sealed.length ? "Carved as a seal in two dozen styles." : "Carved as a seal in the Katagami styles.",
-    seals: (sealed.length ? GALLERY : LATIN).map((i) => ({ req: { ...LOOKS[i], text, seed: i + 1, coarse: 2 }, paste: (i % 4) + 1 })),
+    description: sealed.length ? "Carved as a seal in two dozen styles." : read ? `Seal script carves ${read}, and the Katagami styles carve ${latin}.` : "Carved as a seal in the Katagami styles.",
+    seals: picks.map((i) => ({ req: { ...LOOKS[i], text: carve(LOOKS[i].face), seed: i + 1, coarse: 2 }, paste: (i % 4) + 1 })),
     query: keep.toString(),
   };
 }
