@@ -53,7 +53,7 @@ export function preview(q: URLSearchParams): Preview | null {
   return {
     title,
     carved,
-    description: sealed.length ? "Carved as a seal in two dozen styles." : read ? `Seal script carves ${read}, and the Katagami styles carve ${latin}.` : "Carved as a seal in the Katagami styles.",
+    description: sealed.length ? "Carved as a seal in two dozen styles." : read ? `Transliterated as ${read} for the seal-script seals and carved as ${latin} in the Katagami seals.` : "Carved as a seal in the Katagami styles.",
     seals: picks.map((i) => ({ req: { ...LOOKS[i], text: carve(LOOKS[i].face), seed: i + 1, coarse: 2 }, paste: (i % 4) + 1 })),
     query: keep.toString(),
   };

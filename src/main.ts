@@ -176,8 +176,8 @@ function drawGallery() {
           const latin = initials(state.text);
           const read = latin && reader ? reader(state.text) : "";
           if (s.missing.length) say(`${s.missing.join(" ")} ${s.missing.length > 1 ? "are" : "is"} not in the set yet.`);
-          else if (read) say(`Seal script carves ${state.text.trim()} as ${read}. The Katagami styles carve ${latin}.`);
-          else if (latin) say(`Seal script carves hanzi, kana and Hangul. The Katagami styles carve ${latin}.`);
+          else if (read) say(`${state.text.trim()} is transliterated as ${read} for the seal-script seals and carved as ${latin} in the Katagami seals.`);
+          else if (latin) say(`Seal script carves hanzi, kana and Hangul, so the Katagami seals carve the initials, ${latin}.`);
           else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana, Hangul and Latin initials.");
           else if (typed.filter(sealable).length > MAX) say(`A seal holds ${MAX} characters.`);
           else say("");
