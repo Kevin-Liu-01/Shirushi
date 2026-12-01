@@ -52,3 +52,14 @@ export const LOOKS: Look[] = [
   L("cunei", "zhu", "square", "single", "cross"),
   L("cunei", "zhu", "cylinder", "double"),
 ];
+
+/** The order the gallery shows the styles in, so each row mixes seal script, Katagami, and for a
+ * Latin name, hieroglyphs and cuneiform. LOOKS keeps its own order, since a shared address names
+ * a style by its place there. */
+export const SHOWN = [
+  0, 12, 24, 1, 13, 2,
+  14, 3, 27, 15, 4, 16,
+  5, 25, 17, 6, 18, 28,
+  7, 19, 8, 26, 20, 9,
+  21, 10, 29, 22, 11, 23,
+];

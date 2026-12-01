@@ -8,7 +8,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { boot, ROOT } from "./node.js";
 import { drawSeal, type Request } from "../src/seal/draw.js";
 import { FIRST_TEXT } from "../src/first.js";
-import { LOOKS } from "../src/styles.js";
+import { LOOKS, SHOWN } from "../src/styles.js";
 import { ANCIENT, describe, TILE_COARSE } from "../src/look.js";
 import { pasteFilter } from "../src/paste.js";
 
@@ -21,7 +21,8 @@ async function draw(req: Request) {
 }
 
 const tiles: string[] = [];
-for (const [i, look] of LOOKS.entries()) {
+for (const i of SHOWN) {
+  const look = LOOKS[i];
   // hieroglyphs and cuneiform spell only a Latin name, so the opening gallery leaves them hidden
   if (ANCIENT.includes(look.face)) {
     tiles.push(`<li hidden><button class="tile" type="button" data-i="${i}" aria-label="${describe(look)}"><svg class="print" viewBox="0 0 1000 1000"><path filter="url(#paste-${i % 4})" d=""/></svg></button></li>`);

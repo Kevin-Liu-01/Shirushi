@@ -8,7 +8,7 @@ import { ANCIENT, describe, TILE_COARSE } from "./look.js";
 import { pasteFilter } from "./paste.js";
 import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
-import { LOOKS, type Look } from "./styles.js";
+import { LOOKS, SHOWN, type Look } from "./styles.js";
 
 const RED = "#cc3328"; // the red the downloaded files carry, whatever the screen's scheme
 const NS = "http://www.w3.org/2000/svg";
@@ -27,12 +27,14 @@ const text = $<HTMLInputElement>("#text");
 const mirror = $<HTMLSpanElement>(".mirror");
 const yin = $<HTMLButtonElement>(".yin");
 const note = $<HTMLParagraphElement>(".note");
-const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>(".tile"));
+/** The tiles by their style's place in LOOKS; the gallery shows them in SHOWN's order. */
+const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>(".tile")).sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
 const sheet = $<HTMLDialogElement>(".sheet");
 const sealButton = $<HTMLButtonElement>(".sheet .seal");
 const pasteButton = $<HTMLButtonElement>(".paste");
 const fontInput = $<HTMLInputElement>("#font");
 const faces = $<HTMLFieldSetElement>(".faces");
+const guide = $<HTMLAnchorElement>(".guide");
 const lettersInitials = $<HTMLSpanElement>(".l-initials");
 const lettersName = $<HTMLSpanElement>(".l-name");
 
@@ -48,7 +50,11 @@ grow();
 yin.setAttribute("aria-pressed", String(state.yin));
 
 let urlTimer = 0;
+/** /how opens on a Latin name as typed, and on its own example otherwise. */
+const setGuide = () => (guide.href = initials(state.text) ? `/how?t=${encodeURIComponent(state.text.trim())}` : "/how");
+setGuide();
 function syncURL() {
+  setGuide();
   clearTimeout(urlTimer);
   urlTimer = window.setTimeout(() => {
     const q = new URLSearchParams();
@@ -375,9 +381,12 @@ pasteButton.addEventListener("click", () => {
 });
 
 // the next and previous styles: arrow keys, or a swipe across the seal
+/** The next or previous style in the order the gallery shows them, skipping hidden ones. */
 function step(d: number) {
   if (state.open < 0) return;
-  open((state.open + d + LOOKS.length) % LOOKS.length, false);
+  const shown = SHOWN.filter((i) => !tiles[i].parentElement!.hidden);
+  const at = shown.indexOf(state.open);
+  open(shown[(at + d + shown.length) % shown.length], false);
 }
 sheet.addEventListener("keydown", (e) => {
   if ((e.target as HTMLElement).tagName === "INPUT" && (e.target as HTMLInputElement).type !== "radio") return;
