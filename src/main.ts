@@ -187,6 +187,15 @@ function say(msg: string) {
   if (note.textContent !== msg) note.textContent = msg;
 }
 
+/** The note for a Latin name, its characters a link to /how, which shows how they were read. */
+function sayRead(name: string, read: string, latin: string) {
+  const a = document.createElement("a");
+  a.href = `/how?t=${encodeURIComponent(name)}`;
+  a.lang = "zh-Hant";
+  a.textContent = read;
+  note.replaceChildren(`${name} is transliterated as `, a, ` for the seal-script seals and carved as ${latin} in the Katagami seals.`);
+}
+
 let gen = 0;
 function drawGallery() {
   const mine = ++gen;
@@ -207,7 +216,7 @@ function drawGallery() {
           const latin = initials(state.text);
           const read = latin && reader ? reader(state.text) : "";
           if (s.missing.length) say(`${s.missing.join(" ")} ${s.missing.length > 1 ? "are" : "is"} not in the set yet.`);
-          else if (read) say(`${state.text.trim()} is transliterated as ${read} for the seal-script seals and carved as ${latin} in the Katagami seals.`);
+          else if (read) sayRead(state.text.trim(), read, latin);
           else if (latin) say(`Seal script carves hanzi, kana and Hangul, so the Katagami seals carve the initials, ${latin}.`);
           else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana, Hangul and Latin initials.");
           else if (typed.filter(sealable).length > MAX) say(`A seal holds ${MAX} characters.`);

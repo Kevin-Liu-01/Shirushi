@@ -114,6 +114,8 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .repo:hover { color: var(--ink); }
 .repo svg { width: 22px; height: 22px; fill: currentColor; }
 .note { margin: 0; padding: 0 16px; min-height: 20px; font-size: 13px; color: var(--mute); }
+.note a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.note a:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 
 /* ---- the gallery: every style of the name at once, edge to edge ---- */
 .gallery {

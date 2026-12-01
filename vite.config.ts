@@ -1,7 +1,8 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
-// One static page. The seals are drawn in a module worker on CanvasKit; the medians, faces
-// and fonts are served from public/.
+// Two static pages: the seals, and /how, which shows how a Latin name is read. The seals are
+// drawn in a module worker on CanvasKit; the medians, faces and fonts are served from public/.
 
 /** The worker's entry and the modules only a dropped font loads. */
 const LAZY = ["/src/worker.ts", "/src/custom.ts", "/src/byeonhwa/font.ts", "/src/byeonhwa/measure.ts"];
@@ -19,6 +20,10 @@ export default defineConfig({
       },
     },
   },
-  build: { target: "es2022", assetsInlineLimit: 0 },
+  build: {
+    target: "es2022",
+    assetsInlineLimit: 0,
+    rollupOptions: { input: { main: fileURLToPath(new URL("index.html", import.meta.url)), how: fileURLToPath(new URL("how.html", import.meta.url)) } },
+  },
   optimizeDeps: { include: ["canvaskit-wasm"] },
 });

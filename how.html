@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How a name becomes characters · Shirushi</title>
+    <meta name="description" content="Chinese writes a foreign name by its sound. Type a name and see each syllable and the character that carries it." />
+    <meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="https://shirushi.kevinliu.studio/how" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Shirushi" />
+    <meta property="og:title" content="How a name becomes characters" />
+    <meta property="og:description" content="Chinese writes a foreign name by its sound. Type a name and see each syllable and the character that carries it." />
+    <meta property="og:url" content="https://shirushi.kevinliu.studio/how" />
+    <meta property="og:image" content="https://shirushi.kevinliu.studio/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/ui.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/how.css" />
+  </head>
+  <body>
+    <main class="how">
+      <header class="top">
+        <a class="home" href="/" aria-label="Shirushi"><img src="/mark.svg" alt="" /></a>
+        <h1>How a name becomes characters</h1>
+      </header>
+      <p class="lead">Chinese writes a foreign name by its sound. Each syllable becomes a character that sounds like it, so Kevin becomes <span lang="zh-Hant">凱文</span>, kǎi wén. Shirushi reads a Latin name this way before seal script carves it.</p>
+
+      <label class="try">
+        <input id="name" type="text" value="Kevin Liu" aria-label="A name in Latin letters" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" />
+        <svg class="edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l.9-3.9L15.9 5.1a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7L8.4 18.6z" /><path d="M14 7l3 3" /></svg>
+      </label>
+      <div class="examples" aria-label="Examples">
+        <button type="button">Kevin Liu</button>
+        <button type="button">Michael Smith</button>
+        <button type="button">Emily Chen</button>
+        <button type="button">Wang Xiaoming</button>
+        <button type="button">Steve Jobs</button>
+        <button type="button">coffee</button>
+      </div>
+
+      <section class="reading" aria-live="polite"></section>
+
+      <section class="rules">
+        <p>A name Chinese already writes keeps its usual characters. Michael is <span lang="zh-Hant">邁克爾</span> and Smith is <span lang="zh-Hant">史密斯</span>, as newspapers print them.</p>
+        <p>A Chinese, Korean, Vietnamese or Japanese surname is written as its own character and comes first, as it does at home, so Kim Minjun is <span lang="zh-Hant">金敏俊</span>. A Western family name stays after the given name.</p>
+        <p>Any other word is read sound by sound from the table below. Each consonant joins the vowel after it, a vowel closes with an n into one syllable, and a consonant on its own takes a character of its own.</p>
+        <p>The characters are picked for their sound, so their meanings rarely add up. <span lang="zh-Hant">史密斯</span> reads history, dense, this.</p>
+      </section>
+
+      <section class="sounds">
+        <h2>Every sound and its character</h2>
+        <div class="scroll"><table class="grid" lang="zh-Hant"></table></div>
+      </section>
+    </main>
+    <script type="module" src="/src/how.ts"></script>
+  </body>
+</html>

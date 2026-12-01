@@ -33,25 +33,25 @@ const PINYIN = table(
   "xiao:小,ming:明,wei:偉,hua:華,jun:俊,jie:傑,hui:慧,ling:玲,mei:美,li:麗,yan:燕,hong:紅,ying:英,fang:芳,jing:靜,lan:蘭,yu:宇,hao:浩,yi:怡,xin:欣,yang:陽,zi:子,han:涵,rui:睿,chen:晨,xuan:軒,tian:天,bo:博,wen:文,qiang:強,jian:建,guo:國,ping:平,an:安,kai:凱,lei:磊,peng:鵬,fei:飛,tao:濤,long:龍,feng:峰,bin:斌,jia:佳,xue:雪,qing:清,yun:雲,xia:霞,juan:娟,na:娜,ting:婷,qian:倩,lu:璐,shu:淑,min:敏,zhen:珍,zhi:志,cheng:成,dong:東,yong:勇,gang:剛,hai:海,shan:山,lin:林,sen:森,hang:航,zhe:哲,ze:澤,yuan:源,xu:旭,kang:康,le:樂,nan:楠,ning:寧,qi:琪,si:思,yue:悅,meng:夢,xiang:翔,liang:亮,song:松,he:和,ke:可,ru:如,shi:詩,wan:婉,xiu:秀,yao:瑤,ye:燁,yin:茵,zhong:忠,jin:錦,quan:泉,sheng:生,shuang:雙,wu:武,xian:賢,xing:星,ya:雅,qiu:秋,chun:春,dan:丹,di:迪,fu:福,gui:貴,heng:恆,hu:虎,huan:歡,jiao:嬌,kun:坤,lang:朗,man:曼,mu:慕,nuo:諾,pei:佩,qin:琴,rong:榮,shao:紹,tong:彤,xi:熙,you:優,zhan:展,zhao:昭,zhu:竹,zong:宗,da:達,de:德,ji:吉,jue:珏,ran:然,shen:深,tai:泰,xun:迅,zhuo:卓,ao:傲,biao:彪,chao:超,fan:凡,ge:歌,huai:懷,kuan:寬,mo:墨,qun:群,sha:莎,shun:順,wang:旺,zhang:章,zheng:正",
 );
 
-/** A word read as pinyin syllables, longest first, or nothing when it is not all pinyin. */
-function pinyin(w: string): string {
-  if (w.length < 2) return "";
-  const go = (i: number): string | null => {
-    if (i === w.length) return "";
+/** A word read as pinyin syllables, longest first, or null when it is not all pinyin. */
+function pinyin(w: string): Piece[] | null {
+  if (w.length < 2) return null;
+  const go = (i: number): Piece[] | null => {
+    if (i === w.length) return [];
     for (let n = Math.min(6, w.length - i); n >= 1; n--) {
-      const ch = PINYIN.get(w.slice(i, i + n));
+      const letters = w.slice(i, i + n), ch = PINYIN.get(letters);
       if (!ch) continue;
       const rest = go(i + n);
-      if (rest !== null) return ch + rest;
+      if (rest) return [{ letters, chars: ch }, ...rest];
     }
     return null;
   };
-  return go(0) ?? "";
+  return go(0);
 }
 
 /** Each onset's characters before a, e, i, o, u and ai, alone, and before an, en, in, on and un. */
-const COLS = ["a", "e", "i", "o", "u", "ai", "", "an", "en", "in", "on", "un"];
-const GRID: Record<string, string> = {
+export const COLS = ["a", "e", "i", "o", "u", "ai", "", "an", "en", "in", "on", "un"];
+export const GRID: Record<string, string> = {
   "": "阿埃伊奧烏艾厄安恩因昂溫",
   b: "巴貝比博布拜布班本賓邦本",
   p: "帕佩皮波普派普潘彭平龐彭",
@@ -76,13 +76,22 @@ const GRID: Record<string, string> = {
   kw: "夸奎奎闊庫誇克寬昆昆寬昆",
 };
 
-type Sound = { c: string } | { v: string };
+/** A sound, and where its letters start in the word as read. */
+type Sound = ({ c: string } | { v: string }) & { at: number };
 const VOWEL = /[aeiouy]/;
 
 /** A word's sounds, read from its spelling by English rules: digraphs, a soft c and g, a
- * silent final e that lengthens the vowel before it, and r and h silent after a vowel. */
-function sounds(word: string): Sound[] {
-  let w = word.replace(/([b-df-hj-np-tv-z])\1/g, "$1");
+ * silent final e that lengthens the vowel before it, and r and h silent after a vowel. `from`
+ * maps each letter of the word as read back to the word as typed, since doubled consonants
+ * read as one. */
+function sounds(word: string): { s: Sound[]; from: number[] } {
+  let w = "";
+  const from: number[] = [];
+  for (let i = 0; i < word.length; i++) {
+    if (i > 0 && word[i] === word[i - 1] && !"aeiou".includes(word[i])) continue;
+    w += word[i];
+    from.push(i);
+  }
   let long = -1;
   const m = w.match(/^(.*[^aeiou]|)([aeiou])([b-df-hj-np-tvz])e$/);
   if (m && w.length > 3) {
@@ -90,9 +99,10 @@ function sounds(word: string): Sound[] {
     w = w.slice(0, -1);
   } else if (w.length > 3 && /[^aeiou]e$/.test(w) && /[aeiouy]/.test(w.slice(0, -2))) w = w.slice(0, -1);
   const out: Sound[] = [];
-  const vowel = (v: string) => out.push({ v });
-  const cons = (c: string) => out.push({ c });
-  for (let i = 0; i < w.length; ) {
+  let i = 0;
+  const vowel = (v: string) => out.push({ v, at: i });
+  const cons = (c: string) => out.push({ c, at: i });
+  while (i < w.length) {
     const rest = w.slice(i), next = w[i + 1] ?? "", prevVowel = i > 0 && VOWEL.test(w[i - 1]);
     const at = (s: string) => rest.startsWith(s);
     if (i === long) {
@@ -107,7 +117,7 @@ function sounds(word: string): Sound[] {
     else if (at("ai") || at("ay") || at("ei")) (vowel("e"), (i += 2));
     else if (at("oo") || at("ou") || at("ue") || at("ew") || at("eu")) (vowel("u"), (i += 2));
     else if (at("ow") || at("oa") || at("oe") || at("au") || at("aw")) (vowel("o"), (i += 2));
-    else if (at("oi") || at("oy")) (vowel("o"), vowel("i"), (i += 2));
+    else if (at("oi") || at("oy")) (vowel("o"), (i += 1), vowel("i"), (i += 1));
     else if (at("ch")) (cons("ch"), (i += 2));
     else if (at("sh")) (cons("sh"), (i += 2));
     else if (at("ph")) (cons("f"), (i += 2));
@@ -133,57 +143,111 @@ function sounds(word: string): Sound[] {
       i += 1;
     }
   }
-  return out;
+  return { s: out, from };
+}
+
+/** One syllable of a reading: the letters it reads, its character, and for a syllable read by
+ * sound, its cell in GRID. */
+export interface Piece {
+  letters: string;
+  chars: string;
+  cell?: [string, string];
 }
 
 /** A word read sound by sound: each consonant with the vowel after it, a vowel and n before
- * a consonant as one syllable, and any other consonant alone. */
-export function spell(word: string): string {
-  const s = sounds(word);
-  let out = "";
+ * a consonant as one syllable, and any other consonant alone. Each syllable keeps the letters
+ * up to the next one, so silent letters stay with the sound before them. */
+export function spell(word: string): Piece[] {
+  const { s, from } = sounds(word);
+  const found: { at: number; chars: string; cell: [string, string] }[] = [];
   for (let i = 0; i < s.length; ) {
     const a = s[i];
     let onset = "";
     if ("c" in a) {
       const b = s[i + 1];
       if (!b || !("v" in b)) {
-        if (GRID[a.c] && !(a.c === "y" || a.c === "w" || a.c === "h")) out += GRID[a.c][COLS.indexOf("")];
+        if (GRID[a.c] && !(a.c === "y" || a.c === "w" || a.c === "h")) found.push({ at: a.at, chars: GRID[a.c][COLS.indexOf("")], cell: [a.c, ""] });
         i += 1;
         continue;
       }
       onset = a.c;
       i += 1;
     }
+    const at = "c" in a ? a.at : s[i].at;
     const v = (s[i] as { v: string }).v;
     const n = s[i + 1], after = s[i + 2];
-    const row = GRID[onset] ?? GRID[""];
-    if (n && "c" in n && n.c === "n" && (!after || !("v" in after)) && v !== "ai") {
-      out += row[COLS.indexOf(v + "n")];
-      i += 2;
-    } else {
-      out += row[COLS.indexOf(v)];
-      i += 1;
-    }
+    const key = GRID[onset] ? onset : "";
+    const col = n && "c" in n && n.c === "n" && (!after || !("v" in after)) && v !== "ai" ? v + "n" : v;
+    found.push({ at, chars: GRID[key][COLS.indexOf(col)], cell: [key, col] });
+    i += col === v ? 1 : 2;
   }
-  return out;
+  return found.map((f, k) => {
+    const start = k === 0 ? 0 : from[f.at];
+    const end = k + 1 < found.length ? from[found[k + 1].at] : word.length;
+    return { letters: word.slice(start, end), chars: f.chars, cell: f.cell };
+  });
 }
 
 const plain = (w: string) => w.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z]/g, "");
 
-/** A Latin name or phrase in characters. A name with a romanised East Asian surname is
+/** How a word was read: a word with characters of its own, a given or family name as Chinese
+ * writes it, an East Asian surname, pinyin, or sound by sound. */
+export type How = "word" | "given" | "family" | "surname" | "pinyin" | "sound";
+
+export interface Part {
+  word: string;
+  how: How;
+  chars: string;
+  pieces: Piece[];
+}
+
+/** A reading: its characters, its words in the order they are written, and that order. */
+export interface Reading {
+  chars: string;
+  order: "surname first" | "given name first" | "as typed";
+  parts: Part[];
+}
+
+function part(word: string, how?: How): Part {
+  const whole = (h: How, chars: string): Part => ({ word, how: h, chars, pieces: [{ letters: word, chars }] });
+  if (how === "surname") return whole("surname", SURNAME.get(word)!);
+  if (how === "family") return whole("family", FAMILY.get(word)!);
+  if (WORDS.has(word)) return whole("word", WORDS.get(word)!);
+  if (GIVEN.has(word)) return whole("given", GIVEN.get(word)!);
+  if (FAMILY.has(word)) return whole("family", FAMILY.get(word)!);
+  if (SURNAME.has(word)) return whole("surname", SURNAME.get(word)!);
+  const py = pinyin(word);
+  const pieces = py ?? spell(word);
+  return { word, how: py ? "pinyin" : "sound", chars: pieces.map((p) => p.chars).join(""), pieces };
+}
+
+/** A Latin name or phrase read into characters. A name with a romanised East Asian surname is
  * written surname first, as that name is written at home: Kevin Liu as 劉凱文, Kim Minjun as
- * 金明瓊. A name ending in a known Western family name keeps its order, first and last names
+ * 金敏俊. A name ending in a known Western family name keeps its order, first and last names
  * only, as Chinese writes Michael Smith 邁克爾史密斯. Anything else is read word by word in
- * order. Empty when the text has no Latin letters. */
-export function transliterate(text: string): string {
+ * order. Null when the text has no Latin letters. */
+export function read(text: string): Reading | null {
   const words = text.split(/[\s,.·]+/).map(plain).filter(Boolean);
-  if (!words.length) return "";
-  const word = (w: string) => WORDS.get(w) ?? GIVEN.get(w) ?? FAMILY.get(w) ?? SURNAME.get(w) ?? (pinyin(w) || spell(w));
+  if (!words.length) return null;
+  const done = (order: Reading["order"], parts: Part[]): Reading => ({ chars: parts.map((p) => p.chars).join(""), order, parts });
   const first = words[0], last = words[words.length - 1];
-  if (words.length === 1) return word(first);
+  if (words.length === 1) return done("as typed", [part(first)]);
   const east = (w: string) => SURNAME.has(w) && !GIVEN.has(w);
-  if (east(first)) return SURNAME.get(first)! + words.slice(1).map(word).join("");
-  if (east(last)) return SURNAME.get(last)! + words.slice(0, -1).map(word).join("");
-  if (FAMILY.has(last)) return word(first) + FAMILY.get(last)!;
-  return words.map(word).join("");
+  if (east(first)) return done("surname first", [part(first, "surname"), ...words.slice(1).map((w) => part(w))]);
+  if (east(last)) return done("surname first", [part(last, "surname"), ...words.slice(0, -1).map((w) => part(w))]);
+  if (FAMILY.has(last)) return done("given name first", [part(first), part(last, "family")]);
+  return done("as typed", words.map((w) => part(w)));
+}
+
+/** A Latin name or phrase in characters, or "" when the text has no Latin letters. */
+export function transliterate(text: string): string {
+  return read(text)?.chars ?? "";
+}
+
+/** Every character a reading can write, for tools/pinyin.ts. */
+export function characters(): string[] {
+  const all = new Set<string>();
+  for (const t of [GIVEN, FAMILY, SURNAME, WORDS, PINYIN]) for (const v of t.values()) for (const ch of v) all.add(ch);
+  for (const row of Object.values(GRID)) for (const ch of row) all.add(ch);
+  return [...all];
 }
