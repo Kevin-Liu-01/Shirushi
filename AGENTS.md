@@ -1,6 +1,6 @@
-# Yinni for agents
+# Shirushi for agents
 
-README.md says what Yinni is and how it works. This file holds the rules it does not state.
+README.md says what Shirushi is and how it works. This file holds the rules it does not state.
 
 - `src/byeonhwa/` is a copy of Byeonhwa's `site/lib/utsushi/` at a41166a (scripts-legible). Change it only to take a newer Byeonhwa, and say which commit in the commit message.
 - `public/m/`, `public/faces.json`, `public/fonts/` and the still inside `index.html` are generated. Regenerate them with the tools in README.md and never edit them by hand.
@@ -11,5 +11,6 @@ README.md says what Yinni is and how it works. This file holds the rules it does
 - A wear cut that fails is skipped (`wear()` in `src/seal/stone.ts`), and a seal must never fail to draw. Run a sheet across the four shapes, both carvings and all three borders after a change to the stone.
 - Run servers through `job run` and stop them when the check is done.
 - Commit messages start with `Code:`, `Data:` or `Docs:` and then say what is now true. Generated data goes in its own `Data:` commit.
-- The repository is public at github.com/Kevin-Liu-01/Yinni and deploys to yinni.kevinliu.studio on Vercel (project yinni, scope KL01's projects). Push and deploy only with Kevin's word.
+- The repository is public at github.com/Kevin-Liu-01/Shirushi and deploys to shirushi.kevinliu.studio on Vercel (project shirushi, scope KL01's projects), which builds every push to main. yinni.kevinliu.studio redirects there through `vercel.json`. Push only with Kevin's word.
+- The site was named Yinni until 1 December 2026. Internal names keep the old name: the work folders under ~/Library/Logs/yinni and the YINNI_* variables.
 - `pnpm build` only runs Vite: the still, the mark and the data are committed. Redraw them with `pnpm still`, `pnpm mark` and the tools in README.md.

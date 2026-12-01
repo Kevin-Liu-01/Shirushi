@@ -1,10 +1,10 @@
-# Yinni
+# Shirushi
 
-Yinni makes a seal (印章) from the characters you type and gives you the file. The page shows your characters carved in two dozen styles at once, as a seal shop's style chart does, and redraws them as you type. Tap one to see it large on paper, change it, and download it. The address holds the characters, the style and every change to it, so a link opens the same seal. Every character is drawn in the browser by Byeonhwa, either squared into seal script from its stroke medians or in a typeface's own style, so a seal cut in Katagami Serif has Katagami Serif's stems, serifs and terminals. Nothing is uploaded.
+Shirushi makes a seal (印章) from the characters you type and gives you the file. The page shows your characters carved in two dozen styles at once, as a seal shop's style chart does, and redraws them as you type. Tap one to see it large on paper, change it, and download it. The address holds the characters, the style and every change to it, so a link opens the same seal. Every character is drawn in the browser by Byeonhwa, either squared into seal script from its stroke medians or in a typeface's own style, so a seal cut in Katagami Serif has Katagami Serif's stems, serifs and terminals. Nothing is uploaded.
 
-印泥, yìnní, is the cinnabar paste a seal is pressed into: the red of every impression.
+印, shirushi, is the Japanese word for a sign or mark, the proof that a thing is someone's, written with the seal character Chinese, Japanese and Korean share. The site was named Yinni (印泥, the cinnabar paste a seal is pressed into) until 1 December 2026, and yinni.kevinliu.studio still leads here.
 
-The site is at [yinni.kevinliu.studio](https://yinni.kevinliu.studio).
+The site is at [shirushi.kevinliu.studio](https://shirushi.kevinliu.studio).
 
 ## What a seal follows
 
@@ -53,7 +53,7 @@ pnpm dev
 pnpm build
 ```
 
-`pnpm build` writes `dist/`. `pnpm still` redraws the opening gallery in `index.html`, and `pnpm mark` redraws Yinni's mark, the favicon and the share card. Regenerating the data needs a Byeonhwa checkout and Katagami's fonts:
+`pnpm build` writes `dist/`. `pnpm still` redraws the opening gallery in `index.html`, and `pnpm mark` redraws the mark, the favicon and the share card. Regenerating the data needs a Byeonhwa checkout and Katagami's fonts:
 
 ```bash
 BYEONHWA_SRC=/path/to/byeonhwa python -B tools/medians.py trace
@@ -81,9 +81,9 @@ python -B tools/latin.py
 
 The seal script here is squared from Byeonhwa's medians, so it needs no font. A true small-seal font would add the historical forms. The best open candidate is Taiwan's 全字庫說文解字 (CNS 11643 Shuowen small seal, 6,721 glyphs), whose license page offers OFL 1.1 or the Government Open Data License, though its download page says personal and system-development use, so its terms need confirming first. LXGW Seal (OFL 1.1) is cleanly licensed but holds about 165 characters. No clerical script font found so far allows redistributing its outlines without the owner's written permission.
 
-## Yinni's mark
+## The mark
 
-印泥 in seal script, carved out of a square with no border (滿白文), fully squared to fill the stone. `tools/mark.ts` draws it with the page's own code, cut a little heavier than the gallery. 泥's water radical keeps its three strokes as short bars of their own.
+印泥, the site's first name, in seal script, carved out of a square with no border (滿白文), fully squared to fill the stone. `tools/mark.ts` draws it with the page's own code, cut a little heavier than the gallery. 泥's water radical keeps its three strokes as short bars of their own.
 
 ## Credits
 
