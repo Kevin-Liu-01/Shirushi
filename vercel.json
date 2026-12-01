@@ -9,14 +9,6 @@
       "maxDuration": 30
     }
   },
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "yinni.kevinliu.studio" }],
-      "destination": "https://shirushi.kevinliu.studio/:path*",
-      "permanent": true
-    }
-  ],
   "headers": [
     {
       "source": "/assets/(.*)",
