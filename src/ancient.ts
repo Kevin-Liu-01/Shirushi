@@ -10,6 +10,8 @@ export interface Sign {
 export interface Script {
   upm: number;
   keys: Record<string, string>;
+  /** what each Egyptian sign shows, or each cuneiform syllable's sign name */
+  names: Record<string, string>;
   signs: Record<string, Sign>;
 }
 export interface Ancient {
@@ -30,6 +32,15 @@ const EGYPT: Record<string, string[]> = {
 export function egyptian(word: string): string[] {
   return phones(word).flatMap((p) => EGYPT[p] ?? []);
 }
+
+/** A word's sounds, each with the hieroglyph keys that spell it, for /how. */
+export function egyptianSounds(word: string): { sound: string; keys: string[] }[] {
+  return phones(word).map((sound) => ({ sound, keys: EGYPT[sound] ?? [] })).filter((x) => x.keys.length);
+}
+
+/** The cuneiform consonants and vowels, for /how's table of syllables. */
+export const CUNEI_CONSONANTS = ["b", "d", "g", "h", "k", "l", "m", "n", "p", "q", "r", "s", "sh", "t", "z", "y", "w"];
+export const CUNEI_VOWELS = ["a", "e", "i", "u"];
 
 /** Akkadian has no o, f, v, ch or j: they are written u, p, w, sh and z. */
 const CONS: Record<string, string> = {

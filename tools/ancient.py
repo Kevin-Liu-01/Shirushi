@@ -24,32 +24,32 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = Path(os.environ.get("NOTO_FONTS", "/System/Library/Fonts/Supplemental"))
 
-# sound -> Gardiner number
+# sound -> Gardiner number and what the sign shows
 EGYPTIAN = {
-    "a": "G001",  # Egyptian vulture
-    "b": "D058",  # foot
-    "k": "V031",  # basket with handle
-    "d": "D046",  # hand
-    "i": "M017",  # flowering reed, for e and i
-    "y": "M017A",  # two reeds
-    "f": "I009",  # horned viper, for f and v
-    "g": "W011",  # jar stand
-    "h": "O004",  # reed shelter
-    "j": "I010",  # cobra
-    "l": "E023",  # recumbent lion
-    "m": "G017",  # owl
-    "n": "N035",  # water ripple
-    "o": "V004",  # lasso
-    "p": "Q003",  # stool
-    "q": "N029",  # sandy hill slope
-    "r": "D021",  # mouth
-    "s": "S029",  # folded cloth
-    "t": "X001",  # bread loaf
-    "w": "G043",  # quail chick, for u and w
-    "z": "O034",  # door bolt
-    "sh": "N037",  # pool
-    "ch": "V013",  # tethering rope
-    "kh": "AA001",  # placenta
+    "a": ("G001", "Egyptian vulture"),
+    "b": ("D058", "foot"),
+    "k": ("V031", "basket with handle"),
+    "d": ("D046", "hand"),
+    "i": ("M017", "flowering reed, for e and i"),
+    "y": ("M017A", "two reeds"),
+    "f": ("I009", "horned viper, for f and v"),
+    "g": ("W011", "jar stand"),
+    "h": ("O004", "reed shelter"),
+    "j": ("I010", "cobra"),
+    "l": ("E023", "recumbent lion"),
+    "m": ("G017", "owl"),
+    "n": ("N035", "water ripple"),
+    "o": ("V004", "lasso"),
+    "p": ("Q003", "stool"),
+    "q": ("N029", "sandy hill slope"),
+    "r": ("D021", "mouth"),
+    "s": ("S029", "folded cloth"),
+    "t": ("X001", "bread loaf"),
+    "w": ("G043", "quail chick, for u and w"),
+    "z": ("O034", "door bolt"),
+    "sh": ("N037", "pool"),
+    "ch": ("V013", "tethering rope"),
+    "kh": ("AA001", "placenta"),
 }
 
 CONSONANTS = ["b", "d", "g", "h", "k", "l", "m", "n", "p", "q", "r", "s", "sh", "t", "z", "y", "w"]
@@ -98,15 +98,17 @@ def outlines(font: TTFont, cps: set) -> dict:
 def main():
     egypt = TTFont(FONTS / "NotoSansEgyptianHieroglyphs-Regular.ttf")
     keys = {}
-    for sound, gardiner in EGYPTIAN.items():
+    names = {}
+    for sound, (gardiner, shows) in EGYPTIAN.items():
         cp = ord(unicodedata.lookup(f"EGYPTIAN HIEROGLYPH {gardiner}"))
         assert cp in egypt.getBestCmap(), f"{gardiner} is not in the font"
         keys[sound] = f"{cp:x}"
-    egyptian = {"upm": egypt["head"].unitsPerEm, "keys": keys, "signs": outlines(egypt, {int(v, 16) for v in keys.values()})}
+        names[sound] = shows
+    egyptian = {"upm": egypt["head"].unitsPerEm, "keys": keys, "names": names, "signs": outlines(egypt, {int(v, 16) for v in keys.values()})}
 
     cunei = TTFont(FONTS / "NotoSansCuneiform-Regular.ttf")
     cmap = cunei.getBestCmap()
-    keys, missing = {}, []
+    keys, signs_named, missing = {}, {}, []
     for syllable, names in CUNEIFORM.items():
         for name in names:
             try:
@@ -115,10 +117,11 @@ def main():
                 continue
             if cp in cmap:
                 keys[syllable] = f"{cp:x}"
+                signs_named[syllable] = name.replace(" TIMES ", "×").replace(" ", ".")
                 break
         else:
             missing.append(syllable)
-    cuneiform = {"upm": cunei["head"].unitsPerEm, "keys": keys, "signs": outlines(cunei, {int(v, 16) for v in keys.values()})}
+    cuneiform = {"upm": cunei["head"].unitsPerEm, "keys": keys, "names": signs_named, "signs": outlines(cunei, {int(v, 16) for v in keys.values()})}
 
     out = ROOT / "public/ancient.json"
     out.write_text(json.dumps({"egyptian": egyptian, "cuneiform": cuneiform}, separators=(",", ":")) + "\n")

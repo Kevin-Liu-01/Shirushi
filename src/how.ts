@@ -1,12 +1,14 @@
 // The how page: a Latin name read into characters syllable by syllable, each character with
 // its pinyin, and the table of sounds a reading by sound draws on, its cells lit as they are used.
 
+import { CUNEI_CONSONANTS, CUNEI_VOWELS, cuneiform, egyptianSounds, type Ancient, type Script } from "./ancient.js";
+import { nameRows } from "./chars.js";
 import { COLS, GRID, read, type How } from "./transliterate.js";
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const input = $<HTMLInputElement>("#name");
 const out = $<HTMLElement>(".reading");
-const table = $<HTMLTableElement>(".grid");
+const table = $<HTMLTableElement>(".sounds .grid");
 
 const HOW: Record<How, string> = {
   given: "a name Chinese already writes this way",
@@ -23,6 +25,100 @@ const ROWS: [string, string][] = [["", "vowel"], ...Object.keys(GRID).filter((k)
 const LABEL: Record<string, string> = { "": "alone" };
 
 let pinyin: Record<string, string> = {};
+let ancient: Ancient | null = null;
+
+/** A sign as an inline drawing from its outline, y up in font units. */
+function signSvg(script: Script, key: string): string {
+  const { d, box: [x0, y0, x1, y1] } = script.signs[script.keys[key]];
+  return `<svg class="sign" viewBox="${x0} ${-y1} ${x1 - x0} ${y1 - y0}" aria-hidden="true"><path transform="scale(1 -1)" d="${d}"/></svg>`;
+}
+
+/** Every Egyptian sign, with the sounds it spells and what it shows. */
+function drawEgyptSigns() {
+  if (!ancient) return;
+  const e = ancient.egyptian, box = $<HTMLElement>("#egypt-signs");
+  const bySign = new Map<string, string[]>();
+  for (const [sound, cp] of Object.entries(e.keys)) bySign.set(cp, [...(bySign.get(cp) ?? []), sound]);
+  box.replaceChildren(
+    ...[...bySign.entries()].map(([cp, sounds]) => {
+      const card = el("figure", "card");
+      card.dataset.sign = cp;
+      card.innerHTML = signSvg(e, sounds[0]);
+      const cap = el("figcaption");
+      cap.append(el("b", "", sounds.join(", ")), el("span", "", e.names[sounds[0]]));
+      card.append(cap);
+      return card;
+    }),
+  );
+}
+
+/** The cuneiform syllables, a consonant a row and a vowel a column, and the vowels alone. */
+function drawCuneiGrid() {
+  if (!ancient) return;
+  const c = ancient.cuneiform, grid = $<HTMLTableElement>("#cunei-grid");
+  const head = el("tr");
+  head.append(el("th"));
+  for (const v of CUNEI_VOWELS) head.append(el("th", "", v));
+  const rows = [["", "vowel"], ...CUNEI_CONSONANTS.map((k) => [k, k])].map(([k, label]) => {
+    const tr = el("tr");
+    tr.append(el("th", "", label));
+    for (const v of CUNEI_VOWELS) {
+      const key = k + v, td = el("td");
+      td.dataset.syllable = key;
+      if (c.keys[key]) td.innerHTML = `${signSvg(c, key)}<i>${key}</i>`;
+      tr.append(td);
+    }
+    return tr;
+  });
+  grid.replaceChildren(el("thead"), el("tbody"));
+  grid.tHead!.append(head);
+  grid.tBodies[0].append(...rows);
+}
+
+/** The name in hieroglyphs and in cuneiform, sign by sign, with the signs it uses lit. */
+function drawAncient(text: string) {
+  if (!ancient) return;
+  const words = nameRows(text).words.map((w) => w.toLowerCase());
+  const e = ancient.egyptian, c = ancient.cuneiform;
+  for (const n of document.querySelectorAll(".signs .on, .syllabary .on")) n.classList.remove("on");
+  const egypt = $<HTMLElement>("#egypt-spell"), cunei = $<HTMLElement>("#cunei-spell");
+  if (!words.length) {
+    egypt.replaceChildren();
+    cunei.replaceChildren();
+    return;
+  }
+  egypt.replaceChildren(
+    ...words.map((w) => {
+      const line = el("div", "pieces");
+      for (const { sound, keys } of egyptianSounds(w)) {
+        const box = el("span", "piece");
+        box.append(el("span", "letters", sound));
+        const signs = el("span", "glyphs");
+        signs.innerHTML = keys.map((k) => signSvg(e, k)).join("");
+        box.append(signs, el("span", "what", keys.map((k) => e.names[k]).join(", ")));
+        line.append(box);
+        for (const k of keys) document.querySelector(`.signs [data-sign="${e.keys[k]}"]`)?.classList.add("on");
+      }
+      return line;
+    }),
+  );
+  cunei.replaceChildren(
+    ...words.map((w) => {
+      const line = el("div", "pieces");
+      for (const syl of cuneiform(w, c.keys)) {
+        const box = el("span", "piece");
+        box.append(el("span", "letters", syl));
+        const sign = el("span", "glyphs");
+        sign.innerHTML = signSvg(c, syl);
+        const name = c.names[syl];
+        box.append(sign, el("span", "what", name.toLowerCase() === syl ? "" : `sign ${name}`));
+        line.append(box);
+        document.querySelector(`.syllabary [data-syllable="${syl}"]`)?.classList.add("on");
+      }
+      return line;
+    }),
+  );
+}
 
 const el = (tag: string, cls = "", text = "") => {
   const e = document.createElement(tag);
@@ -61,6 +157,7 @@ function drawTable() {
 
 function render() {
   const text = input.value;
+  drawAncient(text);
   history.replaceState(null, "", text.trim() ? `?t=${encodeURIComponent(text)}` : location.pathname);
   for (const td of table.querySelectorAll("td.on")) td.classList.remove("on");
   const r = read(text);
@@ -109,11 +206,14 @@ for (const b of document.querySelectorAll<HTMLButtonElement>(".examples button")
   });
 }
 
-fetch("/pinyin.json")
-  .then((r) => r.json())
-  .then((p: Record<string, string>) => (pinyin = p))
+Promise.all([
+  fetch("/pinyin.json").then((r) => r.json()).then((p: Record<string, string>) => (pinyin = p)),
+  fetch("/ancient.json").then((r) => r.json()).then((a: Ancient) => (ancient = a)),
+])
   .catch(() => {})
   .finally(() => {
     drawTable();
+    drawEgyptSigns();
+    drawCuneiGrid();
     render();
   });

@@ -60,6 +60,29 @@
 .piece .glyphs b { font-size: 30px; line-height: 1.15; }
 
 .rules { margin-top: 36px; }
+
+/* hieroglyphs and cuneiform: the name sign by sign, then every sign with the name's lit */
+.script { margin-top: 44px; }
+.script > p { margin: 0; font-size: 15px; line-height: 1.6; max-width: 64ch; }
+.spell { display: grid; gap: 12px; margin-top: 16px; }
+.spell .piece { min-width: 64px; }
+.spell .sign { display: block; height: 38px; width: auto; max-width: 96px; fill: var(--ink); }
+.spell .glyphs { display: flex; gap: 6px; align-items: flex-end; min-height: 40px; }
+.piece .what { font-size: 11px; color: var(--mute); text-align: center; max-width: 110px; }
+.signs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-top: 18px; }
+.signs .card { margin: 0; display: grid; justify-items: center; gap: 6px; padding: 10px 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 4%, transparent); transition: background 160ms, color 160ms; }
+.signs .sign { height: 34px; width: auto; max-width: 80px; fill: currentColor; }
+.signs figcaption { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.signs figcaption b { font: 600 13px/1.2 "Katagami Sans UI", system-ui, sans-serif; }
+.signs figcaption span { font-size: 11px; line-height: 1.25; color: var(--mute); }
+.signs .card.on { background: var(--seal); color: var(--paper); }
+.signs .card.on figcaption span { color: var(--paper); }
+.syllabary { margin-top: 18px; }
+.syllabary td { min-width: 64px; }
+.syllabary td .sign { display: block; height: 26px; width: auto; max-width: 70px; margin: 0 auto; fill: currentColor; }
+.syllabary td i { display: block; margin-top: 2px; font-size: 11px; font-style: normal; color: var(--mute); }
+.syllabary td.on { background: var(--seal); color: var(--paper); }
+.syllabary td.on i { color: var(--paper); }
 .sounds { margin-top: 40px; }
 .scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
 .grid { border-collapse: separate; border-spacing: 3px; }
