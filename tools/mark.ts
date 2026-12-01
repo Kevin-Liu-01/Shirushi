@@ -1,6 +1,7 @@
 // Yinni's mark: 印泥 carved out of a square in seal script, fully squared and filling the
-// stone (滿白文, no border), drawn with the page's own code. Writes the favicon, the 180 px
-// touch icon, the share card and the mark in the page's header.
+// stone (滿白文, no border), drawn with the page's own code. Writes the favicon as SVG and as
+// a 16 and 32 px favicon.ico, the 180 px touch icon, the share card and the mark in the page's
+// header. Link previews such as Slack's read only the ICO and the touch icon.
 //
 //   pnpm tsx tools/mark.ts
 //
@@ -59,5 +60,29 @@ await p.setViewportSize({ width: 180, height: 180 });
 await p.setContent(icon);
 await p.waitForTimeout(200);
 await p.screenshot({ path: `${ROOT}public/apple-touch-icon.png` });
+
+// favicon.ico holds the favicon as a PNG at each size
+const sizes = [16, 32];
+const pngs: Buffer[] = [];
+for (const n of sizes) {
+  await p.setViewportSize({ width: n, height: n });
+  await p.setContent(`<!doctype html><body style="margin:0">${svg(small, ` width="${n}" height="${n}" style="display:block"`)}</body>`);
+  pngs.push(await p.screenshot({ omitBackground: true }));
+}
 await b.close();
-console.log("favicon.svg, mark.svg, apple-touch-icon.png, og.png and the header mark written");
+const head = Buffer.alloc(6 + 16 * pngs.length);
+head.writeUInt16LE(1, 2);
+head.writeUInt16LE(pngs.length, 4);
+let at = head.length;
+pngs.forEach((png, i) => {
+  const e = 6 + 16 * i;
+  head.writeUInt8(sizes[i], e);
+  head.writeUInt8(sizes[i], e + 1);
+  head.writeUInt16LE(1, e + 4);
+  head.writeUInt16LE(32, e + 6);
+  head.writeUInt32LE(png.length, e + 8);
+  head.writeUInt32LE(at, e + 12);
+  at += png.length;
+});
+await writeFile(`${ROOT}public/favicon.ico`, Buffer.concat([head, ...pngs]));
+console.log("favicon.svg, favicon.ico, mark.svg, apple-touch-icon.png, og.png and the header mark written");
