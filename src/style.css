@@ -18,7 +18,9 @@
   --seal: #cc3328;
   --blend: multiply;
   --grain: 0.06;
-  --cjk: "PingFang TC", "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans CJK TC", "Noto Sans CJK SC", "Microsoft JhengHei", sans-serif;
+  /* the page's own lettering is LXGW WenKai, a Kai hand for Latin and characters alike */
+  --cjk: "LXGW WenKai TC", "PingFang TC", "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans CJK TC", "Noto Sans CJK SC", "Microsoft JhengHei", sans-serif;
+  --ui: "LXGW WenKai TC", "Katagami Sans UI", ui-sans-serif, system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -45,7 +47,7 @@
 html, body { margin: 0; background: var(--paper); color: var(--ink); }
 body {
   min-height: 100svh;
-  font: 500 15px/1.4 "Katagami Sans UI", ui-sans-serif, system-ui, sans-serif;
+  font: 400 15px/1.4 var(--ui);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -113,7 +115,7 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .repo { flex: none; display: grid; place-items: center; width: 36px; height: 44px; margin-right: -10px; border-radius: 6px; color: var(--mute); transition: color 120ms; }
 .repo:hover { color: var(--ink); }
 /* the page that shows how a name is read, beside 之印 */
-.guide { flex: none; display: grid; place-items: center; height: 44px; padding: 0 8px; border-radius: 6px; color: var(--mute); font: 500 15px/1 "Katagami Sans UI", system-ui, sans-serif; text-decoration: none; transition: color 120ms; }
+.guide { flex: none; display: grid; place-items: center; height: 44px; padding: 0 8px; border-radius: 6px; color: var(--mute); font: 500 15px/1 var(--ui); text-decoration: none; transition: color 120ms; }
 .guide:hover { color: var(--ink); }
 .guide:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 .repo svg { width: 22px; height: 22px; fill: currentColor; }
@@ -288,10 +290,10 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .reading:empty { display: none; }
 .reading .pieces { display: flex; flex-wrap: wrap; gap: 6px; }
 .reading .piece { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 44px; padding: 6px 9px 5px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
-.reading .spelt { font: 500 12px/1.2 "Katagami Sans UI", system-ui, sans-serif; letter-spacing: 0.03em; color: var(--ink); }
+.reading .spelt { font: 500 12px/1.2 var(--ui); letter-spacing: 0.03em; color: var(--ink); }
 .reading .made { font: 500 24px/1.15 var(--cjk); color: var(--seal); }
 .reading .made .sign { display: block; height: 26px; width: auto; max-width: 64px; fill: var(--seal); }
-.reading .under { font: 400 10.5px/1.25 "Katagami Sans UI", system-ui, sans-serif; color: var(--mute); text-align: center; max-width: 120px; }
+.reading .under { font: 400 10.5px/1.25 var(--ui); color: var(--mute); text-align: center; max-width: 120px; }
 .reading .order { margin: 0; font-size: 12px; color: var(--mute); }
 /* centred under the seal on a phone, as the choices are; left-aligned beside it on a wide screen */
 .reading { justify-items: center; }
@@ -300,7 +302,7 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
   .reading { justify-items: start; }
   .reading .pieces { justify-content: flex-start; }
 }
-.reading .more { font: 500 12px/1.2 "Katagami Sans UI", system-ui, sans-serif; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.reading .more { font: 500 12px/1.2 var(--ui); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .reading .more:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 /* a Latin name's initials or whole name, offered only when a Latin name is in a Latin face */
 .sheet:not(.latin) .letters { display: none; }
