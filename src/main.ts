@@ -24,6 +24,7 @@ interface Drawn {
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const text = $<HTMLInputElement>("#text");
+const mirror = $<HTMLSpanElement>(".mirror");
 const yin = $<HTMLButtonElement>(".yin");
 const note = $<HTMLParagraphElement>(".note");
 const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>(".tile"));
@@ -39,6 +40,9 @@ const faces = $<HTMLFieldSetElement>(".faces");
 const shared = readAddress(new URLSearchParams(location.search));
 const state = { text: shared.text, yin: shared.yin, open: shared.open, look: { ...LOOKS[0] } as Look, seed: 1, paste: true, custom: "" };
 text.value = state.text;
+/** The hidden copy of the name that sizes the field, so the pencil follows the text. */
+const grow = () => (mirror.textContent = text.value || text.placeholder);
+grow();
 yin.setAttribute("aria-pressed", String(state.yin));
 
 let urlTimer = 0;
@@ -200,6 +204,7 @@ text.addEventListener("compositionend", () => {
   nameChanged();
 });
 text.addEventListener("input", (e) => {
+  grow();
   if (!composing && !(e as InputEvent).isComposing) nameChanged();
 });
 text.addEventListener("keydown", (e) => {
