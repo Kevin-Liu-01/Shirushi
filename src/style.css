@@ -67,7 +67,7 @@ body::before, .sheet::before {
 
 /* ---- the name ---- */
 main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom)); }
-.name { display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+.name { display: flex; align-items: center; gap: 8px; padding: 0 16px; }
 .home { flex: none; display: block; width: 34px; height: 34px; border-radius: 3px; }
 .home:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
 .logo { display: block; width: 100%; height: 100%; fill: var(--seal); }
@@ -75,7 +75,8 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
    editable; the pencil steps back while the name is being typed */
 .field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; cursor: text; }
 .grow { display: inline-grid; min-width: 0; max-width: calc(100% - 30px); }
-.grow > * { grid-area: 1 / 1; padding: 6px 0; font: 500 34px/1.2 var(--cjk); letter-spacing: 0.12em; }
+/* a phone spaces the name a little closer, so a name like Kevin Liu fits beside 之印 and the GitHub link */
+.grow > * { grid-area: 1 / 1; padding: 6px 0; font: 500 34px/1.2 var(--cjk); letter-spacing: 0.08em; }
 .mirror { visibility: hidden; white-space: pre; overflow: hidden; }
 #text {
   width: 100%;
@@ -96,7 +97,7 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
   border: 0;
   background: none;
   height: 44px;
-  padding: 0 8px;
+  padding: 0 6px;
   font: 500 19px/1 var(--cjk);
   letter-spacing: 0.06em;
   color: var(--mute);
@@ -106,6 +107,10 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 }
 .yin:hover { color: var(--ink); }
 .yin[aria-pressed="true"] { color: var(--seal); }
+/* the source on GitHub, after the name seal button */
+.repo { flex: none; display: grid; place-items: center; width: 36px; height: 44px; margin-right: -10px; border-radius: 6px; color: var(--mute); transition: color 120ms; }
+.repo:hover { color: var(--ink); }
+.repo svg { width: 22px; height: 22px; fill: currentColor; }
 .note { margin: 0; padding: 0 16px; min-height: 20px; font-size: 13px; color: var(--mute); }
 
 /* ---- the gallery: every style of the name at once, edge to edge ---- */
@@ -252,13 +257,13 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .save button:hover { color: var(--seal); }
 .save .paste { font: 500 17px/1 var(--cjk); color: var(--mute); }
 .save .paste[aria-pressed="true"] { color: var(--seal); }
-.save button:focus-visible, .yin:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.save button:focus-visible, .yin:focus-visible, .repo:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 
 /* ---- wider screens ---- */
 @media (min-width: 640px) {
   .gallery { grid-template-columns: repeat(4, 1fr); padding: 0 16px; }
   .name, .note { padding: 0 28px; }
-  .grow > * { font-size: 44px; }
+  .grow > * { font-size: 44px; letter-spacing: 0.12em; }
   .edit { width: 26px; height: 26px; }
 }
 @media (min-width: 1000px) {
