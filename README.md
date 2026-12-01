@@ -1,6 +1,6 @@
 # Yinni
 
-Yinni makes a seal (印章) from the characters you type and gives you the file. The page shows your characters carved in two dozen styles at once, as a seal shop's style chart does, and redraws them as you type. Tap one to see it large on paper, change it, and download it. Every character is drawn in the browser by Byeonhwa, either squared into seal script from its stroke medians or in a typeface's own style, so a seal cut in Katagami Serif has Katagami Serif's stems, serifs and terminals. Nothing is uploaded.
+Yinni makes a seal (印章) from the characters you type and gives you the file. The page shows your characters carved in two dozen styles at once, as a seal shop's style chart does, and redraws them as you type. Tap one to see it large on paper, change it, and download it. The address holds the characters, the style and every change to it, so a link opens the same seal. Every character is drawn in the browser by Byeonhwa, either squared into seal script from its stroke medians or in a typeface's own style, so a seal cut in Katagami Serif has Katagami Serif's stems, serifs and terminals. Nothing is uploaded.
 
 印泥, yìnní, is the cinnabar paste a seal is pressed into: the red of every impression.
 
@@ -25,7 +25,7 @@ The files are SVG and a 2400 px PNG, red on a transparent background.
 
 ## How it works
 
-1. **Medians.** `tools/medians.py` runs Byeonhwa's tracer over Noto Sans CJK and writes each character's stroke medians to `public/m/`, sixteen code points a file. The set is every hanzi of GB 2312, Big5 level 1, JIS X 0208 and KS X 1001, the 2,350 Hangul syllables of KS X 1001, and the kana, 16,653 glyphs in 4.9 MB in all. A seal fetches only the files its characters fall in.
+1. **Medians.** `tools/medians.py` runs Byeonhwa's tracer over Noto Sans CJK and writes each character's stroke medians to `public/m/`, sixteen code points a file. The set is every character of the CJK Unified Ideographs block that Noto draws, each traced from the Noto font of the region that uses it (SC for GB 2312, TC for Big5 and KS X 1001, JP for the kanji only JIS X 0208 has, and SC for the rest), with the 2,350 Hangul syllables of KS X 1001 and the kana: 27,066 glyphs in 8.4 MB in all. A seal fetches only the files its characters fall in.
 2. **Faces.** `tools/styles.py` measures each Katagami member at wght 300 to 900 into `public/faces.json`, as Byeonhwa's `style_from` reads a Latin font. A font you drop on the page is measured the same way in the browser.
 3. **Drawing.** A worker loads CanvasKit and draws each character with Byeonhwa's `drawGlyph` (`src/byeonhwa/`, copied from Byeonhwa's `site/lib/utsushi` at a41166a, the scripts-legible branch with its legibility rules for dense glyphs, dots and acute corners).
 4. **Seal script.** `src/seal/squared.ts` snaps each median to level and plumb segments, merges lines that fall close together, spreads them toward even spacing and strokes them at one width. It knows nothing of the page, so Byeonhwa can take it.
@@ -37,7 +37,7 @@ The files are SVG and a 2400 px PNG, red on a transparent background.
 
 Every style must read back. `tools/legible.ts` draws each style's seal of a set of test names (dense traditional forms, a simplified name, kana and Hangul), sets each seal's characters in a row exactly as the seal draws them, and reads the row with macOS Vision (`tools/ocr.swift`, from Byeonhwa) at five sizes, as Byeonhwa's `port/legible.py` reads a word. The most common read must be the typed text.
 
-`tools/squares.ts` decides how hard seal script may square each of the 16,653 glyphs. It draws the squared form at falling strengths, from fully squared toward the median's own shape, until Vision reads it back. Vision often sees no text in one character alone, so each test is the character three times in a row. `tools/medians.py pack` stores the strength in each glyph.
+`tools/squares.ts` decides how hard seal script may square each of the 27,066 glyphs. It draws the squared form at falling strengths, from fully squared toward the median's own shape, until Vision reads it back. Vision often sees no text in one character alone, so each test is the character three times in a row. `tools/medians.py pack` stores the strength in each glyph.
 
 ## Run it
 
