@@ -100,6 +100,7 @@ The seal script here is squared from Byeonhwa's medians, so it needs no font. A 
 - [Byeonhwa](https://github.com/Kevin-Liu-01/Byeonhwa) draws every character: its tracer made the stroke medians, and its TypeScript porter is copied into `src/byeonhwa/`.
 - [Katagami](https://github.com/Kevin-Liu-01/Katagami) gives the typefaces the seals are drawn in and the page's own lettering. Katagami builds on Inter, Noto, IBM Plex and Frex Sans, and its license file names them.
 - [Noto Sans CJK](https://github.com/notofonts/noto-cjk) is the source of every stroke median.
+- [LXGW WenKai TC](https://github.com/lxgw/LxgwWenkaiTC) (SIL Open Font License 1.1), served by Google Fonts, sets the page's own lettering, Latin and characters alike.
 - [Noto Sans Egyptian Hieroglyphs](https://github.com/notofonts/egyptian-hieroglyphs) and [Noto Sans Cuneiform](https://github.com/notofonts/cuneiform) (SIL Open Font License 1.1) draw the hieroglyph and cuneiform signs in `public/ancient.json`.
 - macOS Vision reads the legibility gate.
 
