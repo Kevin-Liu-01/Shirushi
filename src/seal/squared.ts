@@ -196,9 +196,11 @@ export function drawSquared(s: Squared, w: number, h: number, share: number): Pa
       if (i === 0) p.moveTo(X, Y);
       else p.lineTo(X, Y);
     });
-    // squared strokes end and turn square; strokes that keep their curves end round, as 玉箸篆's do
+    // every stroke ends blunt, as a knife leaves it. Squared strokes end and turn square; strokes
+    // that keep their curves turn round and end flat at their last point, since a square cap
+    // there reaches into the gaps of a character such as 如.
     const square = s.strength >= FOLD;
-    const ok = p.stroke({ width: sw, cap: square ? ck.StrokeCap.Square : ck.StrokeCap.Round, join: square ? ck.StrokeJoin.Miter : ck.StrokeJoin.Round, miter_limit: 4 });
+    const ok = p.stroke({ width: sw, cap: square ? ck.StrokeCap.Square : ck.StrokeCap.Butt, join: square ? ck.StrokeJoin.Miter : ck.StrokeJoin.Round, miter_limit: 4 });
     if (ok) out.addPath(p);
     p.delete();
   }

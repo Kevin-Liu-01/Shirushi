@@ -101,12 +101,16 @@ function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mar
     const sq = ease ? squareChar(found[i].strokes, Math.max(0.4, strength[i] - ease)) : base[i];
     const a = mark !== undefined ? aspect : /\p{Script=Han}/u.test(chars[i]) ? clamp(aspect, 0.68, 1.5) : clamp(aspect, 0.8, 1.25); // kana and Hangul squeeze less
     const w = 1000 * a, h = 1000;
-    const share = Math.min(idealWidth(sq), mid * 1.3) * k;
+    const share = clamp(idealWidth(sq), mid * EVEN_FLOOR, mid * 1.3) * k;
     // the frame mapped onto the cell: the cell's own proportions, around the drawn character
     const box: [number, number, number, number] = aspect < a ? [0, (h - w / aspect) / 2, w, (h + w / aspect) / 2] : [(w - h * aspect) / 2, 0, (w + h * aspect) / 2, h];
     return { path: track(drawSquared(sq, w, h, share)), stretch: 1, box };
   };
 }
+
+/** How far below the seal's median stroke width a dense character's strokes may thin. Real
+ * seals cut every character with about one width; lower, a dense 劉 reads as hairlines beside 文. */
+const EVEN_FLOOR = 0.65;
 
 /** How far a capital may be narrowed to fill a tall cell before it stands shorter instead,
  * and how far it may be widened to fill a wide one. */
