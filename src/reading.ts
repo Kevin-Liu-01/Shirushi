@@ -48,6 +48,14 @@ function sign(script: Script, key: string): HTMLElement {
   return s;
 }
 
+/** A Latin name's hieroglyph keys or cuneiform syllables, a word at a time, to read it aloud. */
+export async function ancientSpelling(face: "hiero" | "cunei", text: string): Promise<string[][]> {
+  await ready;
+  if (!ancient) return [];
+  const c = ancient.cuneiform;
+  return nameRows(text).words.map((x) => x.toLowerCase()).map((w) => (face === "hiero" ? egyptianSounds(w).flatMap((s) => s.keys) : cuneiform(w, c.keys)));
+}
+
 /** Fills `box` with the reading of `text` for a seal in `face`, or empties it when that face
  * reads nothing. */
 export async function showReading(box: HTMLElement, face: string, text: string): Promise<void> {

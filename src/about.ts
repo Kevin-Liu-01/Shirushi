@@ -4,6 +4,21 @@
 import { CUNEI_CONSONANTS, CUNEI_VOWELS, cuneiform, egyptianSounds, type Ancient, type Script } from "./ancient.js";
 import { nameRows } from "./chars.js";
 import { COLS, GRID, read, type How } from "./transliterate.js";
+import { ancientLine, canSpeak, hearButton, LANGUAGE, play, speak, type Tongue } from "./speak.js";
+
+/** A speaker that reads `line` in `lang`, saying in its title when the browser has no voice. */
+function hearing(label: string, line: () => string, lang: Tongue): HTMLButtonElement {
+  const b = hearButton(label);
+  b.addEventListener("click", () => {
+    b.title = label;
+    b.classList.remove("none");
+    void play(b, line(), lang, (l) => {
+      b.title = `This browser has no ${LANGUAGE[l]} voice`;
+      b.classList.add("none");
+    });
+  });
+  return b;
+}
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const input = $<HTMLInputElement>("#name");
@@ -87,7 +102,15 @@ function drawAncient(text: string) {
     cunei.replaceChildren();
     return;
   }
+  const said = (face: "hiero" | "cunei", spelt: string[][]) => {
+    const line = ancientLine(spelt, face);
+    const row = el("div", "say");
+    if (canSpeak) row.append(hearing(face === "hiero" ? "Hear the hieroglyphs" : "Hear the cuneiform", () => line, "it-IT"));
+    row.append(el("span", "line", line));
+    return row;
+  };
   egypt.replaceChildren(
+    said("hiero", words.map((w) => egyptianSounds(w).flatMap((s) => s.keys))),
     ...words.map((w) => {
       const line = el("div", "pieces");
       for (const { sound, keys } of egyptianSounds(w)) {
@@ -103,6 +126,7 @@ function drawAncient(text: string) {
     }),
   );
   cunei.replaceChildren(
+    said("cunei", words.map((w) => cuneiform(w, c.keys))),
     ...words.map((w) => {
       const line = el("div", "pieces");
       for (const syl of cuneiform(w, c.keys)) {
@@ -170,13 +194,17 @@ function render() {
   for (const ch of r.chars) chars.append(glyph(ch));
   const carve = el("a", "carve", "Carve it") as HTMLAnchorElement;
   carve.href = `/?t=${encodeURIComponent(text)}`;
-  result.append(chars, carve);
+  result.append(chars);
+  if (canSpeak) result.append(hearing("Hear it", () => r.chars, "zh-CN"));
+  result.append(carve);
   if (ORDER[r.order]) result.append(el("p", "order", ORDER[r.order]));
   const parts = el("ol", "parts");
   for (const p of r.parts) {
     const li = el("li");
     const head = el("p", "word");
-    head.append(el("span", "", p.word), el("span", "kind", HOW[p.how]));
+    head.append(el("span", "", p.word));
+    if (canSpeak) head.append(hearing(`Hear ${p.word}`, () => p.chars, "zh-CN"));
+    head.append(el("span", "kind", HOW[p.how]));
     const pieces = el("div", "pieces");
     for (const piece of p.pieces) {
       const box = el("span", "piece");
@@ -191,6 +219,22 @@ function render() {
     parts.append(li);
   }
   out.replaceChildren(result, parts);
+}
+
+if (canSpeak) {
+  document.body.classList.add("speaks");
+  const tap = (box: Element, read: (hit: HTMLElement) => [string, Tongue] | null) =>
+    box.addEventListener("click", (e) => {
+      const hit = (e.target as Element).closest<HTMLElement>("td, .card");
+      const said = hit && read(hit);
+      if (said) void speak(...said);
+    });
+  tap(table, (td) => (td.querySelector("b")?.textContent ? [td.querySelector("b")!.textContent!, "zh-CN"] : null));
+  tap($("#cunei-grid"), (td) => (td.dataset.syllable && td.querySelector("svg") ? [ancientLine([[td.dataset.syllable]], "cunei"), "it-IT"] : null));
+  tap($("#egypt-signs"), (card) => {
+    const sound = card.querySelector("b")?.textContent?.split(",")[0].trim();
+    return sound ? [ancientLine([[sound]], "hiero"), "it-IT"] : null;
+  });
 }
 
 const start = new URLSearchParams(location.search).get("t");

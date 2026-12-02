@@ -334,6 +334,18 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .save .paste[aria-pressed="true"] { color: var(--seal); }
 .save button:focus-visible, .yin:focus-visible, .repo:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 
+/* the speaker that reads a seal aloud: it lights while it speaks, and dims when the browser has
+   no voice for the language */
+.hear { appearance: none; border: 0; background: none; margin: 0; padding: 8px; display: inline-grid; place-items: center; color: var(--mute); cursor: pointer; border-radius: 999px; transition: color 120ms; }
+.save .hear { padding: 8px 10px; color: var(--ink); }
+.hear svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.hear:hover, .hear.on, .save .hear:hover, .save .hear.on { color: var(--seal); }
+.hear.on svg path + path { animation: breathe 560ms ease-in-out infinite alternate; }
+.hear.none { opacity: 0.45; }
+.hear:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.hear[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .hear.on svg path + path { animation: none; } }
+
 /* ---- wider screens ---- */
 @media (min-width: 640px) {
   .gallery { grid-template-columns: repeat(4, 1fr); padding: 0 16px; }

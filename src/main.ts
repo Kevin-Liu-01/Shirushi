@@ -10,6 +10,7 @@ import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
 import { LOOKS, SHOWN, type Look } from "./styles.js";
 import { tips } from "./tip.js";
+import { ancientLine, canSpeak, LANGUAGE, play, tongue } from "./speak.js";
 
 const RED = "#cc3328"; // the red the downloaded files carry, whatever the screen's scheme
 const NS = "http://www.w3.org/2000/svg";
@@ -486,6 +487,26 @@ function current(): Promise<Drawn> {
     }, 50);
   });
 }
+
+// The open seal read aloud: its characters in their own language, a Latin name in English, its
+// initials letter by letter, and a hieroglyph or cuneiform spelling by its sounds.
+const hear = $<HTMLButtonElement>(".sheet .hear");
+hear.hidden = !canSpeak;
+hear.addEventListener("click", async () => {
+  hear.dataset.tip = "Hear it";
+  hear.classList.remove("none");
+  const s = await current();
+  const face = state.look.face;
+  let line = s.chars, lang = tongue(s.chars);
+  if (face === "hiero" || face === "cunei") {
+    const m = await import("./reading.js");
+    [line, lang] = [ancientLine(await m.ancientSpelling(face, state.text), face), "it-IT"];
+  } else if (lang === "en-US") line = /\s/.test(s.chars) ? s.chars.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : [...s.chars].join(". ");
+  await play(hear, line, lang, (l) => {
+    hear.dataset.tip = `This browser has no ${LANGUAGE[l]} voice`;
+    hear.classList.add("none");
+  });
+});
 
 document.querySelectorAll<HTMLButtonElement>("[data-save]").forEach((b) =>
   b.addEventListener("click", async () => {
