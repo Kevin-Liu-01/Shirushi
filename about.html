@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>How a name becomes characters · Shirushi</title>
-    <meta name="description" content="Chinese writes a foreign name by its sound. Type a name and see each syllable and the character that carries it." />
+    <meta name="description" content="How Shirushi reads a Latin name into Chinese characters by its sound, spells it in Egyptian hieroglyphs and cuneiform, and the real seals its drawing takes from." />
     <meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
@@ -14,7 +14,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Shirushi" />
     <meta property="og:title" content="How a name becomes characters" />
-    <meta property="og:description" content="Chinese writes a foreign name by its sound. Type a name and see each syllable and the character that carries it." />
+    <meta property="og:description" content="How Shirushi reads a Latin name into Chinese characters by its sound, spells it in Egyptian hieroglyphs and cuneiform, and the real seals its drawing takes from." />
     <meta property="og:url" content="https://shirushi.kevinliu.studio/about" />
     <meta property="og:image" content="https://shirushi.kevinliu.studio/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -28,6 +28,7 @@
   </head>
   <body>
     <main class="about">
+      <div class="intro" id="intro">
       <header class="top">
         <a class="home" href="/" aria-label="Shirushi"><img src="/mark.svg" alt="" /></a>
         <h1>How a name becomes characters</h1>
@@ -48,8 +49,9 @@
       </div>
 
       <section class="reading" aria-live="polite"></section>
+      </div>
 
-      <section class="rules">
+      <section class="rules" id="rules">
         <p>A name Chinese already writes keeps its usual characters. Michael is <span lang="zh-Hant">邁克爾</span> and Smith is <span lang="zh-Hant">史密斯</span>, as newspapers print them.</p>
         <p>A Chinese, Korean, Vietnamese or Japanese surname is written as its own character and comes first, as it does at home, so Kim Minjun is <span lang="zh-Hant">金敏俊</span>. A Western family name stays after the given name.</p>
         <p>Any other word is read sound by sound from the table below. Each consonant joins the vowel after it, a vowel closes with an n into one syllable, and a consonant on its own takes a character of its own.</p>
@@ -70,9 +72,33 @@
         <div class="scroll"><table class="grid syllabary" id="cunei-grid"></table></div>
       </section>
 
-      <section class="sounds">
+      <section class="sounds" id="sounds">
         <h2>Every sound and its Chinese character</h2>
         <div class="scroll"><table class="grid" lang="zh-Hant"></table></div>
+      </section>
+      <section class="references" id="references">
+        <h2>References</h2>
+        <p>Shirushi draws its seals from real ones. Each seal here is public domain or CC0 on Wikimedia Commons, and its caption says what the drawing takes from it.</p>
+        <ul class="ref-list">
+          <li data-rail="intro left"><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E6%96%87%E5%BD%AD%E4%B9%8B%E5%8D%B0.jpg" target="_blank" rel="noopener"><img src="/refs/wen-peng-zhiyin.webp" width="520" height="508" alt="文彭之印, Wen Peng, Ming" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">文彭之印</b> Wen Peng, Ming. 之印 completes a two-character name into a square of four, read from the right column. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li data-rail="intro right"><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E8%B6%99%E4%B9%8B%E8%AC%99%E5%8D%B0.jpg" target="_blank" rel="noopener"><img src="/refs/zhao-zhiqian-yin-baiwen.webp" width="520" height="497" alt="趙之謙印, Zhao Zhiqian, Qing" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">趙之謙印</b> Zhao Zhiqian, Qing. White strokes of one width inside a thin red rim, the model for Shirushi's own mark. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li data-rail="sounds right"><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E9%84%A7%E7%9F%B3%E5%A6%82.jpg" target="_blank" rel="noopener"><img src="/refs/deng-shiru.webp" width="520" height="486" alt="鄧石如, Deng Shiru, Qing" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">鄧石如</b> Deng Shiru, Qing. One character takes a whole column, so a three-character name puts the surname alone down the right. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li data-rail="rules left"><figure><a href="https://commons.wikimedia.org/wiki/File%3AHanko-Japon.png" target="_blank" rel="noopener"><img src="/refs/hanko-katakana-round.webp" width="520" height="520" alt="フレデリック, A Japanese name seal" loading="lazy" decoding="async" /></a><figcaption><b lang="ja">フレデリック</b> A Japanese name seal. Frederic written by its sound in katakana, a foreign name given a seal. <span class="license">CC0, Wikimedia Commons.</span></figcaption></figure></li>
+          <li data-rail="rules right"><figure><a href="https://commons.wikimedia.org/wiki/File%3A%EA%B3%B5%ED%95%AD%EC%9D%98%EC%9B%90_Zhuwen_seal.jpg" target="_blank" rel="noopener"><img src="/refs/korea-clinic-zhuwen-dojang.webp" width="503" height="520" alt="도장, A Korean red-line seal" loading="lazy" decoding="async" /></a><figcaption><b lang="ko">도장</b> A Korean red-line seal. Hangul drawn in folded seal-script strokes to fill the square. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li data-rail="egypt left"><figure><a href="https://commons.wikimedia.org/wiki/File%3AComparison_of_Chinese_characters_for_autumn.png" target="_blank" rel="noopener"><img src="/refs/comparison-autumn-scripts.webp" width="333" height="520" alt="秋, Oracle bone to regular script" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">秋</b> Oracle bone to regular script. Seal script is a drawing of its own, so Shirushi redraws each character. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li data-rail="egypt right"><figure><a href="https://commons.wikimedia.org/wiki/File:ZJLib-626a487cd987650e7c6fe157-1_%E7%99%BE%E5%A3%BD%E5%9C%96%E5%8D%B0%E7%AB%A0%E5%B1%8F%E4%B8%8D%E5%88%86%E5%8D%B7_%E7%AC%AC1%E5%86%8A.pdf" target="_blank" rel="noopener"><img src="/refs/baishoutu-shou-variants.webp" width="494" height="520" alt="百壽圖, One character, many seals" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">百壽圖</b> One character, many seals. 壽 cut again and again in different scripts and frames, the idea behind the gallery. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li data-rail="cunei left"><figure><a href="https://commons.wikimedia.org/wiki/File%3AQin_Bronze_Seal%2C_221-207_BC_01.jpg" target="_blank" rel="noopener"><img src="/refs/qin-bronze-seal-jiege-face.webp" width="343" height="520" alt="秦印, A Qin bronze seal, 221 to 207 BC" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">秦印</b> A Qin bronze seal, 221 to 207 BC. Its face is divided by rules (界格), the model for the dividers. The photo shows the face, so it reads mirrored. <span class="license">CC0, Wikimedia Commons.</span></figcaption></figure></li>
+          <li data-rail="cunei right"><figure><a href="https://commons.wikimedia.org/wiki/File:Harvard_drs_23870143_%E7%A7%A6%E6%BC%A2%E5%8D%B0%E7%AF%84_v.1.pdf" target="_blank" rel="noopener"><img src="/refs/harvard-qinhan-yinfan-spread.webp" width="520" height="465" alt="秦漢印範, A Ming album" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">秦漢印範</b> A Ming album. Qin and Han official seals, the squared characters that seal script carves. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li data-rail="sounds left"><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E5%90%B3%E4%BF%8A%E5%8D%BF%E5%8D%B0.jpg" target="_blank" rel="noopener"><img src="/refs/wu-changshuo-wujunqing-yin-baiwen.webp" width="520" height="506" alt="吳俊卿印, Wu Changshuo, Qing" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">吳俊卿印</b> Wu Changshuo, Qing. The rim is worn away on one side while the strokes stay even, wear that follows the stone. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E7%BC%B6%E5%BB%AC.jpg" target="_blank" rel="noopener"><img src="/refs/wu-changshuo-foulu.webp" width="520" height="477" alt="缶廬, Wu Changshuo, Qing" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">缶廬</b> Wu Changshuo, Qing. A red-line border as heavy as the strokes, broken where they meet it: the worn border. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E8%8B%A6%E9%90%B5.jpg" target="_blank" rel="noopener"><img src="/refs/wu-changshuo-kutie-rounded.webp" width="520" height="444" alt="苦鐵, Wu Changshuo, Qing" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">苦鐵</b> Wu Changshuo, Qing. Corners worn round and strokes that run into the edge. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E7%BC%B6.jpg" target="_blank" rel="noopener"><img src="/refs/wu-changshuo-fou-irregular.webp" width="475" height="450" alt="缶, Wu Changshuo, Qing" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">缶</b> Wu Changshuo, Qing. A stone left in its own outline (閑章), the natural-edge shape. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E6%98%A5%E8%80%A6%E9%BD%8B.jpg" target="_blank" rel="noopener"><img src="/refs/qianlong-chunouzhai-hires.webp" width="513" height="520" alt="春耦齋, The Qianlong Emperor's studio seal, Qing" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">春耦齋</b> The Qianlong Emperor's studio seal, Qing. A red-line frame close to the strokes' weight, with an even margin inside it. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E4%BA%8C%E9%87%91%E8%9D%B6%E5%A0%82.jpg" target="_blank" rel="noopener"><img src="/refs/zhao-zhiqian-erjindietang.webp" width="498" height="520" alt="二金蝶堂, Zhao Zhiqian, Qing" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">二金蝶堂</b> Zhao Zhiqian, Qing. Red-line and carved characters in one square (朱白相間). <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E9%84%A7%E6%B0%8F%E5%AE%8C%E7%99%BD.jpg" target="_blank" rel="noopener"><img src="/refs/deng-shiru-wanbai.webp" width="506" height="520" alt="鄧氏完白, Deng Shiru, Qing" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">鄧氏完白</b> Deng Shiru, Qing. Curved, rounded strokes: the softer seal script a dense character keeps where full squaring would make it a maze. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li><figure><a href="https://commons.wikimedia.org/wiki/File%3ARyukyu_Kingdom_Seal.jpg" target="_blank" rel="noopener"><img src="/refs/ryukyu-shuri-jiudiezhuan.webp" width="505" height="520" alt="首里之印, The royal seal of the Ryukyu Kingdom" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">首里之印</b> The royal seal of the Ryukyu Kingdom. Bold strokes with round turns inside a thick border, the model for the rounded capitals. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+          <li class="wide"><figure><a href="https://commons.wikimedia.org/wiki/File%3A%E5%8D%B0%E7%AB%A0_%E7%99%BD%E7%9F%B3%E7%BF%81.jpg" target="_blank" rel="noopener"><img src="/refs/baishiweng-paste-range.webp" width="960" height="208" alt="白石翁, Five impressions of one Ming seal" loading="lazy" decoding="async" /></a><figcaption><b lang="zh-Hant">白石翁</b> Five impressions of one Ming seal. From heavy paste to light, the range the paste filter draws. <span class="license">Public domain, Wikimedia Commons.</span></figcaption></figure></li>
+        </ul>
       </section>
     </main>
     <script type="module" src="/src/about.ts"></script>

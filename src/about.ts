@@ -217,3 +217,25 @@ Promise.all([
     drawCuneiGrid();
     render();
   });
+
+// On a screen with margins, each reference the list marks with a section stands beside that
+// section, and fades in the first time it scrolls into view. The list stays the one source.
+const seen = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add("seen");
+      seen.unobserve(e.target);
+    }
+  },
+  { threshold: 0.3 },
+);
+for (const item of document.querySelectorAll<HTMLElement>(".ref-list [data-rail]")) {
+  const [where, side] = item.dataset.rail!.split(" ");
+  const fig = item.querySelector("figure")!.cloneNode(true) as HTMLElement;
+  fig.classList.add("ref", side);
+  fig.setAttribute("aria-hidden", "true"); // the list below names it once for a screen reader
+  for (const a of fig.querySelectorAll("a")) a.tabIndex = -1;
+  document.getElementById(where)?.append(fig);
+  seen.observe(fig);
+}
