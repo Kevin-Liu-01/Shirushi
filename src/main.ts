@@ -6,6 +6,7 @@ import { initials, MAX, nameRows, sealable, sealEnding } from "./chars.js";
 import { FIRST_TEXT } from "./first.js";
 import { ANCIENT, CAPITALS, describe, INKS, inkHex, TILE_COARSE } from "./look.js";
 import { pasteFilter } from "./paste.js";
+import { colourPicker } from "./picker.js";
 import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
 import { LOOKS, SHOWN, type Look } from "./styles.js";
@@ -376,37 +377,47 @@ for (const name of ["carve", "shape", "border", "divide", "face", "letters"] as 
 }
 
 // the paste's colour, for the gallery and the sheet alike; a dark page shows each paste lighter
-const ownInk = $<HTMLInputElement>("#own-ink");
-const own = ownInk.parentElement!;
+const own = $<HTMLButtonElement>(".inks .own");
+/** The last colour of your own, which the rainbow dot returns to. */
+let ownHex = INKS[state.ink] ? "#2e7d5b" : state.ink;
+const picker = colourPicker("picker", (hex) => {
+  ownHex = state.ink = hex;
+  setInk();
+  syncURL();
+});
+own.closest(".row")!.after(picker.el);
+picker.set(ownHex);
 function setInk() {
   const pair = INKS[state.ink];
   const root = document.documentElement.style;
   // cinnabar is the page's own red, so it needs no light-dark()
   if (state.ink === "cinnabar") root.removeProperty("--print");
   else root.setProperty("--print", pair ? `light-dark(${pair[0]}, ${pair[1]})` : state.ink);
-  const radio = sheet.querySelector<HTMLInputElement>(`input[name="ink"][value="${state.ink}"]`);
-  sheet.querySelectorAll<HTMLInputElement>('input[name="ink"]').forEach((el) => (el.checked = el === radio));
+  sheet.querySelectorAll<HTMLInputElement>('input[name="ink"]').forEach((el) => (el.checked = el.value === state.ink));
   own.classList.toggle("on", !pair);
-  if (!pair) {
-    ownInk.value = state.ink;
-    own.style.setProperty("--c", state.ink);
-  }
+  own.style.setProperty("--c", ownHex);
+}
+function showPicker(on: boolean) {
+  picker.el.hidden = !on;
+  own.setAttribute("aria-expanded", String(on));
 }
 sheet.querySelectorAll<HTMLInputElement>('input[name="ink"]').forEach((el) =>
   el.addEventListener("change", () => {
     state.ink = el.value;
+    showPicker(false);
     setInk();
     syncURL();
   }),
 );
-// a click takes the last colour of your own at once, and the picker changes it as it moves
-const takeOwn = () => {
-  state.ink = ownInk.value;
-  setInk();
-  syncURL();
-};
-ownInk.addEventListener("click", takeOwn);
-ownInk.addEventListener("input", takeOwn);
+// the rainbow dot takes the last colour of your own and opens the picker, or closes it again
+own.addEventListener("click", () => {
+  if (INKS[state.ink]) {
+    state.ink = ownHex;
+    setInk();
+    syncURL();
+    showPicker(true);
+  } else showPicker(picker.el.hidden);
+});
 setInk();
 
 // every press of the stone leaves a new impression

@@ -52,7 +52,10 @@
     </main>
 
     <dialog class="sheet" aria-label="Seal">
-      <button class="close" type="button" aria-label="All styles"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <div class="bar">
+        <button class="close" type="button" aria-label="All styles"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <button class="hear" type="button" title="Hear it" aria-label="Hear it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg></button>
+      </div>
       <div class="stage" tabindex="-1" autofocus>
         <button class="seal" type="button" aria-label="Press again"><svg class="print" role="img"><path filter="url(#paste-p)" /></svg></button>
       </div>
@@ -88,14 +91,17 @@
           <label title="Worn"><input type="radio" name="border" value="worn" /><svg viewBox="0 0 24 24"><rect class="b" x="4.5" y="4.5" width="15" height="15" rx="1" stroke-width="2.6" stroke-dasharray="11 2.4 7 3.2 13 2 9 2.8" /></svg></label>
           <label title="No border"><input type="radio" name="border" value="none" /><svg viewBox="0 0 24 24"><rect class="b faint" x="4.5" y="4.5" width="15" height="15" rx="1" stroke-width="1.2" stroke-dasharray="1.5 2.5" /></svg></label>
         </fieldset>
-        <fieldset class="set inks" aria-label="Colour">
-          <label title="朱砂, cinnabar"><input type="radio" name="ink" value="cinnabar" /><span class="dot" style="--c: light-dark(#cc3328, #e5483a)"></span></label>
-          <label title="朱磦, vermilion"><input type="radio" name="ink" value="vermilion" /><span class="dot" style="--c: light-dark(#dd5a26, #f07a45)"></span></label>
-          <label title="深紅, deep red"><input type="radio" name="ink" value="deep" /><span class="dot" style="--c: light-dark(#97233a, #d04a5c)"></span></label>
-          <label title="藍, blue, as seals were pressed in mourning"><input type="radio" name="ink" value="blue" /><span class="dot" style="--c: light-dark(#2c4a87, #6f95e0)"></span></label>
-          <label title="墨, ink"><input type="radio" name="ink" value="ink" /><span class="dot" style="--c: light-dark(#1d1b18, #ece6da)"></span></label>
-          <label class="own" title="Any colour"><input id="own-ink" type="color" value="#2e7d5b" aria-label="Any colour" /><span class="dot"></span></label>
-        </fieldset>
+        <div class="row">
+          <fieldset class="set inks" aria-label="Colour">
+            <label title="朱砂, cinnabar"><input type="radio" name="ink" value="cinnabar" /><span class="dot" style="--c: light-dark(#cc3328, #e5483a)"></span></label>
+            <label title="朱磦, vermilion"><input type="radio" name="ink" value="vermilion" /><span class="dot" style="--c: light-dark(#dd5a26, #f07a45)"></span></label>
+            <label title="深紅, deep red"><input type="radio" name="ink" value="deep" /><span class="dot" style="--c: light-dark(#97233a, #d04a5c)"></span></label>
+            <label title="藍, blue, as seals were pressed in mourning"><input type="radio" name="ink" value="blue" /><span class="dot" style="--c: light-dark(#2c4a87, #6f95e0)"></span></label>
+            <label title="墨, ink"><input type="radio" name="ink" value="ink" /><span class="dot" style="--c: light-dark(#1d1b18, #ece6da)"></span></label>
+            <button class="own" type="button" title="Any colour" aria-label="Any colour" aria-expanded="false" aria-controls="picker"><span class="dot"></span></button>
+          </fieldset>
+          <button class="paste" type="button" aria-pressed="true" title="Seal paste" lang="zh-Hant">印泥</button>
+        </div>
         <fieldset class="set faces" aria-label="Script">
           <label title="Seal script"><input type="radio" name="face" value="seal" /><span class="f-seal" lang="zh-Hant">篆</span></label>
           <label><input type="radio" name="face" value="sans" /><span class="f-sans">Sans</span></label>
@@ -113,11 +119,10 @@
           <label title="Initials"><input type="radio" name="letters" value="initials" /><span class="l-initials"></span></label>
           <label title="The whole name"><input type="radio" name="letters" value="name" /><span class="l-name"></span></label>
         </fieldset>
-        <div class="save">
-          <button class="hear" type="button" title="Hear it" aria-label="Hear it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg></button>
-          <button class="paste" type="button" aria-pressed="true" title="Seal paste" lang="zh-Hant">印泥</button>
-          <button type="button" data-save="svg">SVG</button>
-          <button type="button" data-save="png">PNG</button>
+        <div class="files">
+          <svg class="down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="m7 10 5 5 5-5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+          <button type="button" data-save="svg" aria-label="Download SVG">SVG</button>
+          <button type="button" data-save="png" aria-label="Download PNG">PNG</button>
         </div>
       </div>
     </dialog>
