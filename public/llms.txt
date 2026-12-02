@@ -4,6 +4,8 @@
 
 Shirushi is open source under the MIT license at https://github.com/Kevin-Liu-01/Shirushi. Seal script squares each character to fill the stone, as carvers do. A Latin name is read into Chinese characters by its sound (Kevin Liu becomes 劉凱文), carved in Katagami's capitals or seal script's own capitals, or spelled in Egyptian hieroglyphs and cuneiform.
 
+Each seal can be read aloud with the browser's own voices: hanzi in Mandarin, kana in Japanese, Hangul in Korean, a Latin name in English, and hieroglyph and cuneiform spellings by their sounds.
+
 ## Pages
 
 - [Seal maker](https://shirushi.kevinliu.studio/): the gallery of styles for a typed name, and the open seal with its choices and downloads.
