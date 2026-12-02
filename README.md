@@ -1,6 +1,6 @@
 # Shirushi
 
-![The gallery for Kevin Liu: 劉凱文 in seal script, KL and KEVIN LIU in Katagami and in seal-script capitals, a hieroglyph cartouche and a cuneiform cylinder seal](docs/gallery.webp)
+![The gallery for Emily Chen: 陳艾米莉 in seal script, EC and EMILY CHEN in Katagami and in seal-script capitals, a hieroglyph cartouche and a cuneiform cylinder seal](docs/gallery.webp)
 
 Shirushi carves a name as a seal (印章). Type a name in hanzi, kana, Hangul or Latin letters and the page shows it carved in two dozen styles at once, as a seal shop's style chart does, with twelve more for a Latin name. Tap a seal to see it large on paper, change its carving, shape, border and face, and download it as SVG or as a 2400 px PNG. Every character is drawn in the browser and nothing is uploaded. The address holds the name and every choice, so a link opens the same seal.
 
@@ -10,18 +10,16 @@ The site is at [shirushi.kevinliu.studio](https://shirushi.kevinliu.studio).
 
 ## Why it exists
 
-Shirushi grew out of [Byeonhwa](https://github.com/Kevin-Liu-01/Byeonhwa), which redraws Chinese, Japanese and Korean characters in the style of a Latin typeface. Byeonhwa's pages are signed with red seals drawn by its own code, and those seals became a tool of their own: a seal maker that draws every character itself.
-
 A seal is a signature in East Asia. Painters stamp their work, collectors stamp what they own, and an official seal makes a document valid. A carver redraws each character to fill its share of the stone, the stone chips and wears with use, and the paste lies unevenly on the paper. Shirushi draws each of those things from real seals, which are listed with what each one taught under [References](#references).
 
 Shirushi also gives a seal to names that are not written in characters. A Latin name is read into Chinese characters by its sound, the way Chinese writes foreign names, and it can also be spelled in Egyptian hieroglyphs or cuneiform, or carved in seal script's own capitals.
 
 ## What it makes
 
-![Seals across scripts: 劉凱文 in seal script, さくら in kana, 김민준 in Hangul, KL and KEVIN LIU in Katagami, KL in seal-script capitals, a hieroglyph cartouche and a cuneiform cylinder seal](docs/scripts.webp)
+![Seals across scripts: 陳艾米莉 in seal script, さくら in kana, 김민준 in Hangul, EC and EMILY CHEN in Katagami, EC in seal-script capitals, a hieroglyph cartouche and a cuneiform cylinder seal](docs/scripts.webp)
 
-- **Seal script.** 篆 squares each character from Byeonhwa's medians, as carvers square characters for a seal (繆篆): every stroke runs level or plumb and turns at a right angle, the strokes spread evenly across the cell, and the outermost reach its edges. A sparse character leaves wide fields of red and a dense one packs tight, at one stroke width across the seal. Each character is squared only as hard as it can be and still be read: where full squaring turns 變 into a maze, its strokes keep more of their median's shape, with curves, diagonals and round ends, as 玉箸篆 draws them.
-- **Typefaces.** Katagami Sans, Serif, Round, Text and Mono, drawn by Byeonhwa, or any Latin font you drop on the page.
+- **Seal script.** 篆 squares each character from its stroke medians, as carvers square characters for a seal (繆篆): every stroke runs level or plumb and turns at a right angle, the strokes spread evenly across the cell, and the outermost reach its edges. A sparse character leaves wide fields of red and a dense one packs tight, at one stroke width across the seal. Each character is squared only as hard as it can be and still be read: where full squaring turns 變 into a maze, its strokes keep more of their median's shape, with curves, diagonals and round ends, as 玉箸篆 draws them.
+- **Typefaces.** [Katagami](https://github.com/Kevin-Liu-01/Katagami) Sans, Serif, Round, Text and Mono, or any Latin font you drop on the page. Each character takes the face's own stems, serifs, terminals and curves.
 - **Carving.** 白文 cuts the characters out of a red field. 朱文 leaves them standing in red inside a red rule. 朱白相間 alternates the two, cell by cell.
 - **Shapes.** Square, tall, round, oval, cut-corner, diamond and a natural-edge stone (閑章).
 - **Borders.** Single, double, thick, worn (the rule broken in several places) and none.
@@ -31,28 +29,28 @@ Shirushi also gives a seal to names that are not written in characters. A Latin 
 - **Stone.** Every seal is one red shape with a cut stone's edge. Its outline wanders, its border chips and breaks once, and its red has pits. Pressing the seal cuts a new impression.
 - **Paste.** 印泥 lays the red on as seal paste does: the edge frays into a speckle, and in broad thin patches the paper's fibre shows through. Each press takes a different amount of paste, from heavy to light, and a fine pinhole grain runs through all of it. It is an SVG filter, so the page, the SVG file and the PNG carry the same paste. Turn it off for a clean vector.
 - **Scripts.** Hanzi, kana and Hangul. A seal with kana in it takes Noto's Japanese forms.
-- **Latin names.** Seal script carves a Latin name read into characters: Kevin Liu as 劉凱文, Wang Xiaoming as 王小明, coffee as 科菲. A common English given or family name takes the form Chinese writes it in, a romanised Chinese, Korean, Vietnamese or Japanese surname is written as its own character and comes first, a pinyin given name is read as pinyin, and any other word is read sound by sound (`src/transliterate.ts`, which loads only for a Latin name).
-- **Latin letters.** The Katagami faces and a font you drop carve a Latin name in that face's own capitals, cut at 900 in a carved seal and 800 in a red-line one, in one of two ways. Initials take the first letters of the first and last words, as KL for Kevin Liu, every letter at one size and widened or narrowed a little to fill its cell. The whole name sets a word a row, each row fitted to the stone, as a name stamp is cut: KEVIN over LIU. A word longer than six letters splits where it hyphenates when that fills the stone better, up to four rows, so General Translation is GENERAL over TRANS over LATION. Each Katagami style has one by default, and the open seal switches between them.
+- **Latin names.** Seal script carves a Latin name read into characters: Emily Chen as 陳艾米莉, Wang Xiaoming as 王小明, coffee as 科菲. A common English given or family name takes the form Chinese writes it in, a romanised Chinese, Korean, Vietnamese or Japanese surname is written as its own character and comes first, a pinyin given name is read as pinyin, and any other word is read sound by sound (`src/transliterate.ts`, which loads only for a Latin name).
+- **Latin letters.** The Katagami faces and a font you drop carve a Latin name in that face's own capitals, cut at 900 in a carved seal and 800 in a red-line one, in one of two ways. Initials take the first letters of the first and last words, as EC for Emily Chen, every letter at one size and widened or narrowed a little to fill its cell. The whole name sets a word a row, each row fitted to the stone, as a name stamp is cut: EMILY over CHEN. A word longer than six letters splits where it hyphenates when that fills the stone better, up to four rows, so General Translation is GENERAL over TRANS over LATION. Each Katagami style has one by default, and the open seal switches between them.
 - **Seal-script capitals.** Six more styles carve a Latin name in seal script's own capitals, as its initials or the whole name. Each capital is drawn on a five by five grid with its strokes level or plumb, as Han seals square their characters, keeps a diagonal only where the letter is made of one (K, M, N, V, W, X, Y, Z), and is squared like a character so it fills its cell (`src/seal/latinSeal.ts`). The squared styles cut them with square ends and the rounded styles turn and end them round. These styles show only for a Latin name.
-- **Hieroglyphs and cuneiform.** Six more styles spell a Latin name sign by sign. In hieroglyphs each sound takes its single-consonant sign, the reed for e and i, the quail chick for u and w, the lasso for o, and the signs are packed into quadrats as scribes fill a square, two flat signs stacked and narrow ones side by side, down a cartouche or in columns from the left. In cuneiform the name is spelled in Old Babylonian syllables as a scribe spells a foreign name, ke-wi-in li-u for Kevin Liu, rolled out along a cylinder seal or set on a tablet a word a line. Each sign comes from Noto Sans Egyptian Hieroglyphs or Noto Sans Cuneiform, and the hieroglyphs are thickened to carve. Hovering a seal copies the signs as Unicode text. These styles show only for a Latin name.
-- **Reading aloud.** The open seal and the About page read a seal aloud with the browser's own voices: hanzi in Mandarin, kana in Japanese, Hangul in Korean and a Latin name in English. A hieroglyph or cuneiform spelling is read by its sounds in an Italian voice, which says Latin letters as they are written, so Kevin Liu's cuneiform reads ke-wi-in, li-u (`src/speak.ts`). Tapping a cell of the About page's tables reads that cell.
+- **Hieroglyphs and cuneiform.** Six more styles spell a Latin name sign by sign. In hieroglyphs each sound takes its single-consonant sign, the reed for e and i, the quail chick for u and w, the lasso for o, and the signs are packed into quadrats as scribes fill a square, two flat signs stacked and narrow ones side by side, down a cartouche or in columns from the left. In cuneiform the name is spelled in Old Babylonian syllables as a scribe spells a foreign name, e-mi-li she-en for Emily Chen, rolled out along a cylinder seal or set on a tablet a word a line. Each sign comes from Noto Sans Egyptian Hieroglyphs or Noto Sans Cuneiform, and the hieroglyphs are thickened to carve. Hovering a seal copies the signs as Unicode text. These styles show only for a Latin name.
+- **Reading aloud.** The open seal and the About page read a seal aloud with the browser's own voices: hanzi in Mandarin, kana in Japanese, Hangul in Korean and a Latin name in English. A hieroglyph or cuneiform spelling is read by its sounds in an Italian voice, which says Latin letters as they are written, so Emily Chen's cuneiform reads e-mi-li, she-en (`src/speak.ts`). Tapping a cell of the About page's tables reads that cell.
 - **Weight.** In a typeface, each character is cut lighter as its strokes get longer in all, so 樂 and 一 carry about the same red.
 
 The files are SVG and a 2400 px PNG, red on a transparent background.
 
-<p><img src="docs/sheet.webp" width="72%" alt="An open seal: 劉凱文 carved large, with the reading of each name and the carving, shape, border, divider and face choices beside it"> <img src="docs/phone-dark.webp" width="24%" alt="The gallery for 劉凱文 on a phone in dark mode"></p>
+<p><img src="docs/sheet.webp" width="72%" alt="An open seal: 陳艾米莉 carved large, with the reading of each name and the carving, shape, border, divider and face choices beside it"> <img src="docs/phone-dark.webp" width="24%" alt="The gallery for 陳艾米莉 on a phone in dark mode"></p>
 
 ## How it works
 
-![One character in four steps: Byeonhwa's stroke medians for 凱, the medians squared, the squared lines stroked at one width, and the character carved and pressed as a seal](docs/stages.webp)
+![One character in four steps: the stroke medians for 陳, the medians squared, the squared lines stroked at one width, and the character carved and pressed as a seal](docs/stages.webp)
 
-Every seal is drawn in four steps, shown above for 凱: Byeonhwa's stroke medians, the medians squared, the squared lines stroked at one width, and the stone carved and pressed.
+Every seal is drawn in four steps, shown above for 陳: its stroke medians, the medians squared, the squared lines stroked at one width, and the stone carved and pressed.
 
-1. **Medians.** `tools/medians.py` runs Byeonhwa's tracer over Noto Sans CJK and writes each character's stroke medians to `public/m/`, sixteen code points a file. The set is every character of the CJK Unified Ideographs block that Noto draws, each traced from the Noto font of the region that uses it (SC for GB 2312, TC for Big5 and KS X 1001, JP for the kanji only JIS X 0208 has, and SC for the rest), with the 2,350 Hangul syllables of KS X 1001 and the kana: 27,066 glyphs in 8.4 MB in all. A seal fetches only the files its characters fall in.
-2. **Faces.** `tools/styles.py` measures each Katagami member at wght 300 to 900 into `public/faces.json`, as Byeonhwa's `style_from` reads a Latin font. A font you drop on the page is measured the same way in the browser. `tools/latin.py` writes each member's capitals at wght 600 and 700 to `public/latin.json`, which a seal fetches only for a Latin name, and a dropped font's capitals come from the font itself.
-3. **Drawing.** A worker loads CanvasKit and draws each character with Byeonhwa's `drawGlyph` (`src/byeonhwa/`, copied from Byeonhwa's `site/lib/utsushi` at a41166a, the scripts-legible branch with its legibility rules for dense glyphs, dots and acute corners).
-4. **Seal script.** `src/seal/squared.ts` snaps each median to level and plumb segments, merges lines that fall close together, spreads them toward even spacing and strokes them at one width. It knows nothing of the page, so Byeonhwa can take it.
-5. **Seal.** `src/seal/compose.ts` lays the characters out, fits each to its cell, cuts the border, the dividers and the stone's wear, and returns one even-odd path. `src/seal/stone.ts` holds the stone: the edge noise, the chips, the break and the pits. It ports the helpers of Byeonhwa's seal studies. `src/paste.ts` is the paste filter.
+1. **Medians.** `tools/medians.py` traces Noto Sans CJK and writes each character's stroke medians to `public/m/`, sixteen code points a file. The set is every character of the CJK Unified Ideographs block that Noto draws, each traced from the Noto font of the region that uses it (SC for GB 2312, TC for Big5 and KS X 1001, JP for the kanji only JIS X 0208 has, and SC for the rest), with the 2,350 Hangul syllables of KS X 1001 and the kana: 27,066 glyphs in 8.4 MB in all. A seal fetches only the files its characters fall in.
+2. **Faces.** `tools/styles.py` measures the stems, serifs, terminals and curves of each Katagami member at wght 300 to 900 into `public/faces.json`. A font you drop on the page is measured the same way in the browser. `tools/latin.py` writes each member's capitals at wght 600 and 700 to `public/latin.json`, which a seal fetches only for a Latin name, and a dropped font's capitals come from the font itself.
+3. **Drawing.** A worker (`src/worker.ts`) loads CanvasKit and draws each character with the measured face's stems, serifs, terminals and curves. Its legibility rules keep dense glyphs, dots and acute corners readable.
+4. **Seal script.** `src/seal/squared.ts` snaps each median to level and plumb segments, merges lines that fall close together, spreads them toward even spacing and strokes them at one width.
+5. **Seal.** `src/seal/compose.ts` lays the characters out, fits each to its cell, cuts the border, the dividers and the stone's wear, and returns one even-odd path. `src/seal/stone.ts` holds the stone: the edge noise, the chips, the break and the pits. `src/paste.ts` is the paste filter.
 6. **Styles.** `src/styles.ts` lists the gallery's 36 styles, 24 for any name and 12 more for a Latin name. A pool of up to four workers draws them, the open seal first.
 7. **First paint.** `tools/still.ts` draws the opening gallery, the carving marks and the favicon with the same code and writes them into `index.html`, so the page is whole before any script runs.
 8. **Link previews.** When a link expander such as Slack's asks for a shared address, `vercel.json` sends it to `api/page.ts`, whose tags give the seal's characters and style and point at `api/card.ts`. That function draws the seal with the same code on a 1200 by 630 card, or three styles of the name for a gallery link. People get the page itself.
@@ -60,13 +58,13 @@ Every seal is drawn in four steps, shown above for 凱: Byeonhwa's stroke median
 
 ## Reading a Latin name
 
-![The About page for Kevin Liu: 劉凱文 read syllable by syllable, with Wen Peng's seal 文彭之印 and Zhao Zhiqian's seal 趙之謙印 beside it](docs/about.webp)
+![The About page for Emily Chen: 陳艾米莉 read syllable by syllable, with a Japanese name seal for Frederic and a Korean red-line seal in the margins](docs/about.webp)
 
 [/about](https://shirushi.kevinliu.studio/about) shows how a Latin name becomes characters: each word, how it was read, the letters each syllable takes and the character that carries it. On a wide screen the real seals behind each rule stand in the margins as you scroll.
 
 ## Legibility
 
-Every style must read back. `tools/legible.ts` draws each style's seal of a set of test names (dense traditional forms, a simplified name, kana and Hangul), sets each seal's characters in a row exactly as the seal draws them, and reads the row with macOS Vision (`tools/ocr.swift`, from Byeonhwa) at five sizes, as Byeonhwa's `port/legible.py` reads a word. The most common read must be the typed text.
+Every style must read back. `tools/legible.ts` draws each style's seal of a set of test names (dense traditional forms, a simplified name, kana and Hangul), sets each seal's characters in a row exactly as the seal draws them, and reads the row with macOS Vision (`tools/ocr.swift`) at five sizes. The most common read must be the typed text.
 
 `tools/squares.ts` decides how hard seal script may square each of the 27,066 glyphs. It draws the squared form at falling strengths, from fully squared toward the median's own shape, until Vision reads it back. Vision often sees no text in one character alone, so each test is the character three times in a row. `tools/medians.py pack` stores the strength in each glyph.
 
@@ -106,41 +104,13 @@ pnpm dev
 pnpm build
 ```
 
-`pnpm build` writes `dist/`. `pnpm still` redraws the opening gallery in `index.html`, and `pnpm mark` redraws the mark, the favicon and the share card. Regenerating the data needs a Byeonhwa checkout and Katagami's fonts:
-
-```bash
-BYEONHWA_SRC=/path/to/byeonhwa python -B tools/medians.py trace
-```
-
-```bash
-BYEONHWA_SRC=/path/to/byeonhwa python -B tools/medians.py pack
-```
-
-```bash
-BYEONHWA_SRC=/path/to/byeonhwa python -B tools/styles.py
-```
-
-```bash
-python -B tools/fonts.py
-```
-
-```bash
-python -B tools/latin.py
-```
-
-```bash
-pnpm tsx tools/pinyin.ts
-```
-
-```bash
-python -B tools/ancient.py
-```
+`pnpm build` writes `dist/`. `pnpm still` redraws the opening gallery in `index.html`, and `pnpm mark` redraws the mark, the favicon and the share card. AGENTS.md lists the commands that regenerate the data.
 
 `tools/sheet.ts` draws a proof sheet of seals with the page's code, and `tools/record.mjs` records the page at phone width.
 
 ## Seal and clerical script fonts
 
-The seal script here is squared from Byeonhwa's medians, so it needs no font. A true small-seal font would add the historical forms. The best open candidate is Taiwan's 全字庫說文解字 (CNS 11643 Shuowen small seal, 6,721 glyphs), whose license page offers OFL 1.1 or the Government Open Data License, though its download page says personal and system-development use, so its terms need confirming first. LXGW Seal (OFL 1.1) is cleanly licensed but holds about 165 characters. No clerical script font found so far allows redistributing its outlines without the owner's written permission.
+The seal script here is squared from stroke medians, so it needs no font. A true small-seal font would add the historical forms. The best open candidate is Taiwan's 全字庫說文解字 (CNS 11643 Shuowen small seal, 6,721 glyphs), whose license page offers OFL 1.1 or the Government Open Data License, though its download page says personal and system-development use, so its terms need confirming first. LXGW Seal (OFL 1.1) is cleanly licensed but holds about 165 characters. No clerical script font found so far allows redistributing its outlines without the owner's written permission.
 
 ## The mark
 
@@ -148,7 +118,6 @@ The seal script here is squared from Byeonhwa's medians, so it needs no font. A 
 
 ## Credits
 
-- [Byeonhwa](https://github.com/Kevin-Liu-01/Byeonhwa) draws every character: its tracer made the stroke medians, and its TypeScript porter is copied into `src/byeonhwa/`.
 - [Katagami](https://github.com/Kevin-Liu-01/Katagami) gives the typefaces the seals are drawn in and the page's own lettering. Katagami builds on Inter, Noto, IBM Plex and Frex Sans, and its license file names them.
 - [Noto Sans CJK](https://github.com/notofonts/noto-cjk) is the source of every stroke median.
 - [LXGW WenKai TC](https://github.com/lxgw/LxgwWenkaiTC) (SIL Open Font License 1.1), served by Google Fonts, sets the page's own lettering, Latin and characters alike.

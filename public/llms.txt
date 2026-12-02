@@ -32,5 +32,4 @@ Example: https://shirushi.kevinliu.studio/?t=Kevin+Liu&v=0
 ## Source
 
 - [README](https://github.com/Kevin-Liu-01/Shirushi#readme): what Shirushi makes, how it draws a seal, and the reference seals.
-- [Byeonhwa](https://github.com/Kevin-Liu-01/Byeonhwa): the engine that draws every character.
 - [Katagami](https://github.com/Kevin-Liu-01/Katagami): the type family the Latin seals are cut in.
