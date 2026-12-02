@@ -69,18 +69,19 @@ body::before, .sheet::before {
 
 /* ---- the name ---- */
 main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom)); }
-.name { display: flex; align-items: center; gap: 8px; padding: 0 16px; }
-/* the mark, and the name beside it set so its characters stand exactly as tall: the CJK face draws 0.926 of its size */
-.name { --mark: 31.5px; }
+.name { display: flex; align-items: center; gap: 6px; padding: 0 16px; }
+/* the mark, and the name beside it set so its characters stand exactly as tall: the CJK face draws 0.926 of its size.
+   On a phone the mark is 28px, so a name like Kevin Liu fits beside 之印, About and the GitHub link */
+.name { --mark: 28px; }
 .home { flex: none; display: block; width: var(--mark); height: var(--mark); border-radius: 3px; }
 .home:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
 .logo { display: block; width: 100%; height: 100%; fill: var(--seal); }
 /* the name field: the input grows with its text, so the pencil after it marks the name as
    editable; the pencil steps back while the name is being typed */
 .field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; cursor: text; }
-.grow { display: inline-grid; min-width: 0; max-width: calc(100% - 30px); }
-/* a phone spaces the name a little closer, so a name like Kevin Liu fits beside 之印 and the GitHub link */
-.grow > * { grid-area: 1 / 1; padding: 6px 0; font: 500 calc(var(--mark) / 0.926)/1.2 var(--cjk); letter-spacing: 0.08em; }
+.grow { display: inline-grid; min-width: 0; max-width: calc(100% - 26px); }
+/* WenKai sets its letters loosely already, so the name adds almost no tracking */
+.grow > * { grid-area: 1 / 1; padding: 6px 0; font: 500 calc(var(--mark) / 0.926)/1.2 var(--cjk); letter-spacing: 0.02em; }
 .mirror { visibility: hidden; white-space: pre; overflow: hidden; }
 #text {
   width: 100%;
@@ -101,7 +102,7 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
   border: 0;
   background: none;
   height: 44px;
-  padding: 0 6px;
+  padding: 0 4px;
   font: 500 19px/1 var(--cjk);
   letter-spacing: 0.06em;
   color: var(--mute);
@@ -121,7 +122,7 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .repo { flex: none; display: grid; place-items: center; width: 36px; height: 44px; margin-right: -10px; border-radius: 6px; color: var(--mute); transition: color 120ms; }
 .repo:hover { color: var(--ink); }
 /* the about page, which shows how a name is read, beside 之印 */
-.guide { flex: none; display: grid; place-items: center; height: 44px; padding: 0 8px; border-radius: 6px; color: var(--mute); font: 500 15px/1 var(--ui); text-decoration: none; transition: color 120ms; }
+.guide { flex: none; display: grid; place-items: center; height: 44px; padding: 0 5px; border-radius: 6px; color: var(--mute); font: 500 15px/1 var(--ui); text-decoration: none; transition: color 120ms; }
 .guide:hover { color: var(--ink); }
 .guide:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 .repo svg { width: 22px; height: 22px; fill: currentColor; }
@@ -337,8 +338,9 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 @media (min-width: 640px) {
   .gallery { grid-template-columns: repeat(4, 1fr); padding: 0 16px; }
   .name, .note { padding: 0 28px; }
-  .name { --mark: 40px; }
-  .grow > * { letter-spacing: 0.12em; }
+  .name { --mark: 40px; gap: 8px; }
+  .yin { padding: 0 6px; }
+  .guide { padding: 0 8px; }
 }
 @media (min-width: 1000px) {
   main { padding-top: 36px; }
