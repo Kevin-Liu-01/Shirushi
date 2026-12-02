@@ -43,7 +43,7 @@
           <span class="grow"><span class="mirror" aria-hidden="true">長樂未央</span><input id="text" type="text" size="1" value="長樂未央" placeholder="印" aria-label="Characters" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" /></span>
           <svg class="edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l.9-3.9L15.9 5.1a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7L8.4 18.6z" /><path d="M14 7l3 3" /></svg>
         </label>
-        <button class="yin" type="button" aria-pressed="false" title="End the name with 之印, “seal of”" data-note="凱文 becomes 凱文之印, Kevin’s seal. A name of three characters takes 印 alone." lang="zh-Hant">之印</button>
+        <button class="yin" type="button" aria-pressed="false" title="End the name with 之印, “seal of”" data-note="大衛 becomes 大衛之印, David’s seal. A name of three characters takes 印 alone." lang="zh-Hant">之印</button>
         <a class="guide" href="/about">About</a>
         <a class="repo" href="https://github.com/Kevin-Liu-01/Shirushi" target="_blank" rel="noopener" title="Shirushi on GitHub" aria-label="Shirushi on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg></a>
       </header>
@@ -87,6 +87,14 @@
           <label title="Thick"><input type="radio" name="border" value="thick" /><svg viewBox="0 0 24 24"><rect class="b" x="5.5" y="5.5" width="13" height="13" rx="1" stroke-width="4.4" /></svg></label>
           <label title="Worn"><input type="radio" name="border" value="worn" /><svg viewBox="0 0 24 24"><rect class="b" x="4.5" y="4.5" width="15" height="15" rx="1" stroke-width="2.6" stroke-dasharray="11 2.4 7 3.2 13 2 9 2.8" /></svg></label>
           <label title="No border"><input type="radio" name="border" value="none" /><svg viewBox="0 0 24 24"><rect class="b faint" x="4.5" y="4.5" width="15" height="15" rx="1" stroke-width="1.2" stroke-dasharray="1.5 2.5" /></svg></label>
+        </fieldset>
+        <fieldset class="set inks" aria-label="Colour">
+          <label title="朱砂, cinnabar"><input type="radio" name="ink" value="cinnabar" /><span class="dot" style="--c: light-dark(#cc3328, #e5483a)"></span></label>
+          <label title="朱磦, vermilion"><input type="radio" name="ink" value="vermilion" /><span class="dot" style="--c: light-dark(#dd5a26, #f07a45)"></span></label>
+          <label title="深紅, deep red"><input type="radio" name="ink" value="deep" /><span class="dot" style="--c: light-dark(#97233a, #d04a5c)"></span></label>
+          <label title="藍, blue, as seals were pressed in mourning"><input type="radio" name="ink" value="blue" /><span class="dot" style="--c: light-dark(#2c4a87, #6f95e0)"></span></label>
+          <label title="墨, ink"><input type="radio" name="ink" value="ink" /><span class="dot" style="--c: light-dark(#1d1b18, #ece6da)"></span></label>
+          <label class="own" title="Any colour"><input id="own-ink" type="color" value="#2e7d5b" aria-label="Any colour" /><span class="dot"></span></label>
         </fieldset>
         <fieldset class="set faces" aria-label="Script">
           <label title="Seal script"><input type="radio" name="face" value="seal" /><span class="f-seal" lang="zh-Hant">篆</span></label>

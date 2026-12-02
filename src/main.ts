@@ -4,7 +4,7 @@
 
 import { initials, MAX, nameRows, sealable, sealEnding } from "./chars.js";
 import { FIRST_TEXT } from "./first.js";
-import { ANCIENT, CAPITALS, describe, TILE_COARSE } from "./look.js";
+import { ANCIENT, CAPITALS, describe, INKS, inkHex, TILE_COARSE } from "./look.js";
 import { pasteFilter } from "./paste.js";
 import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
@@ -12,7 +12,6 @@ import { LOOKS, SHOWN, type Look } from "./styles.js";
 import { tips } from "./tip.js";
 import { ancientLine, canSpeak, LANGUAGE, play, tongue } from "./speak.js";
 
-const RED = "#cc3328"; // the red the downloaded files carry, whatever the screen's scheme
 const NS = "http://www.w3.org/2000/svg";
 
 interface Drawn {
@@ -45,7 +44,7 @@ const lettersName = $<HTMLSpanElement>(".l-name");
 
 /** The sheet a shared address opens: its style's choices as changed, its impression and paste. */
 const shared = readAddress(new URLSearchParams(location.search));
-const state = { text: shared.text, yin: shared.yin, open: shared.open, look: { ...LOOKS[0] } as Look, seed: 1, paste: true, custom: "" };
+const state = { text: shared.text, yin: shared.yin, open: shared.open, look: { ...LOOKS[0] } as Look, seed: 1, paste: true, custom: "", ink: shared.ink };
 text.value = state.text;
 /** The hidden copy of the name that sizes the field, so the pencil follows the text. */
 const grow = () => (mirror.textContent = text.value || text.placeholder);
@@ -63,6 +62,7 @@ function syncURL() {
     const q = new URLSearchParams();
     if (state.text !== FIRST_TEXT) q.set("t", state.text);
     if (state.yin) q.set("y", "1");
+    if (state.ink !== "cinnabar") q.set("k", state.ink.replace("#", ""));
     if (state.open >= 0) {
       q.set("v", String(state.open));
       // a font dropped on the page stays on this device, so its seal shares in the style's own face
@@ -375,6 +375,40 @@ for (const name of ["carve", "shape", "border", "divide", "face", "letters"] as 
   );
 }
 
+// the paste's colour, for the gallery and the sheet alike; a dark page shows each paste lighter
+const ownInk = $<HTMLInputElement>("#own-ink");
+const own = ownInk.parentElement!;
+function setInk() {
+  const pair = INKS[state.ink];
+  const root = document.documentElement.style;
+  // cinnabar is the page's own red, so it needs no light-dark()
+  if (state.ink === "cinnabar") root.removeProperty("--print");
+  else root.setProperty("--print", pair ? `light-dark(${pair[0]}, ${pair[1]})` : state.ink);
+  const radio = sheet.querySelector<HTMLInputElement>(`input[name="ink"][value="${state.ink}"]`);
+  sheet.querySelectorAll<HTMLInputElement>('input[name="ink"]').forEach((el) => (el.checked = el === radio));
+  own.classList.toggle("on", !pair);
+  if (!pair) {
+    ownInk.value = state.ink;
+    own.style.setProperty("--c", state.ink);
+  }
+}
+sheet.querySelectorAll<HTMLInputElement>('input[name="ink"]').forEach((el) =>
+  el.addEventListener("change", () => {
+    state.ink = el.value;
+    setInk();
+    syncURL();
+  }),
+);
+// a click takes the last colour of your own at once, and the picker changes it as it moves
+const takeOwn = () => {
+  state.ink = ownInk.value;
+  setInk();
+  syncURL();
+};
+ownInk.addEventListener("click", takeOwn);
+ownInk.addEventListener("input", takeOwn);
+setInk();
+
 // every press of the stone leaves a new impression
 sealButton.addEventListener("click", () => {
   state.seed = (state.seed % 9973) + 1 + Math.floor(Math.random() * 97);
@@ -461,7 +495,7 @@ function svgText(s: Drawn, paste: boolean) {
   const filter = paste ? `<defs>${pasteFilter("paste", state.seed + 8)}</defs>` : "";
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.W} ${s.H}" width="${s.W}" height="${s.H}"><title>${s.chars}</title>${filter}` +
-    `<path fill="${RED}" fill-rule="${s.rule}"${paste ? ' filter="url(#paste)"' : ""} d="${s.d}"/></svg>\n`
+    `<path fill="${inkHex(state.ink)}" fill-rule="${s.rule}"${paste ? ' filter="url(#paste)"' : ""} d="${s.d}"/></svg>\n`
   );
 }
 

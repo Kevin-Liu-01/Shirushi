@@ -1,7 +1,7 @@
 // The address a seal is shared by, read the same way by the page and by the link preview.
 
 import { FIRST_TEXT } from "./first.js";
-import { VALUES } from "./look.js";
+import { readInk, VALUES } from "./look.js";
 import { LOOKS, type Look } from "./styles.js";
 
 /** The address key of each choice the sheet changes. A choice is written only where it
@@ -19,6 +19,8 @@ export interface Address {
   look: Partial<Look>;
   seed?: number;
   paste: boolean;
+  /** the paste's colour: a name in INKS or #rrggbb */
+  ink: string;
 }
 
 export function readAddress(q: URLSearchParams): Address {
@@ -36,5 +38,6 @@ export function readAddress(q: URLSearchParams): Address {
     look,
     seed: Number.isInteger(n) && n > 0 && n <= 10069 ? n : undefined,
     paste: q.get("p") !== "0",
+    ink: readInk(q.get("k")),
   };
 }

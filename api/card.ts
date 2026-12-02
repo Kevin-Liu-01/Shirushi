@@ -9,7 +9,7 @@ import { pasteFilter } from "../src/paste.js";
 import { preview } from "../src/preview.js";
 import { drawSeal } from "../src/seal/draw.js";
 
-const RED = "#cc3328", PAPER = "#f3eee4";
+const PAPER = "#f3eee4";
 const W = 1200, H = 630, GAP = 64;
 const ready = Promise.all([boot(), readFile(createRequire(import.meta.url).resolve("@resvg/resvg-wasm/index_bg.wasm")).then(initWasm)]).then(([b]) => b);
 
@@ -29,7 +29,7 @@ export async function GET(request: Request): Promise<Response> {
     const svg =
       `<svg x="${x.toFixed(1)}" y="${((H - h) / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 ${d.W} ${d.H}">` +
       (paste === null ? "" : `<defs>${pasteFilter(`p${i}`, paste)}</defs>`) +
-      `<path fill="${RED}" fill-rule="${d.rule}"${paste === null ? "" : ` filter="url(#p${i})"`} d="${d.d}"/></svg>`;
+      `<path fill="${p.ink}" fill-rule="${d.rule}"${paste === null ? "" : ` filter="url(#p${i})"`} d="${d.d}"/></svg>`;
     x += w + GAP;
     return svg;
   });

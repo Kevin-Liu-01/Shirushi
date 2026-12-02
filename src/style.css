@@ -16,6 +16,8 @@
   --ink: #1d1b18;
   --mute: #a59d90;
   --seal: #cc3328;
+  /* the colour seals are pressed in, which the sheet's colours change */
+  --print: var(--seal);
   --blend: multiply;
   --grain: 0.06;
   /* the page's own lettering is LXGW WenKai, a Kai hand for Latin and characters alike */
@@ -63,7 +65,7 @@ body::before, .sheet::before {
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.print { display: block; width: 100%; height: 100%; fill: var(--seal); mix-blend-mode: var(--blend); }
+.print { display: block; width: 100%; height: 100%; fill: var(--print); mix-blend-mode: var(--blend); }
 [data-shared] .gallery .print { visibility: hidden; }
 .ghost .print { opacity: 0.18; }
 
@@ -311,6 +313,12 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 }
 .reading .more { font: 500 12px/1.2 var(--ui); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .reading .more:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+/* the paste's colours, and a colour of your own */
+.inks label { min-width: 36px; }
+.inks .dot { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent); transition: box-shadow 120ms; }
+.inks input:checked + .dot, .inks .own.on .dot { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+.inks .own .dot { background: conic-gradient(#cc3328, #d9a62e, #2e7d5b, #2c4a87, #7a3a8c, #cc3328); }
+.inks .own.on .dot { background: var(--c); }
 /* a Latin name's initials or whole name, offered only when a Latin name is in a Latin face */
 .sheet:not(.latin) .letters { display: none; }
 @keyframes breathe { to { opacity: 0.35; } }
