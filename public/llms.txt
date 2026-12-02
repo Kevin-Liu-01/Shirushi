@@ -15,7 +15,7 @@ Each seal can be read aloud with the browser's own voices: hanzi in Mandarin, ka
 
 A seal's address holds the name and every choice, so a link opens the same seal. Each parameter is optional.
 
-- `t`: the name, such as `?t=劉凱文` or `?t=Kevin+Liu`.
+- `t`: the name, such as `?t=李大衛` or `?t=David+Lee`.
 - `v`: the gallery style the seal opens in, 0 to 35.
 - `c`: the carving: `bai` (carved), `zhu` (red-line) or `mix`.
 - `s`: the shape: `square`, `tall`, `round`, `oval`, `cut`, `diamond`, `natural`, `cartouche` or `cylinder`.
@@ -25,9 +25,10 @@ A seal's address holds the name and every choice, so a link opens the same seal.
 - `l`: how a Latin name is carved: `initials` or `name`.
 - `y=1`: ends the name with 之印, "seal of".
 - `i`: the impression, 1 to 10069.
+- `k`: the paste's colour, `vermilion`, `deep`, `blue` or `ink`, or a hex colour such as `k=2e7d5b`. Cinnabar is the default.
 - `p=0`: turns the paste filter off for a clean vector.
 
-Example: https://shirushi.kevinliu.studio/?t=Kevin+Liu&v=0
+Example: https://shirushi.kevinliu.studio/?t=David+Lee&v=0
 
 ## Source
 

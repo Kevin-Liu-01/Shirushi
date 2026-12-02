@@ -2,7 +2,7 @@
 
 README.md says what Shirushi is and how it works. This file holds the rules it does not state.
 
-- README.md, NOTICE, the pages and `public/llms.txt` name Katagami and never Byeonhwa, and the README's examples use Emily Chen. Byeonhwa's name stays in code, comments and this file.
+- README.md, NOTICE, the pages and `public/llms.txt` name Katagami and never Byeonhwa, and the README and the About page use David Lee as their example name. Byeonhwa's name stays in code, comments and this file.
 - `src/byeonhwa/` is a copy of Byeonhwa's `site/lib/utsushi/` at a41166a (scripts-legible). Change it only to take a newer Byeonhwa, and say which commit in the commit message.
 - `public/m/`, `public/faces.json`, `public/fonts/` and the still inside `index.html` are generated. Regenerate them with the data commands below and never edit them by hand.
 - `index.html` holds the still between the `<!-- filters -->`, `<!-- gallery -->`, `<!-- bai -->`, `<!-- zhu -->` and `<!-- mix -->` markers. `pnpm still` rewrites them, and any change to the drawing code changes them, so run it before committing such a change.
