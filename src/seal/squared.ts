@@ -55,6 +55,8 @@ function rdp(pts: Pt[], tol: number): Pt[] {
 function orthogonal(stroke: Stroke, k: number): Pt[] {
   const pts = rdp(stroke.pts, 6 + 16 * k);
   const level = Math.tan((LEVEL * k * Math.PI) / 180);
+  // a drawn stroke marked slant, such as the arms of a Latin K, keeps its diagonals, as seal script keeps those of 文 and 五
+  if (stroke.kind === "slant") return pts;
   if (stroke.closed && pts.length >= 3 && k >= 0.6) {
     // a closed stroke (a loop) becomes its bounding box
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
@@ -183,8 +185,9 @@ export function idealWidth(s: Squared): number {
 }
 
 /** The squared character stroked at width `share` of the cell's shorter side into a cell of
- * w by h, y up, its outermost strokes on the cell's edges. The caller deletes the path. */
-export function drawSquared(s: Squared, w: number, h: number, share: number): Path {
+ * w by h, y up, its outermost strokes on the cell's edges; with `round`, every stroke turns and
+ * ends round. The caller deletes the path. */
+export function drawSquared(s: Squared, w: number, h: number, share: number, round = false): Path {
   const ck = CK();
   const sw = share * Math.min(w, h);
   const ix = sw / 2, iy = sw / 2;
@@ -196,11 +199,14 @@ export function drawSquared(s: Squared, w: number, h: number, share: number): Pa
       if (i === 0) p.moveTo(X, Y);
       else p.lineTo(X, Y);
     });
+    // a loop turns at the point it starts from, where two ends would overlap in a tooth
+    const [a, b] = [line[0], line[line.length - 1]];
+    if (line.length > 3 && a[0] === b[0] && a[1] === b[1]) p.close();
     // every stroke ends blunt, as a knife leaves it. Squared strokes end and turn square; strokes
     // that keep their curves turn round and end flat at their last point, since a square cap
     // there reaches into the gaps of a character such as 如.
-    const square = s.strength >= FOLD;
-    const ok = p.stroke({ width: sw, cap: square ? ck.StrokeCap.Square : ck.StrokeCap.Butt, join: square ? ck.StrokeJoin.Miter : ck.StrokeJoin.Round, miter_limit: 4 });
+    const square = s.strength >= FOLD && !round;
+    const ok = p.stroke({ width: sw, cap: round ? ck.StrokeCap.Round : square ? ck.StrokeCap.Square : ck.StrokeCap.Butt, join: square ? ck.StrokeJoin.Miter : ck.StrokeJoin.Round, miter_limit: 4 });
     if (ok) out.addPath(p);
     p.delete();
   }

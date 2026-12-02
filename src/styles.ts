@@ -1,8 +1,9 @@
 // The styles the gallery shows, each a seal shop's choice: the script, the carving, the
-// shape, the border and the dividers, and for a Latin name in a Katagami face, its initials or
-// the whole name. The last six spell a Latin name in Egyptian hieroglyphs and in cuneiform. The first twelve are seal script squared from
-// Byeonhwa's medians; the rest are Katagami faces drawn by Byeonhwa, starting from the
-// three Byeonhwa seal studies.
+// shape, the border and the dividers, and for a Latin name in a Latin face, its initials or
+// the whole name. The first twelve are seal script squared from Byeonhwa's medians; the next
+// twelve are Katagami faces drawn by Byeonhwa, starting from the three Byeonhwa seal studies;
+// then six spell a Latin name in Egyptian hieroglyphs and in cuneiform, and six carve it in
+// seal script's own capitals.
 
 import type { Border, Carve, Divide, Letters, Shape } from "./seal/compose.js";
 
@@ -51,15 +52,24 @@ export const LOOKS: Look[] = [
   L("cunei", "bai", "cylinder", "single"),
   L("cunei", "zhu", "square", "single", "cross"),
   L("cunei", "zhu", "cylinder", "double"),
+  // a Latin name in seal script's own capitals: squared as Han seals square characters, and
+  // with round turns
+  L("miu", "bai", "square", "none"),
+  L("miu", "zhu", "square", "double", "none", "name"),
+  L("yuan", "bai", "round", "single"),
+  L("yuan", "bai", "square", "thick", "none", "name"),
+  L("miu", "zhu", "cut", "double"),
+  L("yuan", "zhu", "square", "single"),
 ];
 
 /** The order the gallery shows the styles in, so each row mixes seal script, Katagami, and for a
- * Latin name, hieroglyphs and cuneiform. LOOKS keeps its own order, since a shared address names
+ * Latin name, hieroglyphs, cuneiform and seal-script capitals. LOOKS keeps its own order, since a shared address names
  * a style by its place there. */
 export const SHOWN = [
-  0, 12, 24, 1, 13, 2,
-  14, 3, 27, 15, 4, 16,
-  5, 25, 17, 6, 18, 28,
-  7, 19, 8, 26, 20, 9,
-  21, 10, 29, 22, 11, 23,
+  0, 12, 30, 24, 1, 13,
+  2, 32, 14, 3, 27, 15,
+  4, 31, 16, 5, 25, 17,
+  6, 33, 18, 28, 7, 19,
+  8, 34, 26, 20, 9, 21,
+  10, 35, 29, 22, 11, 23,
 ];

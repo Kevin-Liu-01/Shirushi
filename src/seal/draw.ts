@@ -8,8 +8,9 @@ import { columns, compose, type DrawChar, type Letters, type OnChar, type Spec }
 import { lookup, stretched, type Medians } from "./medians.js";
 import { cuneiform, egyptian, type Ancient, type Script, type Sign } from "../ancient.js";
 import { initials, MAX, nameRows, sealable } from "../chars.js";
-import { drawSquared, idealWidth, squareChar } from "./squared.js";
-import { bounds, moved, sweep, track } from "./stone.js";
+import { drawSquared, idealWidth, squareChar, type Squared } from "./squared.js";
+import { sealLetter, type LatinSeal } from "./latinSeal.js";
+import { bounds, moved, rrect, sweep, track, tryOp } from "./stone.js";
 
 /** A face's capitals for Latin initials: SVG path data in font units, y up, by weight. */
 export interface Latin {
@@ -67,6 +68,11 @@ function weightFor(m: Medians, carve: Spec["carve"], weights: number[]): number 
  * face's style. */
 export const SEAL = "seal";
 
+/** The faces that carve a Latin name in seal script's own capitals, and how each cuts them:
+ * squared as Han seals square characters, or the same with round turns. Anything else they
+ * carve in seal script. */
+const LATIN_SEAL: Record<string, LatinSeal> = { miu: "square", yuan: "round" };
+
 /** Each character drawn by Byeonhwa in a measured face. Carvers stretch hanzi to fill a long
  * cell; kana and Hangul lose their shape when stretched far, so they keep closer to their
  * own proportions. */
@@ -111,6 +117,67 @@ function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mar
 /** How far below the seal's median stroke width a dense character's strokes may thin. Real
  * seals cut every character with about one width; lower, a dense 劉 reads as hairlines beside 文. */
 const EVEN_FLOOR = 0.65;
+
+/** A squared capital drawn into a cell of w by h and cut at the cell's edges, as a knife stops a
+ * diagonal there; even-odd, so its counters stay open wherever it is added. */
+function capital(sq: Squared, w: number, h: number, share: number, round: boolean): Path {
+  const p = track(drawSquared(sq, w, h, share, round));
+  const cut = tryOp(p, rrect(0, 0, w, h, 0), "and") ?? p;
+  cut.setFillType(CK().FillType.EvenOdd);
+  return cut;
+}
+
+/** Each initial in seal-script capitals, filling its cell as a character does, every letter of
+ * the seal at the width its median letter wants. A red-line letter inside a rule stands a
+ * stroke's width off its cell, since a capital that runs into the rule reads as a box, and so
+ * does a red-line row. */
+function sealCaps(letters: string[], style: LatinSeal, spec: Spec): DrawChar {
+  const sqs = letters.map((ch) => squareChar(sealLetter(ch, style)!, 1));
+  const ideal = sqs.map(idealWidth).sort((a, b) => a - b);
+  const share = ideal[Math.floor(ideal.length / 2)] * (spec.carve === "zhu" ? 1.05 : 1.15);
+  const inset = spec.carve === "zhu" && spec.border !== "none";
+  return (i, aspect) => {
+    const w = 1000 * aspect, h = 1000;
+    const m = inset ? share * Math.min(w, h) : 0;
+    return { path: capital(sqs[i], w, h, share, style === "round"), stretch: 1, box: [-m, -m, w + m, h + m] };
+  };
+}
+
+/** The width a squared capital wants in a cell of w by h, in the cell's units: its gaps about
+ * as wide as its strokes, and no heavier than 0.3 of its width or a sixth of its height. */
+const capWidth = (sq: Squared, w: number, h: number) => Math.min(w / Math.max(sq.across - 1, 1) / 1.85, h / Math.max(sq.down - 1, 1) / 1.85, 0.3 * w, 0.16 * h);
+
+/** The gap between two capitals in a row, in strokes: wider than the gaps inside a letter, so
+ * the bars of L, I and U do not run together. */
+const LETTER_GAP = 1.6;
+
+/** The whole name in seal-script capitals, a word a row, its letters side by side filling the
+ * row a little apart, each letter thinned toward the row's median width as
+ * seal script thins a dense character. */
+function sealRows(rows: string[], style: LatinSeal, spec: Spec): DrawChar {
+  const sqs = rows.map((r) => Array.from(r).map((ch) => squareChar(sealLetter(ch, style)!, 1)));
+  const k = spec.carve === "zhu" ? 1.05 : 1.15;
+  const inset = spec.carve === "zhu" && spec.border !== "none";
+  return (i, aspect) => {
+    const h = 1000, w = 1000 * aspect, n = sqs[i].length;
+    // the letters' width and their strokes' depend on each other through the gaps: three rounds settle them
+    let lw = w / n, ideal: number[] = [], mid = 0;
+    for (let round = 0; round < 3; round++) {
+      ideal = sqs[i].map((sq) => capWidth(sq, lw, h));
+      mid = [...ideal].sort((a, b) => a - b)[Math.floor(n / 2)] * k;
+      lw = (w - mid * LETTER_GAP * (n - 1)) / n;
+    }
+    const gap = mid * LETTER_GAP;
+    const p = track(new (CK().Path)());
+    p.setFillType(CK().FillType.EvenOdd);
+    sqs[i].forEach((sq, j) => {
+      const sw = clamp(ideal[j] * k, mid * EVEN_FLOOR, mid * 1.3);
+      p.addPath(moved(capital(sq, lw, h, sw / Math.min(lw, h), style === "round"), 1, 1, j * (lw + gap), 0));
+    });
+    const m = inset ? mid : 0;
+    return { path: p, stretch: 1, box: [-m, -m, w + m, h + m] };
+  };
+}
 
 /** How far a capital may be narrowed to fill a tall cell before it stands shorter instead,
  * and how far it may be widened to fill a wide one. */
@@ -287,7 +354,16 @@ async function latinFor(face: string, faces: Faces, base: string, fetcher: (url:
 export async function drawSeal(req: Request, faces: Faces, base: string, fetcher: (url: string) => Promise<ArrayBuffer | null>, onChar?: OnChar): Promise<Drawn> {
   if (req.face === "hiero" || req.face === "cunei") return spellAncient(req, base, fetcher, onChar);
   const typed = Array.from(req.text).filter(sealable).slice(0, MAX);
-  if (!typed.length && req.face !== SEAL) {
+  const caps = LATIN_SEAL[req.face];
+  if (!typed.length && caps) {
+    const { rows, words } = nameRows(req.text);
+    if (req.letters === "name" && rows.length) return cut({ ...req, rows: true }, rows.length, sealRows(rows, caps, req), words.join(" "), [], onChar);
+    const letters = Array.from(initials(req.text));
+    // two initials side by side are set right to left, as the columns run, so the first stands on the left
+    const cells = letters.length === 2 && columns(2, req.shape).length === 2 ? [...letters].reverse() : letters;
+    if (cells.length) return cut(req, cells.length, sealCaps(cells, caps, req), letters.join(""), [], onChar);
+  }
+  if (!typed.length && req.face !== SEAL && !caps) {
     const latin = await latinFor(req.face, faces, base, fetcher);
     const has = (ch: string) => Boolean(latin && capitals(latin, req.carve)[ch]);
     if (latin && req.letters === "name") {
@@ -305,7 +381,7 @@ export async function drawSeal(req: Request, faces: Faces, base: string, fetcher
   const meds = await lookup(typed, KANA.test(req.text), base, fetcher);
   const chars = typed.filter((_, i) => meds[i]);
   const found = meds.filter((m) => m !== null);
-  const draw = req.face === SEAL ? sealScript(found, chars, req.carve, req.mark, req.heavy) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
+  const draw = req.face === SEAL || caps ? sealScript(found, chars, req.carve, req.mark, req.heavy) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
   return cut(req, chars.length, draw, chars.join(""), typed.filter((_, i) => !meds[i]), onChar);
 }
 

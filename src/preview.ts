@@ -2,7 +2,7 @@
 // description. api/page.ts writes the tags and api/card.ts draws the card.
 
 import { initials, MAX, nameRows, sealable, sealEnding } from "./chars.js";
-import { ANCIENT, describe } from "./look.js";
+import { ANCIENT, CAPITALS, describe } from "./look.js";
 import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
 import { LOOKS } from "./styles.js";
@@ -45,7 +45,7 @@ export function preview(q: URLSearchParams): Preview | null {
   if (a.open >= 0) {
     const look = { ...LOOKS[a.open], ...a.look };
     if (look.face === "seal" && !sealed.length && !read) return null;
-    if (ANCIENT.includes(look.face) && !latin) return null;
+    if ((ANCIENT.includes(look.face) || CAPITALS.includes(look.face)) && !latin) return null;
     const seed = a.seed ?? a.open + 1;
     const said = describe(look);
     return { title, carved, description: `${said[0].toUpperCase()}${said.slice(1)}.`, seals: [{ req: { ...look, text: carve(look.face), seed }, paste: a.paste ? seed + 8 : null }], query: keep.toString() };
@@ -54,7 +54,7 @@ export function preview(q: URLSearchParams): Preview | null {
   return {
     title,
     carved,
-    description: sealed.length ? "Carved as a seal in two dozen styles." : read ? `Transliterated as ${read} for seal script, spelled in hieroglyphs and cuneiform, and carved as ${latin} or ${nameRows(a.text).words.join(" ")} in Katagami.` : "Carved as a seal in the Katagami styles.",
+    description: sealed.length ? "Carved as a seal in two dozen styles." : read ? `Transliterated as ${read} for seal script, spelled in hieroglyphs and cuneiform, and carved as ${latin} or ${nameRows(a.text).words.join(" ")} in Katagami and in seal-script capitals.` : "Carved as a seal in the Katagami styles.",
     seals: picks.map((i) => ({ req: { ...LOOKS[i], text: carve(LOOKS[i].face), seed: i + 1, coarse: 2 }, paste: (i % 4) + 1 })),
     query: keep.toString(),
   };

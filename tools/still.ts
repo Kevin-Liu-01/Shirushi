@@ -6,10 +6,12 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import { boot, ROOT } from "./node.js";
-import { drawSeal, type Request } from "../src/seal/draw.js";
+import { drawSeal, svgPath, type Request } from "../src/seal/draw.js";
+import { sealLetter, type LatinSeal } from "../src/seal/latinSeal.js";
+import { drawSquared, idealWidth, squareChar } from "../src/seal/squared.js";
 import { FIRST_TEXT } from "../src/first.js";
 import { LOOKS, SHOWN } from "../src/styles.js";
-import { ANCIENT, describe, TILE_COARSE } from "../src/look.js";
+import { ANCIENT, CAPITALS, describe, TILE_COARSE } from "../src/look.js";
 import { pasteFilter } from "../src/paste.js";
 
 const { faces, fetcher } = await boot();
@@ -23,8 +25,8 @@ async function draw(req: Request) {
 const tiles: string[] = [];
 for (const i of SHOWN) {
   const look = LOOKS[i];
-  // hieroglyphs and cuneiform spell only a Latin name, so the opening gallery leaves them hidden
-  if (ANCIENT.includes(look.face)) {
+  // hieroglyphs, cuneiform and seal-script capitals carve only a Latin name, so the opening gallery leaves them hidden
+  if (ANCIENT.includes(look.face) || CAPITALS.includes(look.face)) {
     tiles.push(`<li hidden><button class="tile" type="button" data-i="${i}" aria-label="${describe(look)}"><svg class="print" viewBox="0 0 1000 1000"><path filter="url(#paste-${i % 4})" d=""/></svg></button></li>`);
     continue;
   }
@@ -60,5 +62,15 @@ const sign = (script: { keys: Record<string, string>; signs: Record<string, { d:
 };
 put("hiero", sign(ancient.egyptian, "m", "Egyptian hieroglyphs"));
 put("cunei", sign(ancient.cuneiform, "an", "Cuneiform"));
+// the face choices for seal-script capitals show an S cut in each
+const capital = (style: LatinSeal, label: string) => {
+  const sq = squareChar(sealLetter("S", style)!, 1);
+  const p = drawSquared(sq, 1000, 1000, idealWidth(sq) * 1.15, style === "round");
+  const d = svgPath(p, 1000, 0);
+  p.delete();
+  return `<svg class="sign" viewBox="0 0 1000 1000" role="img" aria-label="${label}"><path d="${d}"/></svg>`;
+};
+put("miu", capital("square", "Squared seal-script capitals"));
+put("yuan", capital("round", "Rounded seal-script capitals"));
 await writeFile(path, html);
 console.log(`index.html: ${tiles.length} seals, ${(tiles.join("").length / 1024).toFixed(0)} KB`);

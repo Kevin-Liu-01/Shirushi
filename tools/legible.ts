@@ -16,7 +16,7 @@ import type { Path } from "canvaskit-wasm";
 import { boot } from "./node.js";
 import { drawSeal, type Request } from "../src/seal/draw.js";
 import { LOOKS } from "../src/styles.js";
-import { ANCIENT, describe } from "../src/look.js";
+import { ANCIENT, CAPITALS, describe } from "../src/look.js";
 
 /** Names, sayings and the hard cases: dense traditional forms, kana, Hangul. */
 export const TEXTS: [string, string][] = [
@@ -35,6 +35,18 @@ export const TEXTS: [string, string][] = [
   ["さくら", "ja-JP"],
   ["변화인", "ko-KR"],
 ];
+/** Latin names, for the styles that carve a Latin name in seal-script capitals: initials of one
+ * and two letters, words of three to six letters, and the letters that are easiest to misdraw. */
+export const LATIN: [string, string][] = [
+  ["Kevin Liu", "en-US"],
+  ["Shirushi", "en-US"],
+  ["Grace Hopper", "en-US"],
+  ["Ada Lovelace", "en-US"],
+  ["Maxwell Quincy", "en-US"],
+  ["Viktor Dubois", "en-US"],
+  ["Zoe Wang", "en-US"],
+  ["Jamie Fry", "en-US"],
+];
 const SIZES = [0.8, 0.9, 1.0, 1.1, 1.2];
 const EM = 72; // px: a character's height in the row at size 1
 
@@ -44,7 +56,8 @@ const flag = (name: string) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const out = args.find((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--")) ?? `${homedir()}/Library/Logs/yinni/legible`;
-// hieroglyphs and cuneiform spell only Latin names, so the gate reads every other style
+// hieroglyphs and cuneiform spell only Latin names, so the gate reads every other style, and
+// seal-script capitals read Latin names
 const looks = flag("--look")?.split(",").map(Number) ?? LOOKS.map((_, i) => i).filter((i) => !ANCIENT.includes(LOOKS[i].face));
 const texts = flag("--text") ? TEXTS.filter(([t]) => flag("--text")!.split(",").includes(t)).concat(flag("--text")!.split(",").filter((t) => !TEXTS.some(([x]) => x === t)).map((t) => [t, "zh-Hant"] as [string, string])) : TEXTS;
 mkdirSync(`${out}/rows`, { recursive: true });
@@ -84,10 +97,15 @@ function row(paths: Path[], f: number, file: string) {
 interface Case { look: number; text: string; lang: string; drawn: string; pngs: string[] }
 const cases: Case[] = [];
 for (const li of looks) {
-  for (const [text, lang] of texts) {
+  for (const [text, lang] of CAPITALS.includes(LOOKS[li].face) && !flag("--text") ? LATIN : texts) {
     const caught: Path[] = [];
     const req = { ...LOOKS[li], text, seed: li + 1, coarse: 1 } as Request;
     const s = await drawSeal(req, faces, "", fetcher, (_, p) => caught.push(p.copy()));
+    // a Latin name reads left to right and top to bottom, though the seal's columns run right to left
+    if (lang === "en-US") {
+      const mid = (p: Path) => { const b = p.computeTightBounds(); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, b[3] - b[1]]; };
+      caught.sort((a, b) => { const [ax, ay, ah] = mid(a), [bx, by] = mid(b); return Math.abs(ay - by) > ah / 4 ? by - ay : ax - bx; });
+    }
     // Vision often sees no text in one character alone: a one-character seal is read three times over
     if (caught.length === 1) caught.push(caught[0].copy(), caught[0].copy());
     const pngs = SIZES.map((f, k) => {
@@ -104,7 +122,8 @@ const jobs = cases.flatMap((c) => c.pngs.map((png) => ({ png, lang: c.lang })));
 writeFileSync(`${out}/jobs.json`, JSON.stringify(jobs));
 const reads: string[] = JSON.parse(execFileSync(`${homedir()}/Library/Logs/yinni/bin/ocr`, [`${out}/jobs.json`], { maxBuffer: 1 << 26 }).toString());
 
-const norm = (s: string) => s.replace(/\s+/g, "");
+// a Latin name reads in any case
+const norm = (s: string) => s.replace(/\s+/g, "").toUpperCase();
 
 /** The indices of `a` that a longest common subsequence with `b` keeps: the characters read. */
 function lcs(a: string[], b: string[]): Set<number> {
@@ -121,10 +140,10 @@ function lcs(a: string[], b: string[]): Set<number> {
 const results = cases.map((c, i) => {
   const mine = reads.slice(i * SIZES.length, (i + 1) * SIZES.length).map(norm);
   const read = mine.reduce((best, r) => (mine.filter((x) => x === r).length > mine.filter((x) => x === best).length ? r : best), mine[0]);
-  const want = Array.from(c.drawn);
+  const want = Array.from(norm(c.drawn));
   const kept = lcs(want, Array.from(read));
   const wrong = want.filter((_, j) => !kept.has(j));
-  return { look: c.look, text: c.drawn, read, reads: mine, pass: read === c.drawn, wrong };
+  return { look: c.look, text: c.drawn, read, reads: mine, pass: read === norm(c.drawn), wrong };
 });
 writeFileSync(`${out}/gate.json`, JSON.stringify(results, null, 1));
 
