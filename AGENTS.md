@@ -6,7 +6,7 @@ README.md says what Shirushi is and how it works. This file holds the rules it d
 - `public/m/`, `public/faces.json`, `public/fonts/` and the still inside `index.html` are generated. Regenerate them with the tools in README.md and never edit them by hand.
 - `index.html` holds the still between the `<!-- filters -->`, `<!-- gallery -->`, `<!-- bai -->`, `<!-- zhu -->` and `<!-- mix -->` markers. `pnpm still` rewrites them, and any change to the drawing code changes them, so run it before committing such a change.
 - `tools/sheet.ts` is the fast loop for the look of a seal: a few seconds for a sheet. Look at a sheet before and after any change to `src/seal/`.
-- The reference images in ~/Library/Logs/seal-references/ stay local. Never commit or publish them.
+- The reference library in ~/Library/Logs/seal-references/ stays local. Only images marked public domain or CC0 on their source page may be copied into `public/refs/`, each credited in README.md and in the About page's references list with its source link. Kevin's own photos, the commercial sheets, the CC BY-SA images and the web captures never leave the Mac.
 - After a change to `src/seal/squared.ts` or `src/byeonhwa/`, run `tools/squares.ts`, repack, and run `tools/legible.ts`: every style must read back every test name. Compile `tools/ocr.swift` to `~/Library/Logs/yinni/bin/ocr` first.
 - A wear cut that fails is skipped (`wear()` in `src/seal/stone.ts`), and a seal must never fail to draw. Run a sheet across the four shapes, both carvings and all three borders after a change to the stone.
 - Run servers through `job run` and stop them when the check is done.

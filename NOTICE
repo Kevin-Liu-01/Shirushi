@@ -16,3 +16,7 @@ Noto Project Authors, IBM Corp. (IBM Plex) and The Frex Sans Project Authors.
 
 public/ancient.json holds sign outlines from Noto Sans Egyptian Hieroglyphs and Noto Sans
 Cuneiform (Google, SIL Open Font License 1.1, https://openfontlicense.org).
+
+The reference seal images in public/refs/ are copied from Wikimedia Commons, where each
+is marked public domain or CC0. README.md and the About page name each one and link its
+source page.

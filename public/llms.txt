@@ -1,0 +1,34 @@
+# Shirushi
+
+> Shirushi carves a name as a seal (印章) in the browser. Type a name in hanzi, kana, Hangul or Latin letters and the page shows it carved in two dozen styles at once, with twelve more for a Latin name. Download a seal as SVG or as a 2400 px PNG. Every character is drawn by Byeonhwa from stroke medians, and nothing is uploaded.
+
+Shirushi is open source under the MIT license at https://github.com/Kevin-Liu-01/Shirushi. Seal script squares each character to fill the stone, as carvers do. A Latin name is read into Chinese characters by its sound (Kevin Liu becomes 劉凱文), carved in Katagami's capitals or seal script's own capitals, or spelled in Egyptian hieroglyphs and cuneiform.
+
+## Pages
+
+- [Seal maker](https://shirushi.kevinliu.studio/): the gallery of styles for a typed name, and the open seal with its choices and downloads.
+- [How a name becomes characters](https://shirushi.kevinliu.studio/about): how a Latin name is read into Chinese characters, how it is spelled in hieroglyphs and cuneiform, and the real seals the drawing takes from.
+
+## Linking to a seal
+
+A seal's address holds the name and every choice, so a link opens the same seal. Each parameter is optional.
+
+- `t`: the name, such as `?t=劉凱文` or `?t=Kevin+Liu`.
+- `v`: the gallery style the seal opens in, 0 to 35.
+- `c`: the carving: `bai` (carved), `zhu` (red-line) or `mix`.
+- `s`: the shape: `square`, `tall`, `round`, `oval`, `cut`, `diamond`, `natural`, `cartouche` or `cylinder`.
+- `b`: the border: `single`, `double`, `thick`, `worn` or `none`.
+- `d`: the dividers: `none`, `cross` or `rules`.
+- `f`: the face: `seal`, `sans`, `serif`, `round`, `text`, `mono`, `hiero`, `cunei`, `miu` (squared seal-script capitals) or `yuan` (rounded seal-script capitals).
+- `l`: how a Latin name is carved: `initials` or `name`.
+- `y=1`: ends the name with 之印, "seal of".
+- `i`: the impression, 1 to 10069.
+- `p=0`: turns the paste filter off for a clean vector.
+
+Example: https://shirushi.kevinliu.studio/?t=Kevin+Liu&v=0
+
+## Source
+
+- [README](https://github.com/Kevin-Liu-01/Shirushi#readme): what Shirushi makes, how it draws a seal, and the reference seals.
+- [Byeonhwa](https://github.com/Kevin-Liu-01/Byeonhwa): the engine that draws every character.
+- [Katagami](https://github.com/Kevin-Liu-01/Katagami): the type family the Latin seals are cut in.
