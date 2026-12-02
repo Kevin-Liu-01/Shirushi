@@ -94,7 +94,7 @@ The seal script here is squared from Byeonhwa's medians, so it needs no font. A 
 
 ## The mark
 
-印泥, the site's first name, in seal script, carved out of a square with no border (滿白文), fully squared to fill the stone. `tools/mark.ts` draws it with the page's own code, cut a little heavier than the gallery. 泥's water radical keeps its three strokes as short bars of their own.
+印泥, the site's first name, in seal script, carved inside a thin red rim as Han seals are cut (滿白文), fully squared to fill the stone. `tools/mark.ts` draws it with the page's own code. Each character's strokes take 0.6 of its own line spacing, so a sparse 印 cuts heavy and a dense 泥 keeps red between its lines. 泥's water radical is cut as seal script cuts it, three uprights with the outer two broken in half.
 
 ## Credits
 

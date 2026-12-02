@@ -1,5 +1,6 @@
-// The mark: 印泥, the site's first name, carved out of a square in seal script, fully squared and filling the
-// stone (滿白文, no border), drawn with the page's own code. Writes the favicon as SVG and as
+// The mark: 印泥, the site's first name, carved in seal script inside a thin red rim as Han
+// seals are cut (滿白文), fully squared and filling the stone, with 泥's 氵 cut as seal script's
+// water radical, drawn with the page's own code. Writes the favicon as SVG and as
 // a 16 and 32 px favicon.ico, the 180 px touch icon, the share card and the mark in the page's
 // header. Link previews such as Slack's read only the ICO and the touch icon.
 //
@@ -12,14 +13,21 @@ import { readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { boot, ROOT } from "./node.js";
 import { drawSeal, type Drawn, type Request } from "../src/seal/draw.js";
+import { lookup } from "../src/seal/medians.js";
+import { makeStroke } from "../src/byeonhwa/stroke.js";
 import { FIRST_TEXT } from "../src/first.js";
 import { LOOKS } from "../src/styles.js";
 import { pasteFilter } from "../src/paste.js";
 
 const RED = "#cc3328", PAPER = "#f3eee4";
-export const MARK: Request = { text: "印泥", carve: "bai", shape: "square", border: "none", divide: "none", face: "seal", seed: 5, mark: 1, heavy: 1.15 };
 
 const { faces, fetcher } = await boot();
+// 泥 with its water radical as seal script cuts it, three uprights with the outer two broken in
+// half, in place of Byeonhwa's three dots; Byeonhwa's first four strokes of 泥 are 尼
+const [ni] = await lookup(["泥"], false, "", fetcher);
+const up = (x: number, y0: number, y1: number) => makeStroke([[x, y1], [x, y0]]);
+const water = [up(170, -60, 820), up(50, 470, 820), up(50, -60, 290), up(290, 470, 820), up(290, -60, 290)];
+export const MARK: Request = { text: "印泥", carve: "bai", shape: "square", border: "single", divide: "none", face: "seal", seed: 5, mark: 1, strokes: { 泥: [...ni!.strokes.slice(0, 4), ...water] } };
 const mark = await drawSeal(MARK, faces, "", fetcher);
 const small = await drawSeal({ ...MARK, coarse: 3 }, faces, "", fetcher);
 const svg = (s: Drawn, extra = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s.W} ${s.H}"${extra}><path fill="${RED}" fill-rule="${s.rule}" d="${s.d}"/></svg>`;

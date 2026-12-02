@@ -3,6 +3,7 @@
 
 import type { Path } from "canvaskit-wasm";
 import { CK } from "../byeonhwa/ck.js";
+import type { Stroke } from "../byeonhwa/stroke.js";
 import { drawGlyph, type Style } from "../byeonhwa/render.js";
 import { columns, compose, type DrawChar, type Letters, type OnChar, type Spec } from "./compose.js";
 import { lookup, stretched, type Medians } from "./medians.js";
@@ -31,11 +32,11 @@ export interface Request extends Spec {
   text: string;
   face: string;
   /** The site's own mark: seal script squared at this one strength for every character, filling
-   * its cells, cut heavier. Not in the gallery, which squares each character only as hard as
-   * it reads at gallery sizes. */
+   * its cells, each character's strokes taking ROOM of its own line spacing. Not in the gallery,
+   * which squares each character only as hard as it reads at gallery sizes. */
   mark?: number;
-  /** how much heavier the mark cuts its strokes than the gallery does */
-  heavy?: number;
+  /** the mark's own strokes for a character, in place of Byeonhwa's medians */
+  strokes?: Record<string, Stroke[]>;
   /** how a Latin name is carved in a face other than seal script */
   letters?: Letters;
 }
@@ -93,21 +94,23 @@ function drawn(found: Medians[], chars: string[], face: Face, carve: Spec["carve
  * or two steps less in a long, narrow cell, where it is squeezed. It fills its cell, but is not
  * squeezed past 0.68 or 1.5 of a square: past that it sits centred. A carved seal's strokes
  * are a little lighter, since they are the paper. */
-function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mark?: number, heavy = 1.3): DrawChar {
+function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mark?: number): DrawChar {
   // kana are cursive, and Japanese seals cut them softer than kanji: never past 0.55
   const strength = found.map((m, i) => (mark !== undefined ? mark : /^[\u3041-\u30ff]$/.test(chars[i]) ? Math.min(m.square, 0.55) : m.square));
   const base = found.map((m, i) => squareChar(m.strokes, strength[i]));
   const ideal = base.map(idealWidth);
   const mid = [...ideal].sort((a, b) => a - b)[Math.floor(ideal.length / 2)] ?? 0.1;
   // carved characters as heavy as in Han and Qing seals; heavier closes the counters of 如 and 央
-  const k = (carve === "zhu" ? 1.05 : 1.15) * (mark !== undefined ? heavy : 1);
+  const k = carve === "zhu" ? 1.05 : 1.15;
   return (i, aspect) => {
     const stretch = Math.max(aspect, 1 / aspect); // how far the cell is from a square
     const ease = mark !== undefined ? 0 : stretch > 1.6 ? 0.3 : stretch > 1.3 ? 0.15 : 0;
     const sq = ease ? squareChar(found[i].strokes, Math.max(0.4, strength[i] - ease)) : base[i];
     const a = mark !== undefined ? aspect : /\p{Script=Han}/u.test(chars[i]) ? clamp(aspect, 0.68, 1.5) : clamp(aspect, 0.8, 1.25); // kana and Hangul squeeze less
     const w = 1000 * a, h = 1000;
-    const share = clamp(idealWidth(sq), mid * EVEN_FLOOR, mid * 1.3) * k;
+    // the mark's strokes take ROOM of each character's own line spacing, as a Han carver fills
+    // the stone: a sparse 印 cuts heavy and a dense 泥 fine, with the same red between lines
+    const share = mark !== undefined ? (ROOM * Math.min(w / Math.max(sq.across - 1, 1), h / Math.max(sq.down - 1, 1))) / Math.min(w, h) : clamp(idealWidth(sq), mid * EVEN_FLOOR, mid * 1.3) * k;
     // the frame mapped onto the cell: the cell's own proportions, around the drawn character
     const box: [number, number, number, number] = aspect < a ? [0, (h - w / aspect) / 2, w, (h + w / aspect) / 2] : [(w - h * aspect) / 2, 0, (w + h * aspect) / 2, h];
     return { path: track(drawSquared(sq, w, h, share)), stretch: 1, box };
@@ -117,6 +120,10 @@ function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mar
 /** How far below the seal's median stroke width a dense character's strokes may thin. Real
  * seals cut every character with about one width; lower, a dense 劉 reads as hairlines beside 文. */
 const EVEN_FLOOR = 0.65;
+
+/** How much of a line spacing the mark's strokes take: the rest stays red between them. Past
+ * 0.6 the counter of 印's 卩 closes under the paste. */
+const ROOM = 0.6;
 
 /** A squared capital drawn into a cell of w by h and cut at the cell's edges, as a knife stops a
  * diagonal there; even-odd, so its counters stay open wherever it is added. */
@@ -380,8 +387,8 @@ export async function drawSeal(req: Request, faces: Faces, base: string, fetcher
   }
   const meds = await lookup(typed, KANA.test(req.text), base, fetcher);
   const chars = typed.filter((_, i) => meds[i]);
-  const found = meds.filter((m) => m !== null);
-  const draw = req.face === SEAL || caps ? sealScript(found, chars, req.carve, req.mark, req.heavy) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
+  const found = meds.filter((m) => m !== null).map((m, i) => (req.strokes?.[chars[i]] ? { ...m, strokes: req.strokes[chars[i]] } : m));
+  const draw = req.face === SEAL || caps ? sealScript(found, chars, req.carve, req.mark) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
   return cut(req, chars.length, draw, chars.join(""), typed.filter((_, i) => !meds[i]), onChar);
 }
 
