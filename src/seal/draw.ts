@@ -158,28 +158,38 @@ const capWidth = (sq: Squared, w: number, h: number) => Math.min(w / Math.max(sq
  * the bars of L, I and U do not run together. */
 const LETTER_GAP = 1.6;
 
+/** How much more of a row M and W take than another letter: the V between their stems fills
+ * in at an even share of a narrow row, and the M then reads as H. */
+const ROW_SHARE: Record<string, number> = { M: 1.4, W: 1.4 };
+
 /** The whole name in seal-script capitals, a word a row, its letters side by side filling the
  * row a little apart, each letter thinned toward the row's median width as
  * seal script thins a dense character. */
 function sealRows(rows: string[], style: LatinSeal, spec: Spec): DrawChar {
-  const sqs = rows.map((r) => Array.from(r).map((ch) => squareChar(sealLetter(ch, style)!, 1)));
+  const letters = rows.map((r) => Array.from(r));
+  const sqs = letters.map((r) => r.map((ch) => squareChar(sealLetter(ch, style)!, 1)));
   const k = spec.carve === "zhu" ? 1.05 : 1.15;
   const inset = spec.carve === "zhu" && spec.border !== "none";
   return (i, aspect) => {
     const h = 1000, w = 1000 * aspect, n = sqs[i].length;
+    const part = letters[i].map((ch) => ROW_SHARE[ch] ?? 1);
+    const parts = part.reduce((a, b) => a + b, 0);
     // the letters' width and their strokes' depend on each other through the gaps: three rounds settle them
-    let lw = w / n, ideal: number[] = [], mid = 0;
+    let lw = part.map((f) => (w * f) / parts), ideal: number[] = [], mid = 0;
     for (let round = 0; round < 3; round++) {
-      ideal = sqs[i].map((sq) => capWidth(sq, lw, h));
+      // a wide letter cuts at an ordinary letter's weight, so its extra width opens its gaps
+      ideal = sqs[i].map((sq, j) => capWidth(sq, lw[j] / part[j], h));
       mid = [...ideal].sort((a, b) => a - b)[Math.floor(n / 2)] * k;
-      lw = (w - mid * LETTER_GAP * (n - 1)) / n;
+      lw = part.map((f) => ((w - mid * LETTER_GAP * (n - 1)) * f) / parts);
     }
     const gap = mid * LETTER_GAP;
     const p = track(new (CK().Path)());
     p.setFillType(CK().FillType.EvenOdd);
+    let x = 0;
     sqs[i].forEach((sq, j) => {
       const sw = clamp(ideal[j] * k, mid * EVEN_FLOOR, mid * 1.3);
-      p.addPath(moved(capital(sq, lw, h, sw / Math.min(lw, h), style === "round"), 1, 1, j * (lw + gap), 0));
+      p.addPath(moved(capital(sq, lw[j], h, sw / Math.min(lw[j], h), style === "round"), 1, 1, x, 0));
+      x += lw[j] + gap;
     });
     const m = inset ? mid : 0;
     return { path: p, stretch: 1, box: [-m, -m, w + m, h + m] };
