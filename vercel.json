@@ -13,7 +13,7 @@
   ],
   "functions": {
     "api/card.ts": {
-      "includeFiles": "{public/m/*.bin,public/faces.json,public/latin.json,public/ancient.json,node_modules/.pnpm/canvaskit-wasm@*/node_modules/canvaskit-wasm/bin/canvaskit.wasm,node_modules/.pnpm/@resvg+resvg-wasm@*/node_modules/@resvg/resvg-wasm/index_bg.wasm}",
+      "includeFiles": "{public/m/*.bin,public/py/*.json,public/faces.json,public/latin.json,public/ancient.json,node_modules/.pnpm/canvaskit-wasm@*/node_modules/canvaskit-wasm/bin/canvaskit.wasm,node_modules/.pnpm/@resvg+resvg-wasm@*/node_modules/@resvg/resvg-wasm/index_bg.wasm}",
       "maxDuration": 30
     }
   },
@@ -29,6 +29,15 @@
     },
     {
       "source": "/m/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/py/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
