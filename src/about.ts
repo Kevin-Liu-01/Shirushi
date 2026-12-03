@@ -262,46 +262,12 @@ Promise.all([
     render();
   });
 
-// On a screen with margins, each reference the list marks with a section stands beside that
-// section while it is being read: as a section reaches the reading line, two fifths of the way
-// down the screen, its seals fade in, the left one first, and the last section's fade out. So at
-// most two stand in the margins at a time. The list stays the one source.
-const railed: HTMLElement[] = [];
-for (const item of document.querySelectorAll<HTMLElement>(".ref-list [data-rail]")) {
-  const [where, side] = item.dataset.rail!.split(" ");
-  const section = document.getElementById(where);
-  if (!section) continue;
-  const fig = item.querySelector("figure")!.cloneNode(true) as HTMLElement;
-  fig.classList.add("ref", side);
-  fig.setAttribute("aria-hidden", "true"); // the list below names it once for a screen reader
-  for (const a of fig.querySelectorAll("a")) a.tabIndex = -1;
-  section.append(fig);
-  if (!railed.includes(section)) railed.push(section);
-}
-let reading: HTMLElement | null | undefined;
-/** The section at the reading line, or the one just above it while the line crosses the gap after it. */
-function follow() {
-  const line = innerHeight * 0.4;
-  let now: HTMLElement | null = null;
-  for (const s of railed) {
-    const r = s.getBoundingClientRect();
-    if (r.top <= line && r.bottom + 60 > line) now = s;
-  }
-  if (now === reading) return;
-  reading = now;
-  for (const s of railed) for (const fig of s.querySelectorAll(":scope > .ref")) fig.classList.toggle("on", s === now);
-}
-let queued = false;
-const soon = () => {
-  if (queued) return;
-  queued = true;
-  requestAnimationFrame(() => {
-    queued = false;
-    follow();
-  });
-};
-addEventListener("scroll", soon, { passive: true });
-addEventListener("resize", soon);
-// the reading and the tables change the page's height as a name is typed
-new ResizeObserver(soon).observe(document.body);
-follow();
+// The references stand in a column beside the text on a wide screen, each fading in as it scrolls
+// into view and out as it leaves, so they come a row of two at a time. On a narrow screen they
+// follow the text and stay.
+const refs = document.querySelector<HTMLElement>(".ref-list")!;
+const inView = new IntersectionObserver((entries) => {
+  for (const e of entries) e.target.classList.toggle("in", e.isIntersecting);
+}, { rootMargin: "-6% 0px -6% 0px", threshold: 0.2 });
+for (const li of refs.children) inView.observe(li);
+refs.classList.add("fades");
