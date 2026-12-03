@@ -103,8 +103,9 @@
   .grid td { transition: none; }
 }
 
-/* references: the full list closes the page, and on a screen with margins each section's seals
-   stand beside it, each fading in once as it scrolls into view */
+/* references: the full list closes the page, and on a screen with margins the seals of the section
+   being read stand beside it, the left fading in, then the right, and fading out as the next
+   section comes (about.ts) */
 .intro, .rules, .script, .sounds { position: relative; }
 .references { margin-top: 48px; }
 .references > p { margin: 0; font-size: 15px; line-height: 1.6; max-width: 64ch; }
@@ -119,14 +120,15 @@
 .ref-list a:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; border-radius: 4px; }
 .ref { display: none; }
 @media (min-width: 1200px) {
-  .ref { display: block; position: absolute; top: 4px; width: min(210px, calc(50vw - 466px)); opacity: 0; translate: 0 14px; transition: opacity 600ms ease, translate 600ms ease; }
+  .ref { display: block; position: absolute; top: 4px; width: min(210px, calc(50vw - 466px)); opacity: 0; translate: 0 14px; pointer-events: none; transition: opacity 450ms ease, translate 450ms ease; }
   .ref.left { right: calc(100% + 52px); }
   .ref.right { left: calc(100% + 52px); top: 96px; }
-  .ref.seen { opacity: 1; translate: 0 0; }
+  .ref.on { opacity: 1; translate: 0 0; pointer-events: auto; transition-duration: 600ms; }
+  .ref.right.on { transition-delay: 220ms; }
   .ref .license { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ref { transition: none; opacity: 1; translate: none; }
+  .ref, .ref.on { transition: none; translate: none; }
 }
 
 /* reading aloud: a speaker beside the characters, each word and each ancient spelling, and a tap

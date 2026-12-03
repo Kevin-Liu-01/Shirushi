@@ -263,23 +263,45 @@ Promise.all([
   });
 
 // On a screen with margins, each reference the list marks with a section stands beside that
-// section, and fades in the first time it scrolls into view. The list stays the one source.
-const seen = new IntersectionObserver(
-  (entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.add("seen");
-      seen.unobserve(e.target);
-    }
-  },
-  { threshold: 0.3 },
-);
+// section while it is being read: as a section reaches the reading line, two fifths of the way
+// down the screen, its seals fade in, the left one first, and the last section's fade out. So at
+// most two stand in the margins at a time. The list stays the one source.
+const railed: HTMLElement[] = [];
 for (const item of document.querySelectorAll<HTMLElement>(".ref-list [data-rail]")) {
   const [where, side] = item.dataset.rail!.split(" ");
+  const section = document.getElementById(where);
+  if (!section) continue;
   const fig = item.querySelector("figure")!.cloneNode(true) as HTMLElement;
   fig.classList.add("ref", side);
   fig.setAttribute("aria-hidden", "true"); // the list below names it once for a screen reader
   for (const a of fig.querySelectorAll("a")) a.tabIndex = -1;
-  document.getElementById(where)?.append(fig);
-  seen.observe(fig);
+  section.append(fig);
+  if (!railed.includes(section)) railed.push(section);
 }
+let reading: HTMLElement | null | undefined;
+/** The section at the reading line, or the one just above it while the line crosses the gap after it. */
+function follow() {
+  const line = innerHeight * 0.4;
+  let now: HTMLElement | null = null;
+  for (const s of railed) {
+    const r = s.getBoundingClientRect();
+    if (r.top <= line && r.bottom + 60 > line) now = s;
+  }
+  if (now === reading) return;
+  reading = now;
+  for (const s of railed) for (const fig of s.querySelectorAll(":scope > .ref")) fig.classList.toggle("on", s === now);
+}
+let queued = false;
+const soon = () => {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    follow();
+  });
+};
+addEventListener("scroll", soon, { passive: true });
+addEventListener("resize", soon);
+// the reading and the tables change the page's height as a name is typed
+new ResizeObserver(soon).observe(document.body);
+follow();
