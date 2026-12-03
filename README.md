@@ -2,7 +2,7 @@
 
 ![The gallery for David Lee: 李大衛 in seal script, DL and DAVID LEE in Katagami and in seal-script capitals, a hieroglyph cartouche and a cuneiform cylinder seal](docs/gallery.webp)
 
-Shirushi carves a name as a seal (印章). Type a name in hanzi, kana, Hangul or Latin letters and the page shows it carved in two dozen styles at once, as a seal shop's style chart does, with twelve more for a Latin name. Tap a seal to see it large on paper, change its carving, shape, border and face, and download it as SVG or as a 2400 px PNG. Every character is drawn in the browser and nothing is uploaded. The address holds the name and every choice, so a link opens the same seal.
+Shirushi carves a name as a seal (印章). Type a name in hanzi, kana, Hangul or Latin letters and the page shows it carved in two dozen styles at once, as a seal shop's style chart does, with twelve more for a Latin name. Tap a seal to see it large on paper, change its carving, shape, border and face, and download it as SVG or as a 2400 px PNG. A style you change stays changed in the gallery when you leave it, and on this device next time, until Reset returns it to the gallery's own. Every character is drawn in the browser and nothing is uploaded. The address holds the name and every choice, so a link opens the same seal.
 
 The site is at [shirushi.kevinliu.studio](https://shirushi.kevinliu.studio).
 
