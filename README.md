@@ -55,13 +55,13 @@ Every seal is drawn in four steps, shown above for 陳: its stroke medians, the 
 6. **Styles.** `src/styles.ts` lists the gallery's 36 styles, 24 for any name and 12 more for a Latin name. A pool of up to four workers draws them, the open seal first.
 7. **First paint.** `tools/still.ts` draws the opening gallery, the carving marks and the favicon with the same code and writes them into `index.html`, so the page is whole before any script runs.
 8. **Link previews.** When a link expander such as Slack's asks for a shared address, `vercel.json` sends it to `api/page.ts`, whose tags give the seal's characters and style and point at `api/card.ts`. That function draws the seal with the same code on a 1200 by 630 card, or three styles of the name for a gallery link. People get the page itself.
-9. **How a name is read.** `/about` shows a Latin name read into characters: each word, how it was read, the letters each syllable takes, and each character with its pinyin, beside the table of sounds a reading by sound draws on, its cells lit as they are used. It spells the name in hieroglyphs and cuneiform the same way, and its references stand beside the sections they bear on. `tools/pinyin.ts` writes the pinyin of every character a reading can write to `public/pinyin.json`, from the Han to Latin transform macOS ships (`tools/pinyin.swift`), with the readings names take for 塞, 繆, 什, 柏, 曾, 區, 朴 and 長. It also writes the pinyin of all 20,976 hanzi the set carves to `public/py/`, 256 code points a file, which hieroglyphs and cuneiform spell typed hanzi from.
+9. **How a name is read.** `/about` shows a Latin name read into characters: each word, how it was read, the letters each syllable takes, and each character with its pinyin, beside the table of sounds a reading by sound draws on, its cells lit as they are used. It spells the name in hieroglyphs and cuneiform the same way, and its references stand in a column beside the text on a wide screen and follow it on a narrow one. `tools/pinyin.ts` writes the pinyin of every character a reading can write to `public/pinyin.json`, from the Han to Latin transform macOS ships (`tools/pinyin.swift`), with the readings names take for 塞, 繆, 什, 柏, 曾, 區, 朴 and 長. It also writes the pinyin of all 20,976 hanzi the set carves to `public/py/`, 256 code points a file, which hieroglyphs and cuneiform spell typed hanzi from.
 
 ## Reading a Latin name
 
 ![The About page for David Lee: 李大衛 read syllable by syllable, with a Japanese name seal for Frederic and a Korean red-line seal in the margins](docs/about.webp)
 
-[/about](https://shirushi.kevinliu.studio/about) shows how a Latin name becomes characters: each word, how it was read, the letters each syllable takes and the character that carries it. On a wide screen the real seals behind each rule stand in the margins as you scroll.
+[/about](https://shirushi.kevinliu.studio/about) shows how a Latin name becomes characters: each word, how it was read, the letters each syllable takes and the character that carries it. On a wide screen the real seals behind it stand in a column beside the text, fading in two at a time as you scroll.
 
 ## Legibility
 
