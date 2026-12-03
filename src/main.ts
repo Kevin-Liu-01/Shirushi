@@ -387,8 +387,36 @@ const picker = colourPicker("picker", (hex) => {
   setInk();
   syncURL();
 });
+// the picker drops from the rainbow dot over the choices below it; it stays inside the sheet,
+// which as a modal dialog leaves only its own content live
 own.closest(".row")!.after(picker.el);
+own.popoverTargetElement = picker.el;
 picker.set(ownHex);
+const GAP = 8;
+/** Hangs the picker under the rainbow dot. */
+function placePicker() {
+  const r = own.getBoundingClientRect(), w = picker.el.offsetWidth;
+  picker.el.style.left = `${Math.min(Math.max(GAP, r.left + r.width / 2 - w / 2), innerWidth - w - GAP)}px`;
+  picker.el.style.top = `${r.bottom + GAP}px`;
+}
+const pickerOpen = () => picker.el.matches(":popover-open");
+picker.el.addEventListener("toggle", (e) => {
+  if ((e as ToggleEvent).newState !== "open") return;
+  placePicker();
+  // the picker always drops below the dot: where the screen has no room, as on a phone, the sheet
+  // scrolls up to make it, with room added at its foot where it cannot scroll that far
+  const short = own.getBoundingClientRect().bottom + GAP + picker.el.offsetHeight + GAP - innerHeight;
+  if (short <= 0) return;
+  const room = sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop;
+  if (room < short) sheet.style.paddingBottom = `calc(max(16px, env(safe-area-inset-bottom)) + ${short - room}px)`;
+  sheet.scrollBy({ top: short, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+sheet.addEventListener("scroll", () => pickerOpen() && placePicker(), { passive: true });
+addEventListener("resize", () => pickerOpen() && placePicker());
+sheet.addEventListener("close", () => {
+  if (pickerOpen()) picker.el.hidePopover();
+  sheet.style.paddingBottom = "";
+});
 function setInk() {
   const pair = INKS[state.ink];
   const root = document.documentElement.style;
@@ -399,26 +427,20 @@ function setInk() {
   own.classList.toggle("on", !pair);
   own.style.setProperty("--c", ownHex);
 }
-function showPicker(on: boolean) {
-  picker.el.hidden = !on;
-  own.setAttribute("aria-expanded", String(on));
-}
 sheet.querySelectorAll<HTMLInputElement>('input[name="ink"]').forEach((el) =>
   el.addEventListener("change", () => {
     state.ink = el.value;
-    showPicker(false);
+    if (pickerOpen()) picker.el.hidePopover();
     setInk();
     syncURL();
   }),
 );
-// the rainbow dot takes the last colour of your own and opens the picker, or closes it again
+// the rainbow dot takes the last colour of your own; as the picker's invoker it opens and closes it
 own.addEventListener("click", () => {
-  if (INKS[state.ink]) {
-    state.ink = ownHex;
-    setInk();
-    syncURL();
-    showPicker(true);
-  } else showPicker(picker.el.hidden);
+  if (!INKS[state.ink]) return;
+  state.ink = ownHex;
+  setInk();
+  syncURL();
 });
 setInk();
 
