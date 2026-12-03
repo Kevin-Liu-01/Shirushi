@@ -2,7 +2,7 @@
 
 > Shirushi carves a name as a seal (印章) in the browser. Type a name in hanzi, kana, Hangul or Latin letters and the page shows it carved in two dozen styles at once, with twelve more for a Latin name. Download a seal as SVG or as a 2400 px PNG. Every character is drawn by Byeonhwa from stroke medians, and nothing is uploaded.
 
-Shirushi is open source under the MIT license at https://github.com/Kevin-Liu-01/Shirushi. Seal script squares each character to fill the stone, as carvers do. A Latin name is read into Chinese characters by its sound (Kevin Liu becomes 劉凱文), carved in Katagami's capitals or seal script's own capitals, or spelled in Egyptian hieroglyphs and cuneiform.
+Shirushi is open source under the MIT license at https://github.com/Kevin-Liu-01/Shirushi. Seal script squares each character to fill the stone, as carvers do. A Latin name is read into Chinese characters by its sound (Kevin Liu becomes 劉凱文), carved in Katagami's capitals or seal script's own capitals, or spelled in Egyptian hieroglyphs and cuneiform. Hanzi, kana and Hangul are spelled in hieroglyphs and cuneiform by their sounds too.
 
 Each seal can be read aloud with the browser's own voices: hanzi in Mandarin, kana in Japanese, Hangul in Korean, a Latin name in English, and hieroglyph and cuneiform spellings by their sounds.
 
