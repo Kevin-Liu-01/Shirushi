@@ -8,6 +8,7 @@ import { drawGlyph, type Style } from "../byeonhwa/render.js";
 import { columns, compose, type DrawChar, type Letters, type OnChar, type Spec } from "./compose.js";
 import { lookup, stretched, type Medians } from "./medians.js";
 import { cuneiform, egyptian, type Ancient, type Script, type Sign } from "../ancient.js";
+import { spoken } from "../spoken.js";
 import { initials, MAX, nameRows, sealable } from "../chars.js";
 import { drawSquared, idealWidth, squareChar, type Squared } from "./squared.js";
 import { sealLetter, type LatinSeal } from "./latinSeal.js";
@@ -335,22 +336,23 @@ function fromLeft<T>(items: T[], cols: number[]): T[] {
   return chunks.flat();
 }
 
-/** A Latin name spelled in hieroglyphs, in quadrats down a cartouche or in columns from the left,
- * or in cuneiform, a word a row, all in one row on a cylinder seal. */
+/** A name spelled by its sounds, a Latin name's or those of its hanzi, kana or Hangul: in
+ * hieroglyphs, in quadrats down a cartouche or in columns from the left, or in cuneiform, a word
+ * a row, all in one row on a cylinder seal. */
 async function spellAncient(req: Request, base: string, fetcher: (url: string) => Promise<ArrayBuffer | null>, onChar?: OnChar): Promise<Drawn> {
-  const words = nameRows(req.text).words;
+  const words = await spoken(req.text, base, fetcher);
   ancient ??= fetcher(`${base}ancient.json`).then((b) => (b ? JSON.parse(new TextDecoder().decode(b)) : null));
   const data = words.length ? await ancient : null;
   if (!data) return cut(req, 0, () => null, "", [], onChar);
   if (req.face === "hiero") {
-    const keys = words.flatMap(egyptian).filter((k) => data.egyptian.keys[k]);
+    const keys = words.flatMap((w) => egyptian(w.phones)).filter((k) => data.egyptian.keys[k]);
     const quads = quadrats(keys, data.egyptian);
     const cells = fromLeft(quads, columns(quads.length, req.shape));
     const chars = keys.map((k) => String.fromCodePoint(parseInt(data.egyptian.keys[k], 16))).join("");
     return cut(req, cells.length, (i) => ({ path: cells[i], stretch: 1.3 }), chars, [], onChar);
   }
   const script = data.cuneiform;
-  const spelled = words.map((w) => cuneiform(w, script.keys)).filter((w) => w.length);
+  const spelled = words.map((w) => cuneiform(w.phones, script.keys)).filter((w) => w.length);
   const signs = (w: string[]) => w.map((k) => signPath(script.signs[script.keys[k]]));
   const gap = 0.12 * script.upm;
   const rows = req.shape === "cylinder" ? [row(spelled.map((w) => row(signs(w), gap)), gap * 4)] : spelled.slice(0, 3).map((w) => row(signs(w), gap));

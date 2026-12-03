@@ -11,7 +11,7 @@ import { sealLetter, type LatinSeal } from "../src/seal/latinSeal.js";
 import { drawSquared, idealWidth, squareChar } from "../src/seal/squared.js";
 import { FIRST_TEXT } from "../src/first.js";
 import { LOOKS, SHOWN } from "../src/styles.js";
-import { ANCIENT, CAPITALS, describe, TILE_COARSE } from "../src/look.js";
+import { CAPITALS, describe, TILE_COARSE } from "../src/look.js";
 import { pasteFilter } from "../src/paste.js";
 
 const { faces, fetcher } = await boot();
@@ -25,8 +25,9 @@ async function draw(req: Request) {
 const tiles: string[] = [];
 for (const i of SHOWN) {
   const look = LOOKS[i];
-  // hieroglyphs, cuneiform and seal-script capitals carve only a Latin name, so the opening gallery leaves them hidden
-  if (ANCIENT.includes(look.face) || CAPITALS.includes(look.face)) {
+  // seal-script capitals carve only a Latin name, so the opening gallery leaves them hidden; hieroglyphs
+  // and cuneiform spell the first text by its sounds
+  if (CAPITALS.includes(look.face)) {
     tiles.push(`<li hidden><button class="tile" type="button" data-i="${i}" aria-label="${describe(look)}"><svg class="print" viewBox="0 0 1000 1000"><path filter="url(#paste-${i % 4})" d=""/></svg></button></li>`);
     continue;
   }

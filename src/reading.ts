@@ -1,10 +1,14 @@
-// The reading in an open seal: how a Latin name's sounds come together into the characters or
-// signs that seal carves, syllable by syllable. The page loads this module only when a Latin
-// name's seal opens in seal script, hieroglyphs or cuneiform.
+// The reading in an open seal: how a name's sounds come together into the characters or signs
+// that seal carves, syllable by syllable. The page loads this module only when a Latin name's
+// seal opens in seal script, hieroglyphs or cuneiform, or a seal of hanzi, kana or Hangul opens
+// in hieroglyphs or cuneiform.
 
 import { cuneiform, egyptianSounds, type Ancient, type Script } from "./ancient.js";
-import { nameRows } from "./chars.js";
+import { sealable } from "./chars.js";
+import { spoken } from "./spoken.js";
 import { read, type How } from "./transliterate.js";
+
+const fetcher = (url: string) => fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
 
 let pinyin: Record<string, string> = {};
 let ancient: Ancient | null = null;
@@ -37,7 +41,8 @@ function piece(letters: string, made: Node, under: string): HTMLElement {
 
 function chars(text: string): HTMLElement {
   const s = el("span", "made", text);
-  s.lang = "zh-Hant";
+  const c = text.codePointAt(0)!;
+  s.lang = c >= 0xac00 && c <= 0xd7a3 ? "ko" : c >= 0x3041 && c <= 0x30ff ? "ja" : "zh-Hant";
   return s;
 }
 
@@ -48,12 +53,12 @@ function sign(script: Script, key: string): HTMLElement {
   return s;
 }
 
-/** A Latin name's hieroglyph keys or cuneiform syllables, a word at a time, to read it aloud. */
+/** A name's hieroglyph keys or cuneiform syllables, a word at a time, to read it aloud. */
 export async function ancientSpelling(face: "hiero" | "cunei", text: string): Promise<string[][]> {
   await ready;
   if (!ancient) return [];
   const c = ancient.cuneiform;
-  return nameRows(text).words.map((x) => x.toLowerCase()).map((w) => (face === "hiero" ? egyptianSounds(w).flatMap((s) => s.keys) : cuneiform(w, c.keys)));
+  return (await spoken(text, "/", fetcher)).map((w) => (face === "hiero" ? egyptianSounds(w.phones).flatMap((s) => s.keys) : cuneiform(w.phones, c.keys)));
 }
 
 /** Fills `box` with the reading of `text` for a seal in `face`, or empties it when that face
@@ -74,20 +79,24 @@ export async function showReading(box: HTMLElement, face: string, text: string):
     }
     note = ORDER[r.order];
   } else if (ancient && (face === "hiero" || face === "cunei")) {
-    for (const w of nameRows(text).words.map((x) => x.toLowerCase())) {
+    for (const w of await spoken(text, "/", fetcher)) {
       const line = el("div", "pieces");
+      // hanzi, kana and Hangul first show their own reading: 長 cháng, 김 gim
+      if (Array.from(w.word).some(sealable)) line.append(piece(w.reads, chars(w.word), ""));
       if (face === "hiero") {
         const e = ancient.egyptian;
-        for (const { sound, keys } of egyptianSounds(w)) for (const k of keys) line.append(piece(sound, sign(e, k), e.names[k].split(",")[0]));
+        for (const { sound, keys } of egyptianSounds(w.phones)) for (const k of keys) line.append(piece(sound, sign(e, k), e.names[k].split(",")[0]));
       } else {
         const c = ancient.cuneiform;
-        for (const syl of cuneiform(w, c.keys)) line.append(piece(syl, sign(c, syl), c.names[syl].toLowerCase() === syl ? "" : `sign ${c.names[syl]}`));
+        for (const syl of cuneiform(w.phones, c.keys)) line.append(piece(syl, sign(c, syl), c.names[syl].toLowerCase() === syl ? "" : `sign ${c.names[syl]}`));
       }
       if (line.childElementCount) lines.push(line);
     }
   }
   if (!lines.length) return void box.replaceChildren();
+  // the how page reads Latin names
+  const latin = !Array.from(text).some(sealable);
   const more = el("a", "more", "How names are read") as HTMLAnchorElement;
   more.href = `/about?t=${encodeURIComponent(text.trim())}`;
-  box.replaceChildren(...lines, ...(note ? [el("p", "order", note)] : []), more);
+  box.replaceChildren(...lines, ...(note ? [el("p", "order", note)] : []), ...(latin ? [more] : []));
 }

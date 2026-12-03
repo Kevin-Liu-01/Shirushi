@@ -95,13 +95,15 @@ function readLatin(): string {
 }
 
 /** The text a seal in a face carries: the name, completed when 之印 is on, or a faint 印 when
- * the face has nothing to carve. Seal script carves a Latin name read into characters, and
- * every other face its initials. */
+ * the face has nothing to carve. Seal script carves a Latin name read into characters,
+ * hieroglyphs and cuneiform spell any name by its sounds, and every other face carves a Latin
+ * name's initials. */
 function sealText(face: string): { text: string; empty: boolean } {
   let name = state.text;
   const latin = !Array.from(name).some(sealable) && initials(name) !== "";
-  // hieroglyphs and cuneiform spell only a Latin name, and with no Latin name carve nothing
-  if (ANCIENT.includes(face)) return { text: latin ? name : "", empty: !latin };
+  // hieroglyphs and cuneiform spell a Latin name, or hanzi, kana and Hangul read aloud
+  const said = latin || Array.from(name).some(sealable);
+  if (ANCIENT.includes(face)) return { text: said ? name : "", empty: !said };
   if (!Array.from(name).some(sealable)) {
     if (face === "seal") name = latin ? readLatin() : "";
     else if (!latin) name = "";
@@ -215,7 +217,7 @@ function drawGallery() {
   const mine = ++gen;
   tiles.forEach((tile, i) => {
     const { text: t, empty } = sealText(LOOKS[i].face);
-    // the hieroglyph, cuneiform and seal-script capital styles show only for a Latin name
+    // the hieroglyph and cuneiform styles show for any name, the seal-script capitals only for a Latin one
     const hidden = (ANCIENT.includes(LOOKS[i].face) && empty) || (CAPITALS.includes(LOOKS[i].face) && !initials(state.text));
     tile.parentElement!.hidden = hidden;
     if (hidden) return;
@@ -257,7 +259,7 @@ function drawSheet() {
   lettersInitials.textContent = latin;
   // how the name's sounds become this seal's characters or signs, for a seal that reads it
   const face = state.look.face;
-  if (latin && (face === "seal" || ANCIENT.includes(face))) {
+  if ((latin && face === "seal") || (ANCIENT.includes(face) && !empty)) {
     const text = state.text;
     import("./reading.js").then((m) => (state.text === text && state.look.face === face ? m.showReading(readingBox, face, text) : undefined));
   } else readingBox.replaceChildren();

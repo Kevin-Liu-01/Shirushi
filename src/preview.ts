@@ -39,15 +39,16 @@ export function preview(q: URLSearchParams): Preview | null {
   const sealed = Array.from(a.text).filter(sealable).slice(0, MAX);
   const latin = sealed.length ? "" : initials(a.text);
   const read = latin ? transliterate(a.text) : "";
-  // what a face carves: the characters, or for a Latin name its reading in seal script and its initials elsewhere
-  const carve = (face: string) => (sealed.length ? a.text + (a.yin ? sealEnding(a.text) : "") : face === "seal" ? read + (a.yin ? sealEnding(read) : "") : a.text);
+  // what a face carves: the characters, or for a Latin name its reading in seal script and its initials elsewhere;
+  // hieroglyphs and cuneiform spell the name as typed, by its sounds
+  const carve = (face: string) => (ANCIENT.includes(face) ? a.text : sealed.length ? a.text + (a.yin ? sealEnding(a.text) : "") : face === "seal" ? read + (a.yin ? sealEnding(read) : "") : a.text);
   const carved = sealed.length ? sealed.join("") + (a.yin ? sealEnding(a.text) : "") : read || latin;
   if (!carved) return null;
   const title = sealed.length ? carved : a.text.trim().slice(0, 60);
   if (a.open >= 0) {
     const look = { ...LOOKS[a.open], ...a.look };
     if (look.face === "seal" && !sealed.length && !read) return null;
-    if ((ANCIENT.includes(look.face) || CAPITALS.includes(look.face)) && !latin) return null;
+    if ((ANCIENT.includes(look.face) && !latin && !sealed.length) || (CAPITALS.includes(look.face) && !latin)) return null;
     const seed = a.seed ?? a.open + 1;
     const said = describe(look);
     return { title, carved, description: `${said[0].toUpperCase()}${said.slice(1)}.`, seals: [{ req: { ...look, text: carve(look.face), seed }, paste: a.paste ? seed + 8 : null }], query: keep.toString(), ink: inkHex(a.ink) };

@@ -3,7 +3,7 @@
 
 import { CUNEI_CONSONANTS, CUNEI_VOWELS, cuneiform, egyptianSounds, type Ancient, type Script } from "./ancient.js";
 import { nameRows } from "./chars.js";
-import { COLS, GRID, read, type How } from "./transliterate.js";
+import { COLS, GRID, phones, read, type How } from "./transliterate.js";
 import { ancientLine, canSpeak, hearButton, LANGUAGE, play, speak, type Tongue } from "./speak.js";
 
 /** A speaker that reads `line` in `lang`, saying in its title when the browser has no voice. */
@@ -110,10 +110,10 @@ function drawAncient(text: string) {
     return row;
   };
   egypt.replaceChildren(
-    said("hiero", words.map((w) => egyptianSounds(w).flatMap((s) => s.keys))),
+    said("hiero", words.map((w) => egyptianSounds(phones(w)).flatMap((s) => s.keys))),
     ...words.map((w) => {
       const line = el("div", "pieces");
-      for (const { sound, keys } of egyptianSounds(w)) {
+      for (const { sound, keys } of egyptianSounds(phones(w))) {
         const box = el("span", "piece");
         box.append(el("span", "letters", sound));
         const signs = el("span", "glyphs");
@@ -126,10 +126,10 @@ function drawAncient(text: string) {
     }),
   );
   cunei.replaceChildren(
-    said("cunei", words.map((w) => cuneiform(w, c.keys))),
+    said("cunei", words.map((w) => cuneiform(phones(w), c.keys))),
     ...words.map((w) => {
       const line = el("div", "pieces");
-      for (const syl of cuneiform(w, c.keys)) {
+      for (const syl of cuneiform(phones(w), c.keys)) {
         const box = el("span", "piece");
         box.append(el("span", "letters", syl));
         const sign = el("span", "glyphs");

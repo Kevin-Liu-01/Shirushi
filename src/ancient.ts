@@ -1,7 +1,6 @@
-// A Latin name spelled in Egyptian hieroglyphs and in cuneiform. public/ancient.json holds each
-// script's signs, keyed by sound, and tools/ancient.py writes it from the Noto fonts.
-
-import { phones } from "./transliterate.js";
+// A name spelled in Egyptian hieroglyphs and in cuneiform by its sounds, which spoken.ts reads
+// from a Latin name, hanzi, kana or Hangul. public/ancient.json holds each script's signs, keyed
+// by sound, and tools/ancient.py writes it from the Noto fonts.
 
 export interface Sign {
   d: string;
@@ -28,14 +27,14 @@ const EGYPT: Record<string, string[]> = {
   sh: ["sh"], h: ["h"], r: ["r"], m: ["m"], n: ["n"], l: ["l"], w: ["w"], y: ["y"], ch: ["ch"], j: ["j"], kw: ["k", "w"],
 };
 
-/** A word's hieroglyph keys, one sign a sound. */
-export function egyptian(word: string): string[] {
-  return phones(word).flatMap((p) => EGYPT[p] ?? []);
+/** A word's hieroglyph keys from its sounds, one sign a sound. */
+export function egyptian(ph: string[]): string[] {
+  return ph.flatMap((p) => EGYPT[p] ?? []);
 }
 
-/** A word's sounds, each with the hieroglyph keys that spell it, for /about. */
-export function egyptianSounds(word: string): { sound: string; keys: string[] }[] {
-  return phones(word).map((sound) => ({ sound, keys: EGYPT[sound] ?? [] })).filter((x) => x.keys.length);
+/** A word's sounds, each with the hieroglyph keys that spell it. */
+export function egyptianSounds(ph: string[]): { sound: string; keys: string[] }[] {
+  return ph.map((sound) => ({ sound, keys: EGYPT[sound] ?? [] })).filter((x) => x.keys.length);
 }
 
 /** The cuneiform consonants and vowels, for /about's table of syllables. */
@@ -49,11 +48,11 @@ const CONS: Record<string, string> = {
 };
 const VOWEL: Record<string, string> = { a: "a", e: "e", i: "i", o: "u", u: "u" };
 
-/** A word's cuneiform syllables, as a scribe spells a foreign name: each consonant with the vowel
- * after it (ka), a vowel alone (a), a consonant with no vowel after it joined to the vowel
- * before it (an), and failing that, to the vowel of the next syllable (sa). */
-export function cuneiform(word: string, keys: Record<string, string>): string[] {
-  const ph = phones(word).flatMap((p) => (p === "ai" ? ["a", "i"] : [p]));
+/** A word's cuneiform syllables from its sounds, as a scribe spells a foreign name: each
+ * consonant with the vowel after it (ka), a vowel alone (a), a consonant with no vowel after it
+ * joined to the vowel before it (an), and failing that, to the vowel of the next syllable (sa). */
+export function cuneiform(sounds: string[], keys: Record<string, string>): string[] {
+  const ph = sounds.flatMap((p) => (p === "ai" ? ["a", "i"] : [p]));
   const out: string[] = [];
   let open = ""; // the vowel the last syllable ends on, while it can still take a consonant
   for (let i = 0; i < ph.length; i++) {
