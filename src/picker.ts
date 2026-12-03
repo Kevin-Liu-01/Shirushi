@@ -1,7 +1,6 @@
 // A colour picker in the page's own material: a field with saturation across and brightness
 // down for one hue, a hue strip under it, and the hex code. A pointer, a finger or the arrow
-// keys move each, and every move reports the colour as #rrggbb. It is a popover, so it drops
-// over the page from the control that opens it and closes on a click outside or Escape.
+// keys move each, and every move reports the colour as #rrggbb.
 
 export interface Picker {
   el: HTMLElement;
@@ -32,7 +31,6 @@ export function colourPicker(id: string, onChange: (hex: string) => void): Picke
   const el = document.createElement("div");
   el.className = "picker";
   el.id = id;
-  el.popover = "auto";
   el.innerHTML =
     '<div class="sv" role="slider" tabindex="0" aria-label="Saturation and brightness"><span class="thumb"></span></div>' +
     '<div class="hue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360"><span class="thumb"></span></div>' +

@@ -6,7 +6,7 @@ import { initials, MAX, nameRows, sealable, sealEnding } from "./chars.js";
 import { FIRST_TEXT } from "./first.js";
 import { ANCIENT, CAPITALS, describe, INKS, inkHex, TILE_COARSE } from "./look.js";
 import { pasteFilter } from "./paste.js";
-import { colourPicker } from "./picker.js";
+import { colourPicker, type Picker } from "./picker.js";
 import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
 import { LOOKS, SHOWN, type Look } from "./styles.js";
@@ -382,27 +382,58 @@ for (const name of ["carve", "shape", "border", "divide", "face", "letters"] as 
 const own = $<HTMLButtonElement>(".inks .own");
 /** The last colour of your own, which the rainbow dot returns to. */
 let ownHex = INKS[state.ink] ? "#2e7d5b" : state.ink;
-const picker = colourPicker("picker", (hex) => {
+/** A colour of your own from either picker, which the other then shows. */
+function chooseOwn(hex: string, other: Picker) {
   ownHex = state.ink = hex;
+  other.set(hex);
   setInk();
   syncURL();
-});
-// the picker drops from the rainbow dot over the choices below it; it stays inside the sheet,
-// which as a modal dialog leaves only its own content live
+}
+const picker = colourPicker("picker", (hex) => chooseOwn(hex, tintPicker));
+const tintPicker = colourPicker("picker-all", (hex) => chooseOwn(hex, picker));
+// in the sheet the picker drops from the rainbow dot over the choices below it as a popover; it
+// stays inside the sheet, which as a modal dialog leaves only its own content live
+picker.el.popover = "auto";
 own.closest(".row")!.after(picker.el);
 own.popoverTargetElement = picker.el;
 picker.set(ownHex);
 const GAP = 8;
-/** Hangs the picker under the rainbow dot. */
-function placePicker() {
-  const r = own.getBoundingClientRect(), w = picker.el.offsetWidth;
-  picker.el.style.left = `${Math.min(Math.max(GAP, r.left + r.width / 2 - w / 2), innerWidth - w - GAP)}px`;
-  picker.el.style.top = `${r.bottom + GAP}px`;
+/** Hangs a popover under the control that opens it, centred on it and kept on screen. It is
+ * placed before it shows, while it has no width yet, so its CSS width stands in. */
+function hangUnder(el: HTMLElement, anchor: HTMLElement) {
+  const r = anchor.getBoundingClientRect(), w = el.offsetWidth || Math.min(280, innerWidth - 16);
+  el.style.left = `${Math.min(Math.max(GAP, r.left + r.width / 2 - w / 2), innerWidth - w - GAP)}px`;
+  el.style.top = `${r.bottom + GAP}px`;
 }
+
+// in the header a dot in the colour every seal is pressed in opens the pastes and a picker of
+// your own, hung under it
+const tint = $<HTMLButtonElement>(".name .tint");
+const tints = $<HTMLElement>("#tints");
+tints.append(tintPicker.el);
+tint.popoverTargetElement = tints;
+tintPicker.set(ownHex);
+const placeTints = () => hangUnder(tints, tint);
+const tintsOpen = () => tints.matches(":popover-open");
+tints.addEventListener("beforetoggle", (e) => {
+  const open = (e as ToggleEvent).newState === "open";
+  tint.classList.toggle("open", open);
+  if (open) placeTints();
+});
+addEventListener("scroll", () => tintsOpen() && placeTints(), { passive: true });
+addEventListener("resize", () => tintsOpen() && placeTints());
+tints.querySelectorAll<HTMLInputElement>('input[name="ink-all"]').forEach((el) =>
+  el.addEventListener("change", () => {
+    state.ink = el.value;
+    setInk();
+    syncURL();
+  }),
+);
+const placePicker = () => hangUnder(picker.el, own);
 const pickerOpen = () => picker.el.matches(":popover-open");
+picker.el.addEventListener("beforetoggle", (e) => (e as ToggleEvent).newState === "open" && placePicker());
 picker.el.addEventListener("toggle", (e) => {
   if ((e as ToggleEvent).newState !== "open") return;
-  placePicker();
   // the picker always drops below the dot: where the screen has no room, as on a phone, the sheet
   // scrolls up to make it, with room added at its foot where it cannot scroll that far
   const short = own.getBoundingClientRect().bottom + GAP + picker.el.offsetHeight + GAP - innerHeight;
@@ -423,9 +454,10 @@ function setInk() {
   // cinnabar is the page's own red, so it needs no light-dark()
   if (state.ink === "cinnabar") root.removeProperty("--print");
   else root.setProperty("--print", pair ? `light-dark(${pair[0]}, ${pair[1]})` : state.ink);
-  sheet.querySelectorAll<HTMLInputElement>('input[name="ink"]').forEach((el) => (el.checked = el.value === state.ink));
+  document.querySelectorAll<HTMLInputElement>('input[name="ink"], input[name="ink-all"]').forEach((el) => (el.checked = el.value === state.ink));
   own.classList.toggle("on", !pair);
   own.style.setProperty("--c", ownHex);
+  tint.style.setProperty("--c", pair ? `light-dark(${pair[0]}, ${pair[1]})` : state.ink);
 }
 sheet.querySelectorAll<HTMLInputElement>('input[name="ink"]').forEach((el) =>
   el.addEventListener("change", () => {

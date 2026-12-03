@@ -73,8 +73,14 @@ body::before, .sheet::before {
 main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom)); }
 .name { display: flex; align-items: center; gap: 6px; padding: 0 16px; }
 /* the mark, and the name beside it set so its characters stand exactly as tall: the CJK face draws 0.926 of its size.
-   On a phone the mark is 28px, so a name like Kevin Liu fits beside 之印, About and the GitHub link */
+   On a phone the mark is 28px, and below 520px the name keeps the line beside it while the colour,
+   之印, About and the GitHub link take a second line, starting under the name */
 .name { --mark: 28px; }
+@media (max-width: 519px) {
+  .name { flex-wrap: wrap; row-gap: 0; }
+  .name .field { flex: 1 0 calc(100% - var(--mark) - 6px); }
+  .name .tint { margin-left: calc(var(--mark) + 6px - 7px); }
+}
 .home { flex: none; display: block; width: var(--mark); height: var(--mark); border-radius: 3px; }
 .home:focus-visible { outline: 2px solid var(--seal); outline-offset: 3px; }
 .logo { display: block; width: 100%; height: 100%; fill: var(--seal); }
@@ -120,6 +126,11 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .tip strong { display: block; font-weight: 600; }
 .tip small { display: block; margin-top: 3px; font-size: 12px; opacity: 0.75; }
 @media (prefers-reduced-motion: reduce) { .tip { transition: none; translate: 0 0; } }
+/* the colour every seal is pressed in: a dot before 之印 that opens the pastes and a picker */
+.name .tint { flex: none; appearance: none; border: 0; background: none; width: 32px; height: 44px; padding: 0; display: grid; place-items: center; cursor: pointer; border-radius: 6px; }
+.name .tint .dot { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--c, var(--seal)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent); transition: box-shadow 120ms; }
+.name .tint:hover .dot, .name .tint.open .dot { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--mute); }
+.name .tint:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 /* the source on GitHub, after the name seal button */
 .repo { flex: none; display: grid; place-items: center; width: 36px; height: 44px; margin-right: -10px; border-radius: 6px; color: var(--mute); transition: color 120ms; }
 .repo:hover { color: var(--ink); }
@@ -325,9 +336,11 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 .inks .own:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 .inks .own .dot { background: conic-gradient(#cc3328, #d9a62e, #2e7d5b, #2c4a87, #7a3a8c, #cc3328); }
 .inks .own.on .dot { background: var(--c); }
-/* the colour picker: saturation across and brightness down for one hue, the hue strip, the hex code;
-   a popover that drops from the rainbow dot over the choices below it (picker.ts, main.ts) */
-.picker {
+/* the colour picker: saturation across and brightness down for one hue, the hue strip, the hex
+   code (picker.ts). In the sheet it drops from the rainbow dot as a popover; in the header's colour
+   menu, itself a popover, it sits under the pastes (main.ts). */
+.picker { display: grid; gap: 14px; }
+.picker[popover], .tints {
   position: fixed;
   inset: auto;
   margin: 0;
@@ -335,8 +348,6 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
   overflow: visible;
   box-sizing: border-box;
   width: min(280px, calc(100vw - 16px));
-  display: none;
-  gap: 14px;
   padding: 14px 14px 16px;
   border-radius: 10px;
   background: var(--paper);
@@ -346,9 +357,12 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
   translate: 0 -6px;
   transition: opacity 140ms, translate 140ms, display 140ms allow-discrete, overlay 140ms allow-discrete;
 }
-.picker:popover-open { display: grid; opacity: 1; translate: 0 0; }
-@starting-style { .picker:popover-open { opacity: 0; translate: 0 -6px; } }
-@media (prefers-reduced-motion: reduce) { .picker { transition: none; translate: 0 0; } }
+.picker[popover]:not(:popover-open), .tints:not(:popover-open) { display: none; }
+.picker[popover]:popover-open, .tints:popover-open { display: grid; opacity: 1; translate: 0 0; }
+@starting-style { .picker[popover]:popover-open, .tints:popover-open { opacity: 0; translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) { .picker[popover], .tints { transition: none; translate: 0 0; } }
+.tints { gap: 12px; }
+.tints .inks { justify-content: space-between; margin: -6px -6px 0; }
 .picker .sv, .picker .hue { position: relative; touch-action: none; cursor: pointer; }
 .picker .sv { height: 150px; border-radius: 8px; background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(var(--h) 100% 50%)); }
 .picker .hue { height: 14px; border-radius: 999px; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }

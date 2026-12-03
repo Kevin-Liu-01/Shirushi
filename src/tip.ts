@@ -17,6 +17,8 @@ let timer = 0;
 let hidAt = 0;
 let current: HTMLElement | null = null;
 let pending: HTMLElement | null = null;
+/** The control last pressed, whose tip stays away until the pointer leaves it. */
+let pressed: HTMLElement | null = null;
 
 function place(el: HTMLElement): void {
   const r = el.getBoundingClientRect();
@@ -73,22 +75,34 @@ export function tips(root: ParentNode = document): void {
   document.addEventListener("pointerover", (e) => {
     if (e.pointerType === "touch") return;
     const el = target(e);
-    if (!el || el === current || el === pending) return;
+    if (!el || el === current || el === pending || el === pressed) return;
     hide();
     pending = el;
     timer = window.setTimeout(() => show(el), performance.now() - hidAt < WARM ? 0 : WAIT);
   });
   document.addEventListener("pointerout", (e) => {
     const el = target(e);
-    if (el && !el.contains(e.relatedTarget as Node | null)) hide();
+    if (!el || el.contains(e.relatedTarget as Node | null)) return;
+    if (el === pressed) pressed = null;
+    hide();
   });
   document.addEventListener("focusin", (e) => {
     const el = target(e);
-    if (el && el.matches(":focus-visible, :has(:focus-visible)")) show(el);
+    if (el && el !== pressed && el.matches(":focus-visible, :has(:focus-visible)")) show(el);
   });
   document.addEventListener("focusout", hide);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && current) hide();
   });
   addEventListener("scroll", hide, { passive: true, capture: true });
+  // a press answers the control, so its tip steps aside until the pointer leaves it, as for the
+  // colour menu it would cover
+  document.addEventListener(
+    "click",
+    (e) => {
+      hide();
+      pressed = target(e);
+    },
+    { capture: true },
+  );
 }
