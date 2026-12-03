@@ -8,7 +8,8 @@ import { ANCIENT, CAPITALS, describe, INKS, inkHex, TILE_COARSE } from "./look.j
 import { pasteFilter } from "./paste.js";
 import { colourPicker, type Picker } from "./picker.js";
 import type { Request } from "./seal/draw.js";
-import { CHOICES, KEYS, readAddress } from "./share.js";
+import { changes, readAddress } from "./share.js";
+import { keepStyle, keptStyles, styleOf } from "./saved.js";
 import { LOOKS, SHOWN, type Look } from "./styles.js";
 import { tips } from "./tip.js";
 import { ancientLine, canSpeak, LANGUAGE, play, tongue } from "./speak.js";
@@ -34,6 +35,7 @@ const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>(".tile")).
 const sheet = $<HTMLDialogElement>(".sheet");
 const sealButton = $<HTMLButtonElement>(".sheet .seal");
 const pasteButton = $<HTMLButtonElement>(".paste");
+const resetButton = $<HTMLButtonElement>(".sheet .reset");
 const fontInput = $<HTMLInputElement>("#font");
 const faces = $<HTMLFieldSetElement>(".faces");
 const guide = $<HTMLAnchorElement>(".guide");
@@ -66,9 +68,7 @@ function syncURL() {
     if (state.ink !== "cinnabar") q.set("k", state.ink.replace("#", ""));
     if (state.open >= 0) {
       q.set("v", String(state.open));
-      // a font dropped on the page stays on this device, so its seal shares in the style's own face
-      for (const name of CHOICES) if (state.look[name] !== LOOKS[state.open][name] && state.look[name] !== "custom") q.set(KEYS[name], state.look[name]);
-      if (state.seed !== state.open + 1) q.set("i", String(state.seed));
+      for (const [k, v] of changes(state.open, state.look, state.seed)) q.set(k, v);
       if (!state.paste) q.set("p", "0");
     }
     const s = q.toString();
@@ -215,35 +215,40 @@ function sayRead(name: string, read: string, latin: string) {
 let gen = 0;
 function drawGallery() {
   const mine = ++gen;
-  tiles.forEach((tile, i) => {
-    const { text: t, empty } = sealText(LOOKS[i].face);
-    // the hieroglyph and cuneiform styles show for any name, the seal-script capitals only for a Latin one
-    const hidden = (ANCIENT.includes(LOOKS[i].face) && empty) || (CAPITALS.includes(LOOKS[i].face) && !initials(state.text));
-    tile.parentElement!.hidden = hidden;
-    if (hidden) return;
-    tile.classList.toggle("ghost", empty);
-    submit({
-      key: `t${i}`,
-      req: { ...LOOKS[i], text: t, seed: i + 1, coarse: TILE_COARSE },
-      done: (s) => {
-        if (mine !== gen) return;
-        paint(tile.querySelector("svg")!, s);
-        tile.setAttribute("aria-label", `${s.chars}, ${describe(LOOKS[i])}`);
-        setPeek(i, s.chars);
-        if (i === 0) {
-          delete document.documentElement.dataset.shared;
-          const typed = Array.from(state.text);
-          const latin = initials(state.text);
-          const read = latin && reader ? reader(state.text) : "";
-          if (s.missing.length) say(`${s.missing.join(" ")} ${s.missing.length > 1 ? "are" : "is"} not in the set yet.`);
-          else if (read) sayRead(state.text.trim(), read, latin);
-          else if (latin) say(`Seal script carves hanzi, kana and Hangul, so the Katagami seals and seal-script capitals carve ${latin} or ${nameRows(state.text).words.join(" ")}.`);
-          else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana, Hangul and Latin initials.");
-          else if (typed.filter(sealable).length > MAX) say(`A seal holds ${MAX} characters.`);
-          else say("");
-        }
-      },
-    });
+  tiles.forEach((_, i) => drawTile(i, mine));
+}
+
+/** One style in the gallery, as you left it in the sheet or as the gallery has it. */
+function drawTile(i: number, mine = gen) {
+  const tile = tiles[i];
+  const { look, seed } = styleOf(i);
+  const { text: t, empty } = sealText(look.face);
+  // the hieroglyph and cuneiform styles show for any name, the seal-script capitals only for a Latin one
+  const hidden = (ANCIENT.includes(look.face) && empty) || (CAPITALS.includes(look.face) && !initials(state.text));
+  tile.parentElement!.hidden = hidden;
+  if (hidden) return;
+  tile.classList.toggle("ghost", empty);
+  submit({
+    key: `t${i}`,
+    req: { ...look, text: t, seed, coarse: TILE_COARSE },
+    done: (s) => {
+      if (mine !== gen) return;
+      paint(tile.querySelector("svg")!, s);
+      tile.setAttribute("aria-label", `${s.chars}, ${describe(look)}`);
+      setPeek(i, s.chars);
+      if (i === 0) {
+        delete document.documentElement.dataset.shared;
+        const typed = Array.from(state.text);
+        const latin = initials(state.text);
+        const read = latin && reader ? reader(state.text) : "";
+        if (s.missing.length) say(`${s.missing.join(" ")} ${s.missing.length > 1 ? "are" : "is"} not in the set yet.`);
+        else if (read) sayRead(state.text.trim(), read, latin);
+        else if (latin) say(`Seal script carves hanzi, kana and Hangul, so the Katagami seals and seal-script capitals carve ${latin} or ${nameRows(state.text).words.join(" ")}.`);
+        else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana, Hangul and Latin initials.");
+        else if (typed.filter(sealable).length > MAX) say(`A seal holds ${MAX} characters.`);
+        else say("");
+      }
+    },
   });
 }
 
@@ -251,6 +256,7 @@ let shown: Drawn | null = null;
 let press = false;
 function drawSheet() {
   if (state.open < 0) return;
+  resetButton.hidden = !changes(state.open, state.look, state.seed).toString();
   const { text: t, empty } = sealText(state.look.face);
   sealButton.classList.toggle("ghost", empty);
   // a Latin name in a Katagami face, seal-script capitals or a dropped font is carved as its initials or the whole name
@@ -329,14 +335,30 @@ function setPaste() {
   if (old) old.outerHTML = pasteFilter("paste-p", state.seed + 8);
 }
 
-function open(i: number, push = true, from = { look: {} as Partial<Look>, seed: undefined as number | undefined }) {
+/** The seal as it stood when its sheet opened, so leaving keeps it only when it changed. */
+let openedAs = "";
+
+/** Keeps the open seal's style as you left it, and shows it so in the gallery. */
+function keepOpen() {
+  const now = changes(state.open, state.look, state.seed).toString();
+  if (now === openedAs) return;
+  keepStyle(state.open, state.look, state.seed);
+  drawTile(state.open);
+}
+
+/** Opens style i as you left it, or as a shared address `from` sets it. */
+function open(i: number, push = true, from?: { look: Partial<Look>; seed?: number }) {
+  // stepping from one style to the next keeps the one you leave
+  if (sheet.open && state.open >= 0) keepOpen();
   state.open = i;
-  state.look = { ...LOOKS[i], ...from.look };
-  state.seed = from.seed ?? i + 1; // the stone the gallery showed
+  const kept = styleOf(i);
+  state.look = from ? { ...LOOKS[i], ...from.look } : kept.look;
+  state.seed = from ? (from.seed ?? i + 1) : kept.seed; // the stone the gallery showed
+  openedAs = changes(i, state.look, state.seed).toString();
   syncControls();
   // the gallery's seal shows at once when it is this seal; the full cut replaces it when drawn
   const svg = sealButton.querySelector("svg")!;
-  if (!Object.keys(from.look).length && from.seed === undefined) {
+  if (openedAs === changes(i, kept.look, kept.seed).toString()) {
     const tile = tiles[i].querySelector("svg")!;
     svg.setAttribute("viewBox", tile.getAttribute("viewBox")!);
     const p = tile.querySelector("path")!;
@@ -357,6 +379,7 @@ function close() {
 }
 sheet.addEventListener("close", () => {
   const i = state.open;
+  keepOpen();
   state.open = -1;
   syncURL();
   if (history.state?.sheet) history.back();
@@ -475,6 +498,17 @@ own.addEventListener("click", () => {
   syncURL();
 });
 setInk();
+
+// Reset returns the seal to its gallery style and the impression the gallery first showed
+resetButton.addEventListener("click", () => {
+  if (state.open < 0) return;
+  state.look = { ...LOOKS[state.open] };
+  state.seed = state.open + 1;
+  syncControls();
+  setPaste();
+  syncURL();
+  drawSheet();
+});
 
 // every press of the stone leaves a new impression
 sealButton.addEventListener("click", () => {
@@ -633,7 +667,10 @@ document.querySelectorAll<HTMLButtonElement>("[data-save]").forEach((b) =>
 
 // the built-in gallery is FIRST_TEXT; a shared text is drawn now, and the workers warm up
 if (state.text !== FIRST_TEXT || state.yin) drawGallery();
-else for (const w of workers) w.postMessage({ type: "warm" });
+else {
+  for (const w of workers) w.postMessage({ type: "warm" });
+  for (const i of keptStyles()) drawTile(i);
+}
 if (state.open >= 0) {
   state.paste = shared.paste;
   open(state.open, false, { look: shared.look, seed: shared.seed });

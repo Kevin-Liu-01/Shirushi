@@ -23,6 +23,15 @@ export interface Address {
   ink: string;
 }
 
+/** How a seal differs from gallery style i: each choice it changed and its impression, as the
+ * address writes them. A font dropped on the page stays on this device, so its face is left out. */
+export function changes(i: number, look: Look, seed: number): URLSearchParams {
+  const q = new URLSearchParams();
+  for (const name of CHOICES) if (look[name] !== LOOKS[i][name] && look[name] !== "custom") q.set(KEYS[name], look[name]);
+  if (seed !== i + 1) q.set("i", String(seed));
+  return q;
+}
+
 export function readAddress(q: URLSearchParams): Address {
   const v = Number(q.get("v"));
   const look: Partial<Look> = {};

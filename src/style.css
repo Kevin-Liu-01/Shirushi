@@ -401,6 +401,11 @@ main { position: relative; min-height: 100svh; padding: max(18px, env(safe-area-
 /* the speaker that reads a seal aloud: it lights while it speaks, and dims when the browser has
    no voice for the language */
 .hear { appearance: none; border: 0; background: none; margin: 0; padding: 8px; display: inline-grid; place-items: center; color: var(--mute); cursor: pointer; border-radius: 999px; transition: color 120ms; }
+/* Reset, beside the speaker while the seal differs from its gallery style */
+.bar .reset { margin-left: auto; appearance: none; border: 0; background: none; height: 44px; padding: 0 10px; border-radius: 8px; color: var(--mute); font: 500 15px/1 var(--ui); cursor: pointer; transition: color 120ms; }
+.bar .reset:hover { color: var(--ink); }
+.bar .reset:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.bar .reset[hidden] { display: none; }
 .bar .hear { width: 44px; height: 44px; margin-right: -8px; padding: 0; color: var(--ink); border-radius: 8px; }
 .hear svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .hear:hover, .hear.on, .bar .hear:hover, .bar .hear.on { color: var(--seal); }
