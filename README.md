@@ -24,7 +24,7 @@ Shirushi also gives a seal to names that are not written in characters. A Latin 
 - **Shapes.** Square, tall, round, oval, cut-corner, diamond and a natural-edge stone (閑章).
 - **Borders.** Single, double, thick, worn (the rule broken in several places) and none.
 - **Dividers.** A cross (田字格), as Qin seals rule their cells, or column rules.
-- **Reading order.** Columns read top to bottom and right to left. A shorter column comes first, so a three-character name puts the surname alone down the right.
+- **Reading order.** Columns read top to bottom and right to left. A shorter column comes first, so a three-character name puts the surname alone down the right. In a square, round or cut-corner seal the surname fills that column, stretched as one shape so its parts stay together, and each half of a two-character name stretches as far as the legibility gate still reads it.
 - **Endings.** 之印 completes a name of one or two characters, 印 a name of three, and 인 a Hangul name, so a name seal holds four.
 - **Stone.** Every seal is one red shape with a cut stone's edge. Its outline wanders, its border chips and breaks once, and its red has pits. Pressing the seal cuts a new impression.
 - **Paste.** 印泥 lays the red on as seal paste does: the edge frays into a speckle, and in broad thin patches the paper's fibre shows through. Each press takes a different amount of paste, from heavy to light, and a fine pinhole grain runs through all of it. It is an SVG filter, so the page, the SVG file and the PNG carry the same paste. Turn it off for a clean vector.
