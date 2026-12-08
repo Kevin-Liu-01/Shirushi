@@ -10,7 +10,7 @@ import { lookup, stretched, type Medians } from "./medians.js";
 import { cuneiform, egyptian, type Ancient, type Script, type Sign } from "../ancient.js";
 import { spoken } from "../spoken.js";
 import { initials, MAX, nameRows, sealable } from "../chars.js";
-import { drawSquared, idealWidth, squareChar, type Squared } from "./squared.js";
+import { closeUp, drawSquared, idealWidth, squareChar, type Squared } from "./squared.js";
 import { sealLetter, type LatinSeal } from "./latinSeal.js";
 import { bounds, moved, rrect, sweep, track, tryOp } from "./stone.js";
 
@@ -93,11 +93,12 @@ function drawn(found: Medians[], chars: string[], face: Face, carve: Spec["carve
  * width the median character wants, so a dense character thins to fit and a sparse one does
  * not go heavy. Each is squared only as hard as tools/squares.ts found it still reads, and one
  * or two steps less in a long, narrow cell, where it is squeezed. It fills its cell, but is not
- * squeezed past 0.68 or 1.5 of a square: past that it sits centred. In a square, round or
- * cut-corner seal a surname alone beside a longer column fills it, as carvers set a lone surname,
- * scaled as one whole so 李's 木 and 子 stay together, and each half of a two-character name
- * stretches to 0.6 of a square. tools/legible.ts reads both back. A carved seal's strokes are a
- * little lighter, since they are the paper. */
+ * squeezed past 0.68 or 1.5 of a square: past that it sits centred. In a square, round,
+ * cut-corner, diamond or natural-edge seal a surname alone beside a longer column fills it, as
+ * carvers set a lone surname, its long strokes lengthened and its parts closed up (closeUp) so
+ * 李 reads as one tall character, and each half of a two-character name stretches to 0.6 of a
+ * square. tools/legible.ts reads both back. A carved seal's strokes are a little lighter, since
+ * they are the paper. */
 function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], shape: Shape, mark?: number): DrawChar {
   // kana are cursive, and Japanese seals cut them softer than kanji: never past 0.55
   const strength = found.map((m, i) => (mark !== undefined ? mark : /^[\u3041-\u30ff]$/.test(chars[i]) ? Math.min(m.square, 0.55) : m.square));
@@ -116,12 +117,15 @@ function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], sha
     const floor = !FILLS.includes(shape) ? 0.68 : chars.length === 2 ? PAIR : 0;
     const a = mark !== undefined ? aspect : /\p{Script=Han}/u.test(chars[i]) ? clamp(aspect, floor, 1.5) : clamp(aspect, 0.8, 1.25); // kana and Hangul squeeze less
     const w = 1000 * a, h = 1000;
+    // a surname stretched down its whole column closes up its parts; the halves of a pair, which
+    // stop at PAIR, keep a plain stretch, since closing them up crowds a dense 壽 under its 士
+    const closed = mark === undefined && a < PAIR ? closeUp(sq, h / w) : sq;
     // the mark's strokes take ROOM of each character's own line spacing, as a Han carver fills
     // the stone: a sparse 印 cuts heavy and a dense 泥 fine, with the same red between lines
     const share = mark !== undefined ? (ROOM * Math.min(w / Math.max(sq.across - 1, 1), h / Math.max(sq.down - 1, 1))) / Math.min(w, h) : clamp(idealWidth(sq), mid * EVEN_FLOOR, mid * 1.3) * k;
     // the frame mapped onto the cell: the cell's own proportions, around the drawn character
     const box: [number, number, number, number] = aspect < a ? [0, (h - w / aspect) / 2, w, (h + w / aspect) / 2] : [(w - h * aspect) / 2, 0, (w + h * aspect) / 2, h];
-    return { path: track(drawSquared(sq, w, h, share)), stretch: 1, box };
+    return { path: track(drawSquared(closed, w, h, share)), stretch: 1, box };
   };
 }
 
@@ -129,7 +133,7 @@ function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], sha
  * seals cut every character with about one width; lower, a dense 劉 reads as hairlines beside 文. */
 const EVEN_FLOOR = 0.65;
 /** The shapes whose lone columns a hanzi fills top to bottom. */
-const FILLS: Shape[] = ["square", "round", "cut"];
+const FILLS: Shape[] = ["square", "round", "cut", "diamond", "natural"];
 /** How far each half of a two-character name stretches, as a share of a square. */
 const PAIR = 0.6;
 

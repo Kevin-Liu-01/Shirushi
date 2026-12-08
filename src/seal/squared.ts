@@ -184,6 +184,64 @@ export function idealWidth(s: Squared): number {
   return Math.min(gap(s.across) / 1.85, gap(s.down) / 1.85, 0.16);
 }
 
+/** A squared character set into a cell r times as tall as it is wide, as a carver lengthens a
+ * lone character down its column: the bands of it that one long stroke runs through, such as the
+ * top of 李's 木 and the hook of its 子, take the extra height, and every other band keeps the
+ * height it would have in a square cell, so the parts stay together and the character reads as
+ * one tall character, not as two stacked ones. A character with no such stroke lengthens the
+ * bands that two or more strokes run through, so 呂's boxes grow tall while the band between
+ * them stays tight. A band one short stroke ties across, as between 呂's boxes, keeps its plain
+ * stretch, so the tie that sets 呂 apart from 吕 still shows. A character with none of these
+ * stretches evenly. */
+export function closeUp(s: Squared, r: number): Squared {
+  if (r <= 1) return s;
+  const E = 1e-4;
+  const levels: number[] = [];
+  for (const y of s.lines.flatMap((l) => l.map((p) => p[1])).sort((a, b) => a - b)) if (!levels.length || y - levels[levels.length - 1] > E) levels.push(y);
+  if (levels.length < 3) return s;
+  // the strokes as runs: a plumb run along a line is one run, every other segment its own
+  const runs: { key: string; x: number | null; lo: number; hi: number }[] = [];
+  const level: [number, number, number][] = []; // the level segments: y, left, right
+  s.lines.forEach((line, n) => {
+    for (let i = 0; i < line.length - 1; ) {
+      let j = i + 1;
+      const plumb = Math.abs(line[j][0] - line[i][0]) < E;
+      if (plumb) while (j + 1 < line.length && Math.abs(line[j + 1][0] - line[i][0]) < E) j++;
+      const ys = line.slice(i, j + 1).map((p) => p[1]);
+      runs.push({ key: plumb ? line[i][0].toFixed(4) : `${n}:${i}`, x: plumb ? line[i][0] : null, lo: Math.min(...ys), hi: Math.max(...ys) });
+      if (j === i + 1 && Math.abs(line[j][1] - line[i][1]) < E) level.push([line[i][1], Math.min(line[i][0], line[j][0]), Math.max(line[i][0], line[j][0])]);
+      i = j;
+    }
+  });
+  // a stem is a plumb stroke that a level stroke crosses partway along, as 木's trunk crosses its
+  // bar and 子's hook its bar; a box's side or a dot is crossed by none
+  const stem = (u: (typeof runs)[number]) => u.x !== null && level.some(([y, l, r]) => y > u.lo + E && y < u.hi - E && l < u.x! - E && r > u.x! + E);
+  const bands = levels.slice(1).map((top, k) => {
+    const bottom = levels[k];
+    const over = runs.filter((u) => u.lo <= bottom + E && u.hi >= top - E);
+    const strokes = new Set(over.map((u) => u.key)).size;
+    // a tie: one short stroke joining two parts, as between 呂's boxes, which must stay visible
+    return { d: top - bottom, stem: strokes === 1 && stem(over[0]), many: strokes >= 2, tie: strokes === 1 && !stem(over[0]) };
+  });
+  type Band = (typeof bands)[number];
+  const grows = bands.some((b) => b.stem) ? (b: Band) => b.stem : (b: Band) => b.many;
+  // what each band becomes, as a share of its own height: a band that grows takes k, a tie keeps
+  // its plain stretch, and every other band keeps its square-cell height
+  const sum = (f: (b: Band) => boolean) => bands.filter(f).reduce((a, b) => a + b.d, 0);
+  const grown = sum(grows), ties = sum((b) => !grows(b) && b.tie), kept = sum((b) => !grows(b) && !b.tie);
+  if (grown < E || kept < E) return s;
+  const k = (levels[levels.length - 1] - levels[0] - ties - kept / r) / grown;
+  const at = [levels[0]];
+  bands.forEach((b, i) => at.push(at[i] + (grows(b) ? b.d * k : b.tie ? b.d : b.d / r)));
+  const move = (y: number) => {
+    let i = 0;
+    while (i < levels.length - 2 && y > levels[i + 1]) i++;
+    const t = (y - levels[i]) / Math.max(levels[i + 1] - levels[i], E);
+    return at[i] + t * (at[i + 1] - at[i]);
+  };
+  return { ...s, lines: s.lines.map((l) => l.map(([x, y]) => [x, move(y)] as Pt)) };
+}
+
 /** The squared character stroked at width `share` of the cell's shorter side into a cell of
  * w by h, y up, its outermost strokes on the cell's edges; with `round`, every stroke turns and
  * ends round. The caller deletes the path. */
