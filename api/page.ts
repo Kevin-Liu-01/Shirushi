@@ -10,7 +10,7 @@ export function GET(request: Request): Response {
   const p = preview(url.searchParams);
   const page = p ? `${url.origin}/?${p.query}` : `${url.origin}/`;
   const title = p ? p.title : "Shirushi";
-  const description = p ? p.description : "Type a name in hanzi, kana, Hangul or Latin letters and see it carved as a seal in two dozen styles at once. Download SVG or PNG.";
+  const description = p ? p.description : "Type a name in hanzi, kana, Hangul or Latin letters and see it carved as a seal in 30 styles at once. Download SVG or PNG.";
   const image = p ? `${url.origin}/api/card?${p.query}` : `${url.origin}/og.png`;
   const tags: [string, string, string][] = [
     ["property", "og:type", "website"],

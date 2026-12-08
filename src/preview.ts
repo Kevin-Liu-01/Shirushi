@@ -1,7 +1,7 @@
 // What a shared address shows as a link preview: the seals its card draws, and its title and
 // description. api/page.ts writes the tags and api/card.ts draws the card.
 
-import { initials, MAX, nameRows, sealable, sealEnding } from "./chars.js";
+import { initials, MAX, sealable, sealEnding } from "./chars.js";
 import { ANCIENT, CAPITALS, describe, inkHex } from "./look.js";
 import type { Request } from "./seal/draw.js";
 import { CHOICES, KEYS, readAddress } from "./share.js";
@@ -57,7 +57,7 @@ export function preview(q: URLSearchParams): Preview | null {
   return {
     title,
     carved,
-    description: sealed.length ? "Carved as a seal in two dozen styles." : read ? `Transliterated as ${read} for seal script, spelled in hieroglyphs and cuneiform, and carved as ${latin} or ${nameRows(a.text).words.join(" ")} in Katagami and in seal-script capitals.` : "Carved as a seal in the Katagami styles.",
+    description: sealed.length ? "Carved as a seal in 30 styles." : read ? `Transliterated as ${read} for the seal-script seals.` : "Carved as a seal in the Katagami styles.",
     seals: picks.map((i) => ({ req: { ...LOOKS[i], text: carve(LOOKS[i].face), seed: i + 1, coarse: 2 }, paste: (i % 4) + 1 })),
     query: keep.toString(),
     ink: inkHex(a.ink),

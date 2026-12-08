@@ -2,7 +2,7 @@
 // large on paper with its choices and its files. Seals are drawn by a pool of workers; this
 // script only sends requests and shows the answers.
 
-import { initials, MAX, nameRows, sealable, sealEnding } from "./chars.js";
+import { initials, MAX, sealable, sealEnding } from "./chars.js";
 import { FIRST_TEXT } from "./first.js";
 import { ANCIENT, CAPITALS, describe, INKS, inkHex, TILE_COARSE } from "./look.js";
 import { pasteFilter } from "./paste.js";
@@ -204,12 +204,12 @@ function say(msg: string) {
 }
 
 /** The note for a Latin name, its characters a link to /about, which shows how they were read. */
-function sayRead(name: string, read: string, latin: string) {
+function sayRead(name: string, read: string) {
   const a = document.createElement("a");
   a.href = `/about?t=${encodeURIComponent(name)}`;
   a.lang = "zh-Hant";
   a.textContent = read;
-  note.replaceChildren(`${name} is transliterated as `, a, ` for the seal-script seals, spelled sign by sign in hieroglyphs and cuneiform, and carved as ${latin} or ${nameRows(name).words.join(" ")} in Katagami and in seal-script capitals.`);
+  note.replaceChildren(`${name} is transliterated as `, a, " for the seal-script seals.");
 }
 
 let gen = 0;
@@ -242,9 +242,9 @@ function drawTile(i: number, mine = gen) {
         const latin = initials(state.text);
         const read = latin && reader ? reader(state.text) : "";
         if (s.missing.length) say(`${s.missing.join(" ")} ${s.missing.length > 1 ? "are" : "is"} not in the set yet.`);
-        else if (read) sayRead(state.text.trim(), read, latin);
-        else if (latin) say(`Seal script carves hanzi, kana and Hangul, so the Katagami seals and seal-script capitals carve ${latin} or ${nameRows(state.text).words.join(" ")}.`);
-        else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana, Hangul and Latin initials.");
+        else if (read) sayRead(state.text.trim(), read);
+        else if (latin) say(""); // the reading is still loading
+        else if (typed.length && !typed.some(sealable)) say("Seals carve hanzi, kana, Hangul and Latin letters.");
         else if (typed.filter(sealable).length > MAX) say(`A seal holds ${MAX} characters.`);
         else say("");
       }
