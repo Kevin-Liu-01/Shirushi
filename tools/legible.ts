@@ -31,6 +31,10 @@ export const TEXTS: [string, string][] = [
   ["李明", "zh-Hans"],
   ["王祎之印", "zh-Hans"],
   ["李珺瑶", "zh-Hans"],
+  // a surname set alone down its column, built top over bottom, so its parts must hold together
+  ["李大衛", "zh-Hant"],
+  ["呂秀蓮", "zh-Hant"],
+  ["吳俊卿", "zh-Hant"],
   ["龍鳳", "zh-Hant"],
   ["さくら", "ja-JP"],
   ["변화인", "ko-KR"],

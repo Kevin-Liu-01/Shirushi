@@ -5,7 +5,7 @@ import type { Path } from "canvaskit-wasm";
 import { CK } from "../byeonhwa/ck.js";
 import type { Stroke } from "../byeonhwa/stroke.js";
 import { drawGlyph, type Style } from "../byeonhwa/render.js";
-import { columns, compose, type DrawChar, type Letters, type OnChar, type Spec } from "./compose.js";
+import { columns, compose, type DrawChar, type Letters, type OnChar, type Shape, type Spec } from "./compose.js";
 import { lookup, stretched, type Medians } from "./medians.js";
 import { cuneiform, egyptian, type Ancient, type Script, type Sign } from "../ancient.js";
 import { spoken } from "../spoken.js";
@@ -93,9 +93,12 @@ function drawn(found: Medians[], chars: string[], face: Face, carve: Spec["carve
  * width the median character wants, so a dense character thins to fit and a sparse one does
  * not go heavy. Each is squared only as hard as tools/squares.ts found it still reads, and one
  * or two steps less in a long, narrow cell, where it is squeezed. It fills its cell, but is not
- * squeezed past 0.68 or 1.5 of a square: past that it sits centred. A carved seal's strokes
- * are a little lighter, since they are the paper. */
-function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mark?: number): DrawChar {
+ * squeezed past 0.68 or 1.5 of a square: past that it sits centred. In a square, round or
+ * cut-corner seal a surname alone beside a longer column fills it, as carvers set a lone surname,
+ * scaled as one whole so 李's 木 and 子 stay together, and each half of a two-character name
+ * stretches to 0.6 of a square. tools/legible.ts reads both back. A carved seal's strokes are a
+ * little lighter, since they are the paper. */
+function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], shape: Shape, mark?: number): DrawChar {
   // kana are cursive, and Japanese seals cut them softer than kanji: never past 0.55
   const strength = found.map((m, i) => (mark !== undefined ? mark : /^[\u3041-\u30ff]$/.test(chars[i]) ? Math.min(m.square, 0.55) : m.square));
   const base = found.map((m, i) => squareChar(m.strokes, strength[i]));
@@ -107,7 +110,11 @@ function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mar
     const stretch = Math.max(aspect, 1 / aspect); // how far the cell is from a square
     const ease = mark !== undefined ? 0 : stretch > 1.6 ? 0.3 : stretch > 1.3 ? 0.15 : 0;
     const sq = ease ? squareChar(found[i].strokes, Math.max(0.4, strength[i] - ease)) : base[i];
-    const a = mark !== undefined ? aspect : /\p{Script=Han}/u.test(chars[i]) ? clamp(aspect, 0.68, 1.5) : clamp(aspect, 0.8, 1.25); // kana and Hangul squeeze less
+    // in these shapes only a lone column is narrower than 0.68 of a square: a surname alone
+    // beside a longer column fills it, and the two lone columns of a two-character name stretch
+    // to PAIR, past which Vision loses dense pairs such as 福壽 and 龍鳳
+    const floor = !FILLS.includes(shape) ? 0.68 : chars.length === 2 ? PAIR : 0;
+    const a = mark !== undefined ? aspect : /\p{Script=Han}/u.test(chars[i]) ? clamp(aspect, floor, 1.5) : clamp(aspect, 0.8, 1.25); // kana and Hangul squeeze less
     const w = 1000 * a, h = 1000;
     // the mark's strokes take ROOM of each character's own line spacing, as a Han carver fills
     // the stone: a sparse 印 cuts heavy and a dense 泥 fine, with the same red between lines
@@ -121,6 +128,10 @@ function sealScript(found: Medians[], chars: string[], carve: Spec["carve"], mar
 /** How far below the seal's median stroke width a dense character's strokes may thin. Real
  * seals cut every character with about one width; lower, a dense 劉 reads as hairlines beside 文. */
 const EVEN_FLOOR = 0.65;
+/** The shapes whose lone columns a hanzi fills top to bottom. */
+const FILLS: Shape[] = ["square", "round", "cut"];
+/** How far each half of a two-character name stretches, as a share of a square. */
+const PAIR = 0.6;
 
 /** How much of a line spacing the mark's strokes take: the rest stays red between them. Past
  * 0.6 the counter of 印's 卩 closes under the paste. */
@@ -400,7 +411,7 @@ export async function drawSeal(req: Request, faces: Faces, base: string, fetcher
   const meds = await lookup(typed, KANA.test(req.text), base, fetcher);
   const chars = typed.filter((_, i) => meds[i]);
   const found = meds.filter((m) => m !== null).map((m, i) => (req.strokes?.[chars[i]] ? { ...m, strokes: req.strokes[chars[i]] } : m));
-  const draw = req.face === SEAL || caps ? sealScript(found, chars, req.carve, req.mark) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
+  const draw = req.face === SEAL || caps ? sealScript(found, chars, req.carve, req.shape, req.mark) : drawn(found, chars, faces[req.face] ?? faces.sans, req.carve);
   return cut(req, chars.length, draw, chars.join(""), typed.filter((_, i) => !meds[i]), onChar);
 }
 
