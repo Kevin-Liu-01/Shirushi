@@ -234,7 +234,7 @@ function latinCaps(letters: string[], latin: Latin, carve: Spec["carve"]): DrawC
     const w = Math.max(widest, (latin.cap * aspect) / WIDE);
     const h = Math.max(latin.cap, (NARROW * w) / aspect);
     const cx = (ink[i][0] + ink[i][2]) / 2, cy = latin.cap / 2;
-    return { path: paths[i], stretch: 1, box: [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2] };
+    return { path: paths[i], stretch: 1, box: [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], centre: true };
   };
 }
 

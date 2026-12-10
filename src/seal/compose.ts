@@ -36,8 +36,10 @@ export type Cell = [number, number, number, number];
 
 /** One character for a cell of the given width over height. `box`, when given, is the frame
  * the path was drawn in and is mapped onto the cell as it is; otherwise the ink is fitted,
- * stretched at most `stretch` one way. */
-export type DrawChar = (index: number, aspect: number) => { path: Path; stretch: number; box?: Cell } | null;
+ * stretched at most `stretch` one way. On a seal of one carving with no rules between its
+ * cells, the ink of every character marked `centre` is moved across as one group until it is
+ * centred on its cells. */
+export type DrawChar = (index: number, aspect: number) => { path: Path; stretch: number; box?: Cell; centre?: boolean } | null;
 
 const curvedShape = (s: Shape) => s === "round" || s === "oval" || s === "natural" || s === "cartouche";
 
@@ -215,7 +217,7 @@ export function compose(n: number, draw: DrawChar, spec: Spec, onChar?: OnChar):
     const c0 = border === "none" ? 26 : at + (border === "double" || border === "thick" ? -4 : 14);
     const box = charBox(shape, W, H, c0, cols);
     const { cells, at: where } = grid(box, cols, gut);
-    const { paths } = place(n, draw, cells, shaped ? outlineAt(shape, W, H, (border === "none" ? 20 : at) + 10) : null, [W / 2, H / 2]);
+    const { paths } = place(n, draw, cells, shaped ? outlineAt(shape, W, H, (border === "none" ? 20 : at) + 10) : null, [W / 2, H / 2], divide === "none");
     paths.forEach((p, i) => p && onChar?.(i, p));
     const chars = chosen(paths, s(5));
     if (chars) parts.push(chars);
@@ -240,7 +242,7 @@ export function compose(n: number, draw: DrawChar, spec: Spec, onChar?: OnChar):
     const { cells, at } = grid(box, cols, gut);
     const mixed = carve === "mix" && n > 1;
     const zhuCell = (i: number) => mixed && (at[i][0] + at[i][1]) % 2 === 1;
-    const { paths, scale } = cut(place(n, draw, cells, shaped ? outlineAt(shape, W, H, m * 0.6) : null, [W / 2, H / 2]), s);
+    const { paths, scale } = cut(place(n, draw, cells, shaped ? outlineAt(shape, W, H, m * 0.6) : null, [W / 2, H / 2], divide === "none" && !mixed), s);
     paths.forEach((p, i) => p && onChar?.(i, p));
     const bai = chosen(paths, s(5), (i) => !zhuCell(i));
     if (bai) red = op(red, bai, "minus");
@@ -301,8 +303,9 @@ function cut(placed: { paths: (Path | null)[]; scale: number }, s: (k: number) =
  * all by one scale, until none crosses it, so the layout follows the stone's shape rather
  * than a square inside it and every character keeps the same size. Returns the paths by
  * index and the scale, which the caller applies to anything else laid on the cells. */
-function place(n: number, draw: DrawChar, cells: Cell[], limit: Path | null, centre: [number, number]): { paths: (Path | null)[]; scale: number } {
+function place(n: number, draw: DrawChar, cells: Cell[], limit: Path | null, centre: [number, number], together: boolean): { paths: (Path | null)[]; scale: number } {
   const paths: (Path | null)[] = [];
+  const centred: number[] = [];
   for (let i = 0; i < n && i < cells.length; i++) {
     const c = cells[i];
     const g = draw(i, (c[2] - c[0]) / (c[3] - c[1]));
@@ -310,11 +313,19 @@ function place(n: number, draw: DrawChar, cells: Cell[], limit: Path | null, cen
       paths.push(null);
       continue;
     }
+    if (g.centre && together) centred.push(i);
     if (g.box) {
       const [l, b, rt, t] = g.box;
       const sx = (c[2] - c[0]) / (rt - l), sy = (c[3] - c[1]) / (t - b);
       paths.push(moved(g.path, sx, sy, c[0] - l * sx, c[1] - b * sy));
     } else paths.push(fit(g.path, c, g.stretch));
+  }
+  if (centred.length) {
+    const ink = centred.map((i) => paths[i]!.computeTightBounds());
+    const left = Math.min(...ink.map((b) => b[0])), right = Math.max(...ink.map((b) => b[2]));
+    const x0 = Math.min(...centred.map((i) => cells[i][0])), x1 = Math.max(...centred.map((i) => cells[i][2]));
+    const dx = (x0 + x1) / 2 - (left + right) / 2;
+    for (const i of centred) paths[i] = moved(paths[i]!, 1, 1, dx, 0);
   }
   let scale = 1;
   const drawn = paths.filter((p): p is Path => p !== null);
